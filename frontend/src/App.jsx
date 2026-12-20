@@ -42,15 +42,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [health, setHealth] = useState({
     status: 'checking',
-    app_name: 'PhishShield',
-    version: '0.2.0',
-    environment: 'production',
     bank_count: 127,
     services: {
-      database: 'connecting',
       supported_banks_count: 127,
-      url_model: 'loaded',
-      sms_model: 'loaded'
     }
   });
   const [isCheckingHealth, setIsCheckingHealth] = useState(true);

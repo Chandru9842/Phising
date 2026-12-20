@@ -26,7 +26,7 @@ export default function QuickScanCard({ onNavigateToScanner }) {
     {
       label: t('dashboard.officialIciciTitle', {}, 'Official ICICI NetBanking'),
       url: 'https://infinity.icicibank.com/corp/AuthenticationController',
-      risk: 'Canonical',
+      risk: 'Official',
       brand: 'ICICI',
       isOfficial: true,
     },
@@ -65,9 +65,6 @@ export default function QuickScanCard({ onNavigateToScanner }) {
               {t('dashboard.quickScanTitle', {}, 'Analyze URL & Banking Brand Legitimacy')}
             </h2>
           </div>
-          <span className="text-xs font-mono text-[#475569] bg-[#F1F5F9] px-2.5 py-1 rounded border border-[#E2E8F0] self-start sm:self-auto">
-            Random Forest + Trademark Engine
-          </span>
         </div>
 
         <p className="text-[13.5px] text-[#475569] max-w-2xl leading-relaxed">
@@ -135,7 +132,7 @@ export default function QuickScanCard({ onNavigateToScanner }) {
         {/* Quick Sample Presets as compact low-profile pills */}
         <div className="pt-3 border-t border-[#E2E8F0]">
           <p className="text-xs font-mono font-semibold text-[#64748B] mb-2 uppercase tracking-wider">
-            {t('dashboard.testVectors', {}, 'TEST VECTORS:')}
+            Try an example:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {sampleTargets.map((sample, idx) => {

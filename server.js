@@ -207,19 +207,9 @@ const upload = multer({
 
 // --- Health ---
 const handleHealth = (_req, res) => {
-  const bankCount = getActiveRegistry().length;
   res.json({
     status: 'ok',
-    bank_count: bankCount,
-    app_name: process.env.PROJECT_NAME || 'PhishShield',
-    version: '0.1.0',
-    environment: isProd ? 'production' : 'development',
-    services: {
-      database: 'connected (in-memory)',
-      timestamp: new Date().toISOString(),
-      protection_engine: 'operational',
-      supported_banks_count: bankCount,
-    },
+    bank_count: getActiveRegistry().length,
   });
 };
 app.get('/api/health', handleHealth);

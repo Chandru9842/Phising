@@ -193,17 +193,12 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
             <div className="flex items-center space-x-2 text-[#1D4ED8] mb-1">
               <MessageSquare className="w-4 h-4" />
               <h2 className="text-sm font-bold tracking-wider uppercase font-mono text-[#0F172A]">
-                SMS Phishing (Smishing) & Multi-URL Defense Console
+                SMS Scam Scanner
               </h2>
             </div>
             <p className="text-xs text-[#475569]">
-              Dual-stage analysis: TF-IDF + Logistic Regression for NLP language urgency, with automatic deep-scanning of every embedded link.
+              Paste any suspicious bank SMS or WhatsApp message to check urgency warnings and every embedded link.
             </p>
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
-              NLP + RF Multi-URL Engine
-            </span>
           </div>
         </div>
 

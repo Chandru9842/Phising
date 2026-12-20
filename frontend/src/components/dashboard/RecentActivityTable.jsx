@@ -98,14 +98,14 @@ export default function RecentActivityTable({
           <div className="flex items-center space-x-2 mb-1">
             <History className="w-4 h-4 text-[#0F172A]" />
             <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#64748B]">
-              Audit Stream
+              Recent Activity
             </span>
           </div>
           <h3 className="text-base font-heading font-bold text-[#0F172A] tracking-tight">
-            {t('dashboard.recentScans', {}, 'Recent Scans & Security Verdicts')}
+            {t('dashboard.recentScans', {}, 'Recent Scans & Safety Verdicts')}
           </h3>
           <p className="text-[13.5px] text-[#475569]">
-            Real-time feed of recently submitted URLs, SMS lures, and screenshots evaluated by PhishShield engines.
+            Your latest checked links, SMS messages, and screenshots.
           </p>
         </div>
 
@@ -193,8 +193,8 @@ export default function RecentActivityTable({
         </div>
       ) : (
         <div className="py-6 px-4 rounded-md bg-[#F8FAFC] border border-[#E2E8F0] text-center space-y-1">
-          <p className="text-sm font-mono text-[#475569]">No scan activity recorded yet.</p>
-          <p className="text-xs text-[#64748B]">Submit a URL, SMS lure, or screenshot to populate live audit history.</p>
+          <p className="text-sm font-mono text-[#475569]">No scans yet.</p>
+          <p className="text-xs text-[#64748B]">Check a link, SMS, or screenshot to see your recent results here.</p>
         </div>
       )}
     </div>

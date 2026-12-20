@@ -285,17 +285,12 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
             <div className="flex items-center space-x-2 text-[#0F172A] mb-1">
               <Cpu className="w-4 h-4 text-[#1D4ED8]" />
               <h2 className="text-sm font-bold tracking-wider uppercase font-mono text-[#0F172A]">
-                URL Threat Intelligence Console
+                URL Safety Scanner
               </h2>
             </div>
             <p className="text-xs text-[#475569]">
               Paste any suspicious bank link, SMS, or screenshot to check if it&apos;s real or a scam in 1 second.
             </p>
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]">
-              Static Analysis (Zero Fetch)
-            </span>
           </div>
         </div>
 

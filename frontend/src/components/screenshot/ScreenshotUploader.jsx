@@ -806,11 +806,11 @@ IMPORTANT STATIC LIMITATIONS:
             <div className="flex items-center space-x-2 text-[#0F172A] mb-1">
               <ShieldAlert className="w-4 h-4 text-[#1D4ED8]" />
               <h2 className="text-sm font-bold tracking-wider uppercase font-mono text-[#0F172A]">
-                Screenshot Phishing Threat Intelligence Console (Phase 5E)
+                Screenshot Safety Scanner
               </h2>
             </div>
             <p className="text-xs text-[#475569]">
-              Multimodal static security pipeline: Combines EasyOCR typography detection, candidate URL lexical repair, Random Forest phishing classification, TreeSHAP feature explanations, and 25+ Indian banking brand cross-verifications.
+              Upload a screenshot of a suspicious bank message, link, or webpage to check for phishing signs safely in memory.
             </p>
           </div>
         </div>

@@ -94,7 +94,7 @@ export default function ThreatMapPreview({ history = [], stats = null }) {
           <div className="flex items-center space-x-2">
             <ShieldAlert className="w-4 h-4 text-[#991B1B]" />
             <h3 className="text-xs font-mono font-semibold text-[#0F172A] uppercase tracking-wider">
-              Attack Vector Distribution
+              Scan Breakdown
             </h3>
           </div>
           <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]">
@@ -161,15 +161,15 @@ export default function ThreatMapPreview({ history = [], stats = null }) {
         ) : (
           <div className="h-48 flex flex-col items-center justify-center rounded-md bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-center space-y-1.5">
             <Database className="w-5 h-5 text-[#94A3B8]" />
-            <p className="text-xs text-[#475569] font-mono">No historical threat distribution recorded yet.</p>
-            <p className="text-xs text-[#64748B]">Submit a scan to populate live forensic telemetry.</p>
+            <p className="text-xs text-[#475569] font-mono">No scan activity recorded yet.</p>
+            <p className="text-xs text-[#64748B]">Run your first link, SMS, or screenshot check to see results here.</p>
           </div>
         )}
       </div>
 
       <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] text-xs text-[#64748B] font-mono flex items-center justify-between">
         <span>Source: PhishShield Scan History</span>
-        <span className="text-[#475569] font-medium">Verified Records</span>
+        <span className="text-[#475569] font-medium">Live Summary</span>
       </div>
     </div>
   );

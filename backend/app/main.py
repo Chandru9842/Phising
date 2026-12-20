@@ -103,10 +103,8 @@ async def global_exception_handler(request: Request, exc: Exception):
 def root():
     return {
         "project": "PhishShield",
-        "description": "Brand-Aware, Explainable Phishing Protection for Indian Banking Customers",
-        "version": "0.1.0",
-        "status": "online",
-        "docs": "/docs"
+        "description": "Phishing Protection for Indian Banking Customers",
+        "status": "ok"
     }
 
 # Include routers
