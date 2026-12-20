@@ -225,15 +225,47 @@ export const apiService = {
     }
   },
 
-  // Security Scanners
-  scanUrl: async (url) => {
-    const response = await apiClient.post('/api/v1/urls/scan', { url });
-    return response.data;
+  // Security Scanners (with automatic retry for transient network / cold-start errors)
+  scanUrl: async (url, { retries = 2 } = {}) => {
+    const path = '/api/v1/urls/scan';
+    const maxAttempts = Math.max(1, retries + 1);
+    const delays = [1200, 2500];
+    let lastError;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const response = await apiClient.post(path, { url }, { timeout: 60000 });
+        return response.data;
+      } catch (error) {
+        lastError = error;
+        const diag = diagnoseApiError(error, path);
+        if (attempt >= maxAttempts || !isTransientColdStartError(diag)) {
+          throw error;
+        }
+        await sleep(delays[Math.min(attempt - 1, delays.length - 1)]);
+      }
+    }
+    throw lastError;
   },
 
-  scanSms: async (message) => {
-    const response = await apiClient.post('/api/v1/sms/scan', { message });
-    return response.data;
+  scanSms: async (message, { retries = 2 } = {}) => {
+    const path = '/api/v1/sms/scan';
+    const maxAttempts = Math.max(1, retries + 1);
+    const delays = [1200, 2500];
+    let lastError;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const response = await apiClient.post(path, { message }, { timeout: 60000 });
+        return response.data;
+      } catch (error) {
+        lastError = error;
+        const diag = diagnoseApiError(error, path);
+        if (attempt >= maxAttempts || !isTransientColdStartError(diag)) {
+          throw error;
+        }
+        await sleep(delays[Math.min(attempt - 1, delays.length - 1)]);
+      }
+    }
+    throw lastError;
   },
 
   // Screenshot Upload & Processing (Phase 5A)

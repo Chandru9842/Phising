@@ -264,11 +264,13 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
         </div>
 
         {error && (
-          error.toLowerCase().includes('network') || error.toLowerCase().includes('connect') || error.toLowerCase().includes('server') || error.toLowerCase().includes('offline') || error.toLowerCase().includes('failed') ? (
+          errorDiagnostics?.kind === 'cors_or_network' ||
+          errorDiagnostics?.kind === 'timeout' ||
+          (typeof error === 'string' && /network|connect|server|offline|failed|timeout|cors/i.test(error)) ? (
             <NetworkErrorCard
               title="SMS Gateway Connection Offline"
               message="Unable to reach the PhishShield SMS scanner. Check the request URL and error reason below."
-              details={error}
+              details={typeof error === 'string' ? error : JSON.stringify(error)}
               diagnostics={errorDiagnostics}
               onRetry={() => handleScan(message)}
               isRetrying={isScanning}

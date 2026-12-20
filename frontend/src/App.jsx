@@ -6,6 +6,7 @@ import QuickScanCard from './components/dashboard/QuickScanCard';
 import ThreatMapPreview from './components/dashboard/ThreatMapPreview';
 import RecentActivityTable from './components/dashboard/RecentActivityTable';
 import NetworkErrorCard from './components/common/NetworkErrorCard';
+import TabErrorBoundary from './components/common/TabErrorBoundary';
 import { SkeletonMetricCards } from './components/common/SkeletonLoader';
 import { useTranslation } from './i18n/LanguageContext';
 
@@ -298,6 +299,7 @@ export default function App() {
           )}
 
           {/* Lazy-Loaded Tab Views */}
+          <TabErrorBoundary resetKey={activeTab}>
           <React.Suspense fallback={<TabLoadingFallback />}>
             {/* TAB 2: URL PHISHING SCANNER */}
             {activeTab === 'url_scan' && (
@@ -348,6 +350,7 @@ export default function App() {
               <PrivacyDisclaimerView />
             )}
           </React.Suspense>
+          </TabErrorBoundary>
         </main>
       </div>
 
