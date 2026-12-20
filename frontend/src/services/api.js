@@ -1,13 +1,102 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const DEFAULT_API_BASE_URL = 'https://phishshield-api-w7aj.onrender.com';
+
+export function normalizeBaseUrl(rawUrl) {
+  const trimmed = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  const candidate = trimmed || DEFAULT_API_BASE_URL;
+  return candidate.replace(/\/+$/, '');
+}
+
+export const API_BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL);
+
+export function buildRequestUrl(path = '') {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${cleanPath}`;
+}
+
+export function diagnoseApiError(error, path = '/api/health') {
+  const requestUrl = buildRequestUrl(path);
+  const rawMessage = error?.message || '';
+
+  if (
+    error?.code === 'ECONNABORTED' ||
+    /timeout/i.test(rawMessage)
+  ) {
+    return {
+      requestUrl,
+      kind: 'timeout',
+      statusCode: null,
+      reason: `Request timed out (${rawMessage || 'exceeded 60s cold-start window'}). The Render backend may still be waking up.`,
+      message: rawMessage || 'Request timeout',
+    };
+  }
+
+  if (error?.response) {
+    const status = error.response.status;
+    const statusText = error.response.statusText || '';
+    const detail =
+      error.response.data?.detail ||
+      error.response.data?.message ||
+      error.response.data?.error ||
+      '';
+    const detailText =
+      typeof detail === 'string' && detail
+        ? ` — ${detail}`
+        : '';
+    return {
+      requestUrl,
+      kind: 'http',
+      statusCode: status,
+      reason: `HTTP ${status}${statusText ? ` ${statusText}` : ''}${detailText}`,
+      message: rawMessage || `HTTP ${status}`,
+    };
+  }
+
+  if (error?.request) {
+    return {
+      requestUrl,
+      kind: 'cors_or_network',
+      statusCode: null,
+      reason:
+        'Network / CORS error — no response received from server. Verify CORS_ORIGINS includes this frontend origin or check internet connectivity.',
+      message: rawMessage || 'Network Error',
+    };
+  }
+
+  return {
+    requestUrl,
+    kind: 'unknown',
+    statusCode: null,
+    reason: rawMessage || 'Unexpected request failure',
+    message: rawMessage || 'Unexpected request failure',
+  };
+}
+
+function isTransientColdStartError(diagnostic) {
+  if (!diagnostic) return false;
+  if (diagnostic.kind === 'timeout' || diagnostic.kind === 'cors_or_network') {
+    return true;
+  }
+  if (
+    diagnostic.kind === 'http' &&
+    [502, 503, 504, 429].includes(diagnostic.statusCode)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 45000,
+  timeout: 60000,
 });
 
 /**
@@ -21,20 +110,75 @@ export function setApiLanguage(langCode) {
 
 // API Service Functions
 export const apiService = {
-  // Health & System
-  getHealth: async () => {
-    try {
-      const response = await apiClient.get('/api/health');
-      return response.data;
-    } catch (error) {
-      console.warn('Backend health check error:', error.message);
-      return {
-        status: 'disconnected',
-        error: error.message,
-        app_name: 'PhishShield',
-        services: { database: 'offline' }
-      };
+  // Health & System (supports Render free-tier cold starts with 60s timeout + retries)
+  getHealth: async ({ retries = 3, timeoutMs = 60000, onRetry } = {}) => {
+    const path = '/api/health';
+    const maxAttempts = Math.max(1, retries + 1);
+    const backoffDelays = [1500, 3000, 5000];
+    let lastDiagnostic = null;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const response = await apiClient.get(path, { timeout: timeoutMs });
+        const data = response.data || {};
+        const bankCount =
+          typeof data.bank_count === 'number'
+            ? data.bank_count
+            : data.services?.supported_banks_count;
+
+        return {
+          ...data,
+          status: data.status === 'degraded' ? 'degraded' : 'ok',
+          bank_count: bankCount,
+          services: {
+            ...(data.services || {}),
+            ...(typeof bankCount === 'number'
+              ? { supported_banks_count: bankCount }
+              : {}),
+          },
+        };
+      } catch (error) {
+        lastDiagnostic = diagnoseApiError(error, path);
+        const shouldRetry =
+          attempt < maxAttempts && isTransientColdStartError(lastDiagnostic);
+
+        console.warn(
+          `Backend health check attempt ${attempt}/${maxAttempts} failed (${lastDiagnostic.requestUrl}): ${lastDiagnostic.reason}`
+        );
+
+        if (!shouldRetry) {
+          break;
+        }
+
+        const delayMs = backoffDelays[Math.min(attempt - 1, backoffDelays.length - 1)];
+        if (typeof onRetry === 'function') {
+          onRetry({
+            attempt: attempt + 1,
+            maxAttempts,
+            delayMs,
+            requestUrl: lastDiagnostic.requestUrl,
+            diagnostics: lastDiagnostic,
+          });
+        }
+        await sleep(delayMs);
+      }
     }
+
+    return {
+      status: 'disconnected',
+      error: lastDiagnostic?.reason || 'Unable to reach backend',
+      diagnostics: {
+        ...(lastDiagnostic || {
+          requestUrl: buildRequestUrl(path),
+          kind: 'unknown',
+          statusCode: null,
+          reason: 'Unable to reach backend',
+        }),
+        attempts: maxAttempts,
+      },
+      app_name: 'PhishShield',
+      services: { database: 'offline' },
+    };
   },
 
   // Indian Banking Registry

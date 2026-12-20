@@ -20,7 +20,7 @@ export default {
     engineDegraded: 'എഞ്ചിൻ: വേഗത കുറഞ്ഞു',
     sandboxNotice: 'സുരക്ഷിത സാൻഡ്‌ബോക്സ്: URL-കൾ ഒരിക്കലും HTTP വഴി ബന്ധിപ്പിക്കുകയോ പ്രവർത്തിപ്പിക്കുകയോ ഇല്ല.',
     zeroTrustActive: 'സീറോ-ട്രസ്റ്റ് സജീവം',
-    zeroTrustDesc: '16 RBI അംഗീകൃത ബാങ്കുകൾക്കെതിരെയുള്ള കർശനമായ ഡൊമെയ്ൻ പരിശോധന',
+    zeroTrustDesc: 'RBI അംഗീകൃത ബാങ്കുകൾക്കെതിരെയുള്ള കർശനമായ ഡൊമെയ്ൻ പരിശോധന',
     language: 'ഭാഷ',
     selectLanguage: 'ഭാഷ തിരഞ്ഞെടുക്കുക'
   },
@@ -123,7 +123,7 @@ export default {
     inferenceEngine: 'വിശകലന എഞ്ചിൻ',
     sqliteStorage: 'SQLite സംഭരണം',
     registry: 'രജിസ്ട്രി',
-    rbiBanks: '16 RBI ബാങ്കുകൾ',
+    rbiBanks: 'RBI ബാങ്കുകൾ',
     attackVectorDist: 'ആക്രമണ രീതികളുടെ വിതരണം',
     telemetryStore: 'ടെലിമെട്രി സംഭരണം',
     noHistoryYet: 'ഭീഷണി ചരിത്രമൊന്നും ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല',

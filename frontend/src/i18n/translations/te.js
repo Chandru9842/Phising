@@ -20,7 +20,7 @@ export default {
     engineDegraded: 'ఇంజిన్: మందగించింది',
     sandboxNotice: 'సురక్షిత శాండ్‌బాక్స్: URLలు ఎప్పటికీ HTTP ద్వారా కనెక్ట్ చేయబడవు లేదా అమలు చేయబడవు.',
     zeroTrustActive: 'జీరో-ట్రస్ట్ క్రియాశీలకం',
-    zeroTrustDesc: '16 RBI గుర్తింపు పొందిన బ్యాంకులపై కఠినమైన డొమైన్ ధృవీకరణ',
+    zeroTrustDesc: 'RBI గుర్తింపు పొందిన బ్యాంకులపై కఠినమైన డొమైన్ ధృవీకరణ',
     language: 'భాష',
     selectLanguage: 'భాషను ఎంచుకోండి'
   },
@@ -123,7 +123,7 @@ export default {
     inferenceEngine: 'ఇన్ఫరెన్స్ ఇంజిన్',
     sqliteStorage: 'SQLite స్టోరేజ్',
     registry: 'రిజిస్ట్రీ',
-    rbiBanks: '16 RBI బ్యాంకులు',
+    rbiBanks: 'RBI బ్యాంకులు',
     attackVectorDist: 'దాడి రకాల పంపిణీ',
     telemetryStore: 'టెలిమెట్రీ స్టోర్',
     noHistoryYet: 'ఇంతవరకు ముప్పు చరిత్ర ఏదీ నమోదు కాలేదు',

@@ -1,0 +1,1305 @@
+[
+  {
+    "name": "Axis Bank Ltd.",
+    "domains": [
+      "axis.bank.in",
+      "axisbank.com"
+    ],
+    "tokens": [
+      "axis",
+      "axisbank",
+      "axisconnect"
+    ]
+  },
+  {
+    "name": "Bandhan Bank Ltd.",
+    "domains": [
+      "bandhan.bank.in"
+    ],
+    "tokens": [
+      "bandhan",
+      "bandhanbank"
+    ]
+  },
+  {
+    "name": "CSB Bank Limited",
+    "domains": [
+      "csb.bank.in"
+    ],
+    "tokens": [
+      "csb",
+      "csbbank"
+    ]
+  },
+  {
+    "name": "City Union Bank Ltd.",
+    "domains": [
+      "cityunionbank.bank.in",
+      "cityunionbank.com"
+    ],
+    "tokens": [
+      "cityunionbank"
+    ]
+  },
+  {
+    "name": "DCB Bank Ltd.",
+    "domains": [
+      "dcb.bank.in"
+    ],
+    "tokens": [
+      "dcb",
+      "dcbbank"
+    ]
+  },
+  {
+    "name": "Dhanlaxmi Bank Ltd.",
+    "domains": [
+      "dhan.bank.in"
+    ],
+    "tokens": [
+      "dhanlaxmibank"
+    ]
+  },
+  {
+    "name": "Federal Bank Ltd.",
+    "domains": [
+      "federal.bank.in",
+      "federalbank.co.in"
+    ],
+    "tokens": [
+      "federal",
+      "federalbank"
+    ]
+  },
+  {
+    "name": "HDFC Bank Ltd",
+    "domains": [
+      "hdfc.bank.in",
+      "hdfcbank.com",
+      "hdfc.com"
+    ],
+    "tokens": [
+      "hdfc",
+      "hdfcbank",
+      "netbanking-hdfc"
+    ]
+  },
+  {
+    "name": "ICICI Bank Ltd.",
+    "domains": [
+      "icici.bank.in",
+      "icicibank.com",
+      "icicidirect.com"
+    ],
+    "tokens": [
+      "icici",
+      "icicibank",
+      "icicidirect",
+      "imobile"
+    ]
+  },
+  {
+    "name": "IndusInd Bank Ltd",
+    "domains": [
+      "indusind.bank.in",
+      "indusind.com"
+    ],
+    "tokens": [
+      "indusind",
+      "indusindbank",
+      "indusnet"
+    ]
+  },
+  {
+    "name": "IDFC FIRST Bank Limited",
+    "domains": [
+      "idfcfirst.bank.in",
+      "idfcfirstbank.com"
+    ],
+    "tokens": [
+      "idfcfirst",
+      "idfcfirstbank",
+      "idfc"
+    ]
+  },
+  {
+    "name": "Jammu & Kashmir Bank Ltd.",
+    "domains": [
+      "jkb.bank.in"
+    ],
+    "tokens": [
+      "jkb",
+      "jammukashmirbank"
+    ]
+  },
+  {
+    "name": "Karnataka Bank Ltd.",
+    "domains": [
+      "karnatakabank.bank.in"
+    ],
+    "tokens": [
+      "karnatakabank"
+    ]
+  },
+  {
+    "name": "Karur Vysya Bank Ltd.",
+    "domains": [
+      "kvb.bank.in",
+      "kvb.co.in"
+    ],
+    "tokens": [
+      "kvb",
+      "karurvysya",
+      "karurvysyabank"
+    ]
+  },
+  {
+    "name": "Kotak Mahindra Bank Ltd",
+    "domains": [
+      "kotak.bank.in",
+      "kotak.com",
+      "kotak811.com"
+    ],
+    "tokens": [
+      "kotak",
+      "kotak811",
+      "kotakbank",
+      "kotakmahindra",
+      "kotakmahindrabank"
+    ]
+  },
+  {
+    "name": "Nainital bank Ltd.",
+    "domains": [
+      "nainitalbank.bank.in"
+    ],
+    "tokens": [
+      "nainitalbank"
+    ]
+  },
+  {
+    "name": "RBL Bank Ltd.",
+    "domains": [
+      "rbl.bank.in",
+      "rblbank.com"
+    ],
+    "tokens": [
+      "rbl",
+      "rblbank"
+    ]
+  },
+  {
+    "name": "South Indian Bank Ltd.",
+    "domains": [
+      "southindianbank.bank.in",
+      "southindianbank.com"
+    ],
+    "tokens": [
+      "southindianbank"
+    ]
+  },
+  {
+    "name": "Tamilnad Mercantile Bank Ltd.",
+    "domains": [
+      "tmb.bank.in",
+      "tmb.in"
+    ],
+    "tokens": [
+      "tmb",
+      "tamilnadmercantile",
+      "tamilnadmercantilebank"
+    ]
+  },
+  {
+    "name": "YES Bank Ltd.",
+    "domains": [
+      "yes.bank.in",
+      "yesbank.in"
+    ],
+    "tokens": [
+      "yesbank",
+      "yesonline"
+    ]
+  },
+  {
+    "name": "IDBI Bank Limited",
+    "domains": [
+      "idbi.bank.in",
+      "idbibank.in"
+    ],
+    "tokens": [
+      "idbi",
+      "idbibank"
+    ]
+  },
+  {
+    "name": "Coastal Local Area Bank Ltd",
+    "domains": [
+      "coastal.bank.in"
+    ],
+    "tokens": [
+      "coastallocalareabank"
+    ]
+  },
+  {
+    "name": "Krishna Bhima Samruddhi LAB Ltd",
+    "domains": [
+      "kbsbank.bank.in"
+    ],
+    "tokens": [
+      "kbsbank",
+      "krishnabhimasamruddhilab"
+    ]
+  },
+  {
+    "name": "Au Small Finance Bank Ltd.",
+    "domains": [
+      "au.bank.in"
+    ],
+    "tokens": [
+      "ausmallfinancebank"
+    ]
+  },
+  {
+    "name": "Capital Small Finance Bank Ltd",
+    "domains": [
+      "capital.bank.in"
+    ],
+    "tokens": [
+      "capitalsmallfinancebank"
+    ]
+  },
+  {
+    "name": "Equitas Small Finance Bank Ltd",
+    "domains": [
+      "equitas.bank.in"
+    ],
+    "tokens": [
+      "equitas",
+      "equitassmallfinancebank"
+    ]
+  },
+  {
+    "name": "ESAF Small Finance Bank Ltd.",
+    "domains": [
+      "esaf.bank.in"
+    ],
+    "tokens": [
+      "esaf",
+      "esafsmallfinancebank"
+    ]
+  },
+  {
+    "name": "Suryoday Small Finance Bank Ltd.",
+    "domains": [
+      "suryoday.bank.in"
+    ],
+    "tokens": [
+      "suryoday",
+      "suryodaysmallfinancebank"
+    ]
+  },
+  {
+    "name": "Ujjivan Small Finance Bank Ltd.",
+    "domains": [
+      "ujjivansfb.bank.in"
+    ],
+    "tokens": [
+      "ujjivansfb",
+      "ujjivansmallfinancebank"
+    ]
+  },
+  {
+    "name": "Utkarsh Small Finance Bank Ltd.",
+    "domains": [
+      "utkarsh.bank.in"
+    ],
+    "tokens": [
+      "utkarsh",
+      "utkarshsmallfinancebank"
+    ]
+  },
+  {
+    "name": "North East Small finance Bank Ltd",
+    "domains": [
+      "slice.bank.in"
+    ],
+    "tokens": [
+      "northeastsmallfinancebank"
+    ]
+  },
+  {
+    "name": "Jana Small Finance Bank Ltd",
+    "domains": [
+      "jana.bank.in"
+    ],
+    "tokens": [
+      "janasmallfinancebank"
+    ]
+  },
+  {
+    "name": "Shivalik Small Finance Bank Ltd",
+    "domains": [
+      "shivalik.bank.in"
+    ],
+    "tokens": [
+      "shivalik",
+      "shivaliksmallfinancebank"
+    ]
+  },
+  {
+    "name": "Unity Small Finance Bank Ltd",
+    "domains": [
+      "unity.bank.in"
+    ],
+    "tokens": [
+      "unitysmallfinancebank"
+    ]
+  },
+  {
+    "name": "Airtel Payments Bank Ltd",
+    "domains": [
+      "airtelpayments.bank.in",
+      "airtel.in",
+      "airtelbank.com"
+    ],
+    "tokens": [
+      "airtelpayments",
+      "airtel",
+      "airtelbank",
+      "airtelpaymentsbank"
+    ]
+  },
+  {
+    "name": "India Post Payments Bank Ltd",
+    "domains": [
+      "ippbonline.bank.in",
+      "ippbonline.com"
+    ],
+    "tokens": [
+      "ippbonline",
+      "ippb",
+      "indiapostpaymentsbank"
+    ]
+  },
+  {
+    "name": "FINO Payments Bank Ltd",
+    "domains": [
+      "fino.bank.in"
+    ],
+    "tokens": [
+      "fino",
+      "finopaymentsbank"
+    ]
+  },
+  {
+    "name": "Paytm Payments Bank Ltd",
+    "domains": [
+      "paytm.bank.in",
+      "paytmbank.com",
+      "paytm.com"
+    ],
+    "tokens": [
+      "paytm",
+      "paytmbank",
+      "paytmpaymentsbank"
+    ]
+  },
+  {
+    "name": "Jio Payments Bank Ltd",
+    "domains": [
+      "jiopayments.bank.in"
+    ],
+    "tokens": [
+      "jiopayments",
+      "jiopaymentsbank"
+    ]
+  },
+  {
+    "name": "NSDL Payments Bank Limited",
+    "domains": [
+      "nsdlpayments.bank.in"
+    ],
+    "tokens": [
+      "nsdlpayments",
+      "nsdlpaymentsbank"
+    ]
+  },
+  {
+    "name": "Bank of Baroda",
+    "domains": [
+      "bankofbaroda.bank.in",
+      "bankofbaroda.in",
+      "bobibanking.com"
+    ],
+    "tokens": [
+      "bankofbaroda",
+      "bobibanking",
+      "bob",
+      "bobworld"
+    ]
+  },
+  {
+    "name": "Bank of India",
+    "domains": [
+      "bankofindia.bank.in"
+    ],
+    "tokens": [
+      "bankofindia"
+    ]
+  },
+  {
+    "name": "Bank of Maharashtra",
+    "domains": [
+      "bankofmaharashtra.bank.in"
+    ],
+    "tokens": [
+      "bankofmaharashtra"
+    ]
+  },
+  {
+    "name": "Canara Bank",
+    "domains": [
+      "canarabank.bank.in",
+      "canarabank.com",
+      "canarabank.in"
+    ],
+    "tokens": [
+      "canarabank",
+      "canara"
+    ]
+  },
+  {
+    "name": "Central Bank of India",
+    "domains": [
+      "centralbank.bank.in"
+    ],
+    "tokens": [
+      "centralbank",
+      "centralbankofindia"
+    ]
+  },
+  {
+    "name": "Indian Bank",
+    "domains": [
+      "indianbank.bank.in",
+      "indianbank.in"
+    ],
+    "tokens": [
+      "indianbank"
+    ]
+  },
+  {
+    "name": "Indian Overseas Bank",
+    "domains": [
+      "iob.bank.in",
+      "iob.in"
+    ],
+    "tokens": [
+      "iob",
+      "indianoverseasbank"
+    ]
+  },
+  {
+    "name": "Punjab & Sind Bank",
+    "domains": [
+      "punjabandsind.bank.in"
+    ],
+    "tokens": [
+      "punjabandsind",
+      "punjabsindbank"
+    ]
+  },
+  {
+    "name": "Punjab National Bank",
+    "domains": [
+      "pnb.bank.in",
+      "pnbindia.in",
+      "netpnb.com"
+    ],
+    "tokens": [
+      "pnb",
+      "pnbindia",
+      "netpnb",
+      "punjabnationalbank"
+    ]
+  },
+  {
+    "name": "State Bank of India",
+    "domains": [
+      "sbi.bank.in",
+      "onlinesbi.sbi",
+      "sbi.co.in",
+      "sbicard.com"
+    ],
+    "tokens": [
+      "sbi",
+      "onlinesbi",
+      "sbicard",
+      "statebankofindia",
+      "yono"
+    ]
+  },
+  {
+    "name": "UCO Bank",
+    "domains": [
+      "uco.bank.in"
+    ],
+    "tokens": [
+      "uco",
+      "ucobank"
+    ]
+  },
+  {
+    "name": "Union Bank of India",
+    "domains": [
+      "unionbankonline.bank.in",
+      "unionbankofindia.co.in",
+      "unionbankonline.co.in"
+    ],
+    "tokens": [
+      "unionbankonline",
+      "unionbankofindia",
+      "unionbank",
+      "uboi"
+    ]
+  },
+  {
+    "name": "National Bank for Agriculture and Rural Development",
+    "domains": [
+      "nabard.org"
+    ],
+    "tokens": [
+      "nabard"
+    ]
+  },
+  {
+    "name": "Export-Import Bank of India",
+    "domains": [
+      "eximbankindia.in"
+    ],
+    "tokens": [
+      "eximbankindia",
+      "exportimportbankofindia"
+    ]
+  },
+  {
+    "name": "National Housing Bank",
+    "domains": [
+      "nhb.org.in"
+    ],
+    "tokens": [
+      "nhb",
+      "nationalhousingbank"
+    ]
+  },
+  {
+    "name": "Small Industries Development Bank of India",
+    "domains": [
+      "sidbi.in"
+    ],
+    "tokens": [
+      "sidbi"
+    ]
+  },
+  {
+    "name": "Andhra Pradesh Grameena Bank",
+    "domains": [
+      "apgb.bank.in"
+    ],
+    "tokens": [
+      "apgb",
+      "andhrapradeshgrameenabank"
+    ]
+  },
+  {
+    "name": "Assam Gramin Bank",
+    "domains": [
+      "agvb.bank.in"
+    ],
+    "tokens": [
+      "agvb",
+      "assamgraminbank"
+    ]
+  },
+  {
+    "name": "Arunachal Pradesh Rural Bank",
+    "domains": [
+      "aprb.bank.in"
+    ],
+    "tokens": [
+      "aprb",
+      "arunachalpradeshruralbank"
+    ]
+  },
+  {
+    "name": "Bihar Gramin Bank",
+    "domains": [
+      "bgb.bank.in"
+    ],
+    "tokens": [
+      "bgb",
+      "bihargraminbank"
+    ]
+  },
+  {
+    "name": "Chhattisgarh Gramin Bank",
+    "domains": [
+      "cgb.bank.in"
+    ],
+    "tokens": [
+      "cgb",
+      "chhattisgarhgraminbank"
+    ]
+  },
+  {
+    "name": "Gujarat Gramin Bank",
+    "domains": [
+      "ggb.bank.in"
+    ],
+    "tokens": [
+      "ggb",
+      "gujaratgraminbank"
+    ]
+  },
+  {
+    "name": "Haryana Gramin Bank",
+    "domains": [
+      "shgb.bank.in"
+    ],
+    "tokens": [
+      "shgb",
+      "haryanagraminbank"
+    ]
+  },
+  {
+    "name": "Himachal Pradesh Gramin Bank",
+    "domains": [
+      "hpgb.bank.in"
+    ],
+    "tokens": [
+      "hpgb",
+      "himachalpradeshgraminbank"
+    ]
+  },
+  {
+    "name": "Jharkhand Gramin Bank",
+    "domains": [
+      "jrgbank.bank.in"
+    ],
+    "tokens": [
+      "jrgbank",
+      "jharkhandgraminbank"
+    ]
+  },
+  {
+    "name": "Jammu and Kashmir Grameen Bank",
+    "domains": [
+      "jkgrameen.bank.in"
+    ],
+    "tokens": [
+      "jkgrameen",
+      "jammuandkashmirgrameenbank"
+    ]
+  },
+  {
+    "name": "Karnataka Grameena Bank",
+    "domains": [
+      "karnatakagb.bank.in"
+    ],
+    "tokens": [
+      "karnatakagb",
+      "karnatakagrameenabank"
+    ]
+  },
+  {
+    "name": "Kerala Grameena Bank",
+    "domains": [
+      "kgb.bank.in"
+    ],
+    "tokens": [
+      "kgb",
+      "keralagrameenabank"
+    ]
+  },
+  {
+    "name": "Maharashtra Gramin Bank",
+    "domains": [
+      "mahagramin.bank.in"
+    ],
+    "tokens": [
+      "mahagramin",
+      "maharashtragraminbank"
+    ]
+  },
+  {
+    "name": "Madhya Pradesh Gramin Bank",
+    "domains": [
+      "mpgb.bank.in"
+    ],
+    "tokens": [
+      "mpgb",
+      "madhyapradeshgraminbank"
+    ]
+  },
+  {
+    "name": "Manipur Rural Bank",
+    "domains": [
+      "manipurrural.bank.in"
+    ],
+    "tokens": [
+      "manipurrural",
+      "manipurruralbank"
+    ]
+  },
+  {
+    "name": "Meghalaya Rural Bank",
+    "domains": [
+      "meghalayaruralbank.bank.in"
+    ],
+    "tokens": [
+      "meghalayaruralbank"
+    ]
+  },
+  {
+    "name": "Mizoram Rural Bank",
+    "domains": [
+      "mrb.bank.in"
+    ],
+    "tokens": [
+      "mrb",
+      "mizoramruralbank"
+    ]
+  },
+  {
+    "name": "Nagaland Rural Bank",
+    "domains": [
+      "nrb.bank.in"
+    ],
+    "tokens": [
+      "nrb",
+      "nagalandruralbank"
+    ]
+  },
+  {
+    "name": "Odisha Grameen Bank",
+    "domains": [
+      "odishabank.bank.in"
+    ],
+    "tokens": [
+      "odishabank",
+      "odishagrameenbank"
+    ]
+  },
+  {
+    "name": "Punjab Gramin Bank",
+    "domains": [
+      "pgb.bank.in"
+    ],
+    "tokens": [
+      "pgb",
+      "punjabgraminbank"
+    ]
+  },
+  {
+    "name": "Puducherry Grama Bank",
+    "domains": [
+      "pygb.bank.in"
+    ],
+    "tokens": [
+      "pygb",
+      "puducherrygramabank"
+    ]
+  },
+  {
+    "name": "Rajasthan Gramin Bank",
+    "domains": [
+      "rgb.bank.in"
+    ],
+    "tokens": [
+      "rgb",
+      "rajasthangraminbank"
+    ]
+  },
+  {
+    "name": "Tamil Nadu Grama Bank",
+    "domains": [
+      "tngb.bank.in"
+    ],
+    "tokens": [
+      "tngb",
+      "tamilnadugramabank"
+    ]
+  },
+  {
+    "name": "Telangana Grameena Bank",
+    "domains": [
+      "tgb.bank.in"
+    ],
+    "tokens": [
+      "tgb",
+      "telanganagrameenabank"
+    ]
+  },
+  {
+    "name": "Tripura Gramin Bank",
+    "domains": [
+      "tripuragramin.bank.in"
+    ],
+    "tokens": [
+      "tripuragramin",
+      "tripuragraminbank"
+    ]
+  },
+  {
+    "name": "Uttar Pradesh Gramin Bank",
+    "domains": [
+      "upgb.bank.in"
+    ],
+    "tokens": [
+      "upgb",
+      "uttarpradeshgraminbank"
+    ]
+  },
+  {
+    "name": "Uttarakhand Gramin Bank",
+    "domains": [
+      "ukgb.bank.in"
+    ],
+    "tokens": [
+      "ukgb",
+      "uttarakhandgraminbank"
+    ]
+  },
+  {
+    "name": "West Bengal Gramin Bank",
+    "domains": [
+      "wbgb.bank.in"
+    ],
+    "tokens": [
+      "wbgb",
+      "westbengalgraminbank"
+    ]
+  },
+  {
+    "name": "AB Bank Ltd.",
+    "domains": [
+      "abbl.com"
+    ],
+    "tokens": [
+      "abbl",
+      "abbank"
+    ]
+  },
+  {
+    "name": "American Express Banking Corporation",
+    "domains": [
+      "americanexpress.com"
+    ],
+    "tokens": [
+      "americanexpress",
+      "amex"
+    ]
+  },
+  {
+    "name": "Australia and New Zealand Banking Group Ltd.",
+    "domains": [
+      "anz.com"
+    ],
+    "tokens": [
+      "anz"
+    ]
+  },
+  {
+    "name": "Barclays Bank Plc.",
+    "domains": [
+      "barclays.bank.in"
+    ],
+    "tokens": [
+      "barclays",
+      "barclaysbank"
+    ]
+  },
+  {
+    "name": "Bank of America",
+    "domains": [
+      "bofa-india.com"
+    ],
+    "tokens": [
+      "bofa-india",
+      "bofa",
+      "bankofamerica"
+    ]
+  },
+  {
+    "name": "Bank of Bahrain and Kuwait B.S.C.",
+    "domains": [
+      "bbkindia.bank.in"
+    ],
+    "tokens": [
+      "bbkindia",
+      "bankofbahrainandkuwaitbsc"
+    ]
+  },
+  {
+    "name": "Bank of Ceylon",
+    "domains": [
+      "boc.lk"
+    ],
+    "tokens": [
+      "boc",
+      "bankofceylon"
+    ]
+  },
+  {
+    "name": "Bank of China Limited",
+    "domains": [
+      "bankofchina.com"
+    ],
+    "tokens": [
+      "bankofchina"
+    ]
+  },
+  {
+    "name": "Bank of Nova Scotia",
+    "domains": [
+      "scotiabank.com"
+    ],
+    "tokens": [
+      "scotiabank",
+      "bankofnovascotia"
+    ]
+  },
+  {
+    "name": "BNP Paribas",
+    "domains": [
+      "bnpparibas.bank.in"
+    ],
+    "tokens": [
+      "bnpparibas"
+    ]
+  },
+  {
+    "name": "Citibank N.A.",
+    "domains": [
+      "citigroup.com"
+    ],
+    "tokens": [
+      "citigroup",
+      "citi",
+      "citibank",
+      "citibankna"
+    ]
+  },
+  {
+    "name": "Cooperatieve Rabobank U.A./ Coöperatieve Centrale Raiffeisen-Boerenleenbank B.A.",
+    "domains": [
+      "rabobank.com"
+    ],
+    "tokens": [
+      "rabobank"
+    ]
+  },
+  {
+    "name": "Credit Agricole Corporate and Investment Bank",
+    "domains": [
+      "ca-cib.com"
+    ],
+    "tokens": [
+      "ca-cib"
+    ]
+  },
+  {
+    "name": "CTBC Bank Co., Ltd.",
+    "domains": [
+      "ctbcbank.bank.in"
+    ],
+    "tokens": [
+      "ctbcbank",
+      "ctbcbankco"
+    ]
+  },
+  {
+    "name": "DBS Bank India Limited",
+    "domains": [
+      "dbs.bank.in"
+    ],
+    "tokens": [
+      "dbs",
+      "dbsbank",
+      "dbsbankindia"
+    ]
+  },
+  {
+    "name": "Deutsche Bank A.G.",
+    "domains": [
+      "deutsche.bank.in"
+    ],
+    "tokens": [
+      "deutsche",
+      "deutschebankag"
+    ]
+  },
+  {
+    "name": "Doha Bank Q.P.S.C",
+    "domains": [
+      "dohabank.co.in"
+    ],
+    "tokens": [
+      "dohabank"
+    ]
+  },
+  {
+    "name": "Emirates NBD Bank P.J.S.C",
+    "domains": [
+      "emiratesnbd.bank.in"
+    ],
+    "tokens": [
+      "emiratesnbd",
+      "emiratesnbdbank"
+    ]
+  },
+  {
+    "name": "First Abu Dhabi Bank PJSC",
+    "domains": [
+      "bankfab.com"
+    ],
+    "tokens": [
+      "bankfab",
+      "firstabudhabibankpjsc"
+    ]
+  },
+  {
+    "name": "FirstRand Bank Limited",
+    "domains": [
+      "firstrand.co.in"
+    ],
+    "tokens": [
+      "firstrand",
+      "firstrandbank"
+    ]
+  },
+  {
+    "name": "Hong Kong and Shanghai Banking Corporation Limited",
+    "domains": [
+      "hsbc.bank.in"
+    ],
+    "tokens": [
+      "hsbc"
+    ]
+  },
+  {
+    "name": "Industrial and Commercial Bank of China",
+    "domains": [
+      "icbcindia.com"
+    ],
+    "tokens": [
+      "icbcindia"
+    ]
+  },
+  {
+    "name": "Industrial Bank of Korea",
+    "domains": [
+      "in.globalibk.com"
+    ],
+    "tokens": [
+      "globalibk",
+      "industrialbankofkorea"
+    ]
+  },
+  {
+    "name": "J.P. Morgan Chase Bank N.A.",
+    "domains": [
+      "jpmorgan.com"
+    ],
+    "tokens": [
+      "jpmorgan",
+      "jpmorganchasebankna"
+    ]
+  },
+  {
+    "name": "JSC VTB Bank",
+    "domains": [
+      "vtb.bank.in"
+    ],
+    "tokens": [
+      "vtb",
+      "jscvtbbank"
+    ]
+  },
+  {
+    "name": "KEB Hana Bank",
+    "domains": [
+      "global.1qbank.com"
+    ],
+    "tokens": [
+      "1qbank",
+      "kebhanabank"
+    ]
+  },
+  {
+    "name": "Kookmin Bank",
+    "domains": [
+      "kbstar.bank.in"
+    ],
+    "tokens": [
+      "kbstar",
+      "kookminbank"
+    ]
+  },
+  {
+    "name": "Mashreq bank P.S.C",
+    "domains": [
+      "mashreq.bank.in"
+    ],
+    "tokens": [
+      "mashreq",
+      "mashreqbankpsc"
+    ]
+  },
+  {
+    "name": "Mizuho Bank Ltd.",
+    "domains": [
+      "mizuhogroup.com"
+    ],
+    "tokens": [
+      "mizuhogroup",
+      "mizuhobank"
+    ]
+  },
+  {
+    "name": "MUFG Bank, Ltd.",
+    "domains": [
+      "bk.mufg.jp"
+    ],
+    "tokens": [
+      "mufg",
+      "mufgbank"
+    ]
+  },
+  {
+    "name": "Nong Hyup Bank",
+    "domains": [
+      "nonghyup.bank.in"
+    ],
+    "tokens": [
+      "nonghyup",
+      "nonghyupbank"
+    ]
+  },
+  {
+    "name": "NatWest Markets Plc",
+    "domains": [
+      "natwestmarkets.bank.in"
+    ],
+    "tokens": [
+      "natwestmarkets"
+    ]
+  },
+  {
+    "name": "PT Bank Maybank Indonesia TBK",
+    "domains": [
+      "maybank.co.in"
+    ],
+    "tokens": [
+      "maybank",
+      "ptbankmaybankindonesia"
+    ]
+  },
+  {
+    "name": "Qatar National Bank (Q.P.S.C.)",
+    "domains": [
+      "qnb.bank.in"
+    ],
+    "tokens": [
+      "qnb",
+      "qatarnationalbank"
+    ]
+  },
+  {
+    "name": "Sberbank",
+    "domains": [
+      "sberbank.co.in"
+    ],
+    "tokens": [
+      "sberbank"
+    ]
+  },
+  {
+    "name": "SBM Bank (India) Limited",
+    "domains": [
+      "sbm.bank.in"
+    ],
+    "tokens": [
+      "sbm",
+      "sbmbankindia"
+    ]
+  },
+  {
+    "name": "Shinhan Bank",
+    "domains": [
+      "in.shinhanglobal.com"
+    ],
+    "tokens": [
+      "shinhanglobal",
+      "shinhanbank"
+    ]
+  },
+  {
+    "name": "Societe Generale",
+    "domains": [
+      "societegenerale.asia"
+    ],
+    "tokens": [
+      "societegenerale"
+    ]
+  },
+  {
+    "name": "Sonali Bank Ltd.",
+    "domains": [
+      "sonalibank.in"
+    ],
+    "tokens": [
+      "sonalibank"
+    ]
+  },
+  {
+    "name": "Standard Chartered Bank",
+    "domains": [
+      "sc.bank.in"
+    ],
+    "tokens": [
+      "standardchartered",
+      "scbank",
+      "standardcharteredbank"
+    ]
+  },
+  {
+    "name": "Sumitomo Mitsui Banking Corporation",
+    "domains": [
+      "smbc.co.jp"
+    ],
+    "tokens": [
+      "smbc"
+    ]
+  },
+  {
+    "name": "United Overseas Bank Limited",
+    "domains": [
+      "uob.bank.in"
+    ],
+    "tokens": [
+      "uob",
+      "unitedoverseasbank"
+    ]
+  },
+  {
+    "name": "Woori Bank",
+    "domains": [
+      "go.wooribank.com"
+    ],
+    "tokens": [
+      "wooribank"
+    ]
+  }
+]

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { apiService } from '../../services/api';
+import { apiService, diagnoseApiError } from '../../services/api';
 import NetworkErrorCard from '../common/NetworkErrorCard';
 import { SkeletonScanDossier } from '../common/SkeletonLoader';
 import { useTranslation } from '../../i18n/LanguageContext';
@@ -28,7 +28,8 @@ import {
   ChevronUp,
   Layers,
   SlidersHorizontal,
-  BarChart3
+  BarChart3,
+  ExternalLink
 } from 'lucide-react';
 
 export default function SmsScanner({ initialMessage, onScanComplete }) {
@@ -37,6 +38,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanResult, setScanResult] = useState(null);
   const [error, setError] = useState(null);
+  const [errorDiagnostics, setErrorDiagnostics] = useState(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [expandedUrlFeatures, setExpandedUrlFeatures] = useState({});
@@ -102,6 +104,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
 
     setIsScanning(true);
     setError(null);
+    setErrorDiagnostics(null);
 
     try {
       const data = await apiService.scanSms(inputToScan);
@@ -109,10 +112,12 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
       if (onScanComplete) onScanComplete(data);
     } catch (err) {
       console.error('SMS scan request error:', err);
+      const diag = diagnoseApiError(err, '/api/v1/sms/scan');
+      setErrorDiagnostics(diag);
       if (err.response && err.response.data && err.response.data.detail) {
         setError(err.response.data.detail);
       } else {
-        setError(err.message || 'SMS scan failed to connect to backend engine.');
+        setError(diag.reason);
       }
     } finally {
       setIsScanning(false);
@@ -262,8 +267,9 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
           error.toLowerCase().includes('network') || error.toLowerCase().includes('connect') || error.toLowerCase().includes('server') || error.toLowerCase().includes('offline') || error.toLowerCase().includes('failed') ? (
             <NetworkErrorCard
               title="SMS Gateway Connection Offline"
-              message="Unable to communicate with the PhishShield smishing detection engine. Please verify your internet connection and ensure the backend server is running at http://127.0.0.1:8000."
+              message="Unable to reach the PhishShield SMS scanner. Check the request URL and error reason below."
               details={error}
+              diagnostics={errorDiagnostics}
               onRetry={() => handleScan(message)}
               isRetrying={isScanning}
             />
@@ -402,6 +408,30 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
                 <p className="leading-relaxed opacity-95">
                   {localizeRecommendation(scanResult.recommendation_text, scanResult.recommendation)}
                 </p>
+                {scanResult.composite_risk_level === 'CRITICAL' && (
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <a
+                      href="https://cybercrime.gov.in"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#991B1B] hover:bg-[#7F1D1D] text-white font-mono text-[11px] font-semibold transition-colors"
+                    >
+                      <ShieldAlert className="w-3.5 h-3.5" />
+                      <span>Report Fraud (1930 / cybercrime.gov.in)</span>
+                    </a>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `SCAM WARNING: PhishShield flagged this SMS as a CRITICAL SMISHING attempt${scanResult.target_brand ? ` impersonating ${scanResult.target_brand}` : ''}. Do NOT click links or share OTPs/PINs. Report fraud at 1930 or cybercrime.gov.in.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#059669] hover:bg-[#047857] text-white font-mono text-[11px] font-semibold transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Share Warning on WhatsApp</span>
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
 

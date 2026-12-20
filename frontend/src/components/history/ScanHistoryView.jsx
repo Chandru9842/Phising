@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from '../../i18n/LanguageContext';
+import { apiService } from '../../services/api';
 import {
   History,
   Search,
@@ -224,7 +225,7 @@ export default function ScanHistoryView({
               </h2>
             </div>
             <p className="text-xs text-[#475569]">
-              Persistent SQLite audit history of all evaluated URLs, SMS smishing lures, and visual screenshot threat dossiers.
+              Recent history of checked bank links, SMS messages, and screenshot scans.
             </p>
           </div>
 

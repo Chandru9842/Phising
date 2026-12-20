@@ -71,7 +71,7 @@ export default function QuickScanCard({ onNavigateToScanner }) {
         </div>
 
         <p className="text-[13.5px] text-[#475569] max-w-2xl leading-relaxed">
-          {t('dashboard.quickScanSubtitle', {}, 'Extracts 26 structural features, verifies registered apex domains, executes Damerau-Levenshtein distance checks against canonical Indian banks, and calculates inference probabilities.')}
+          Paste any suspicious bank link, SMS, or screenshot to check if it&apos;s real or a scam in 1 second.
         </p>
 
         {/* Input Command Bar */}

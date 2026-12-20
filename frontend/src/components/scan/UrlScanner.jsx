@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { apiService } from '../../services/api';
+import { apiService, diagnoseApiError } from '../../services/api';
 import NetworkErrorCard from '../common/NetworkErrorCard';
 import { SkeletonScanDossier } from '../common/SkeletonLoader';
 import { useTranslation } from '../../i18n/LanguageContext';
@@ -83,6 +83,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanResult, setScanResult] = useState(null);
   const [error, setError] = useState(null);
+  const [errorDiagnostics, setErrorDiagnostics] = useState(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   // Feature filters state
@@ -152,6 +153,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
 
     setIsScanning(true);
     setError(null);
+    setErrorDiagnostics(null);
 
     try {
       const data = await apiService.scanUrl(inputToScan);
@@ -159,10 +161,12 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
       if (onScanComplete) onScanComplete(data);
     } catch (err) {
       console.error('Scan request error:', err);
+      const diag = diagnoseApiError(err, '/api/v1/urls/scan');
+      setErrorDiagnostics(diag);
       if (err.response && err.response.data && err.response.data.detail) {
         setError(err.response.data.detail);
       } else {
-        setError(err.message || 'Failed to connect to PhishShield URL detection engine.');
+        setError(diag.reason);
       }
     } finally {
       setIsScanning(false);
@@ -285,7 +289,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               </h2>
             </div>
             <p className="text-xs text-[#475569]">
-              Evaluates URLs via 26-feature Random Forest, Indian Banking Trademark verification, and TreeSHAP explainability.
+              Paste any suspicious bank link, SMS, or screenshot to check if it&apos;s real or a scam in 1 second.
             </p>
           </div>
           <div className="flex items-center space-x-2">
@@ -381,8 +385,9 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
           error.toLowerCase().includes('network') || error.toLowerCase().includes('connect') || error.toLowerCase().includes('server') || error.toLowerCase().includes('offline') || error.toLowerCase().includes('failed') ? (
             <NetworkErrorCard
               title="Scanner Gateway Connection Offline"
-              message="Unable to communicate with the PhishShield security engine. Please verify your internet connection and ensure the backend server is running at http://127.0.0.1:8000."
+              message="Unable to reach the PhishShield URL scanner. Check the request URL and error reason below."
               details={error}
+              diagnostics={errorDiagnostics}
               onRetry={handleScan}
               isRetrying={isScanning}
             />
@@ -522,6 +527,30 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                   <p className="leading-relaxed opacity-95">
                     {localizeRecommendation(riskAssessment.recommendation_text, riskAssessment.recommendation)}
                   </p>
+                  {riskAssessment.risk_level === 'CRITICAL' && (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      <a
+                        href="https://cybercrime.gov.in"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#991B1B] hover:bg-[#7F1D1D] text-white font-mono text-[11px] font-semibold transition-colors"
+                      >
+                        <ShieldAlert className="w-3.5 h-3.5" />
+                        <span>Report Fraud (1930 / cybercrime.gov.in)</span>
+                      </a>
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(
+                          `SCAM WARNING: PhishShield flagged this link as a CRITICAL PHISHING threat${scanResult?.brand_analysis?.detected_brand ? ` impersonating ${scanResult.brand_analysis.detected_brand}` : ''}: ${String(scanResult?.url || '').replace(/https?:\/\//gi, 'hxxps://').replace(/\./g, '[.]')} — Do NOT enter passwords or OTPs. Report fraud at 1930 or cybercrime.gov.in.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#059669] hover:bg-[#047857] text-white font-mono text-[11px] font-semibold transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Share Warning on WhatsApp</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

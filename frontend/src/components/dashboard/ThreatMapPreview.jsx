@@ -98,11 +98,11 @@ export default function ThreatMapPreview({ history = [], stats = null }) {
             </h3>
           </div>
           <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]">
-            {totalCalculated > 0 ? `${totalCalculated} Analyzed` : 'Telemetry Store'}
+            {totalCalculated > 0 ? `${totalCalculated} Analyzed` : 'Ready to Scan'}
           </span>
         </div>
         <p className="text-[13px] text-[#475569] mb-3">
-          Empirical distribution of verified threat vectors from persistent SQLite scan logs.
+          Breakdown of links, messages, and screenshots checked in PhishShield.
         </p>
 
         {/* Dynamic Threat Chart or Empty State */}
@@ -168,7 +168,7 @@ export default function ThreatMapPreview({ history = [], stats = null }) {
       </div>
 
       <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] text-xs text-[#64748B] font-mono flex items-center justify-between">
-        <span>Source: SQLite Database</span>
+        <span>Source: PhishShield Scan History</span>
         <span className="text-[#475569] font-medium">Verified Records</span>
       </div>
     </div>

@@ -20,7 +20,7 @@ export default {
     engineDegraded: 'இயந்திரம்: மந்தமானது',
     sandboxNotice: 'பாதுகாப்பான சாண்ட்பாக்ஸ்: URLகள் ஒருபோதும் HTTP வழியாக இணைக்கப்படவோ அல்லது இயக்கப்படவோ மாட்டாது.',
     zeroTrustActive: 'ஜீரோ-டிரஸ்ட் செயலில் உள்ளது',
-    zeroTrustDesc: '16 RBI அங்கீகரிக்கப்பட்ட வங்கிகளுக்கு எதிரான கடுமையான டொமைன் சரிபார்ப்பு',
+    zeroTrustDesc: 'RBI அங்கீகரிக்கப்பட்ட வங்கிகளுக்கு எதிரான கடுமையான டொமைன் சரிபார்ப்பு',
     language: 'மொழி',
     selectLanguage: 'மொழியைத் தேர்ந்தெடுக்கவும்'
   },
@@ -123,7 +123,7 @@ export default {
     inferenceEngine: 'பகுப்பாய்வு இயந்திரம்',
     sqliteStorage: 'SQLite சேமிப்பகம்',
     registry: 'பதிவகம்',
-    rbiBanks: '16 RBI வங்கிகள்',
+    rbiBanks: 'RBI வங்கிகள்',
     attackVectorDist: 'தாக்குதல் முறை விநியோகம்',
     telemetryStore: 'டெலிமெட்ரி சேமிப்பகம்',
     noHistoryYet: 'வரலாற்று அச்சுறுத்தல் பதிவுகள் எதுவும் இன்னும் பதிவு செய்யப்படவில்லை',

@@ -269,13 +269,19 @@ def detect_brand_impersonation(raw_url: str) -> Dict[str, Any]:
         # e.g., onlinesbi-pan-kyc-verification.com or sbi-login-portal.in
         # -------------------------------------------------------------
         if domain_sld:
+            is_unlisted_commercial_tld = registered_domain.endswith((".com", ".in", ".xyz", ".top", ".net"))
             for kw in keywords:
                 if keyword_matches_token(kw, domain_sld):
                     lures = find_lure_keywords_in_text(domain_sld + " " + path)
                     has_hyphen_delimiter = f"{kw}-" in domain_sld or f"-{kw}" in domain_sld
-                    
-                    if lures or has_hyphen_delimiter or len(domain_sld) > len(kw) + 3:
+
+                    if lures or has_hyphen_delimiter or len(domain_sld) > len(kw) + 3 or is_unlisted_commercial_tld:
                         lure_desc = f" with sensitive lure terms ({', '.join(lures[:4])})" if lures else ""
+                        tld_note = (
+                            f" Official domain is '{primary_domain}' — unlisted commercial TLD domain is suspicious."
+                            if is_unlisted_commercial_tld and not lures and not has_hyphen_delimiter
+                            else ""
+                        )
                         candidates.append({
                             "detected_brand": brand_name,
                             "official_domain": primary_domain,
@@ -286,7 +292,7 @@ def detect_brand_impersonation(raw_url: str) -> Dict[str, Any]:
                             "is_official_domain": False,
                             "impersonation_suspected": True,
                             "reasons": [
-                                f"Brand Keyword Abuse: Registered domain '{registered_domain}' incorporates bank brand '{kw}'{lure_desc}."
+                                f"Brand Keyword Abuse: Registered domain '{registered_domain}' incorporates bank brand '{kw}'{lure_desc}.{tld_note}"
                             ],
                             "severity_rank": 9.0,
                         })

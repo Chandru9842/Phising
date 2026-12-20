@@ -16,24 +16,22 @@ const TAB_KEY_MAP = {
   dashboard: 'nav.overview',
   url_scan: 'nav.urlScanner',
   sms_scan: 'nav.smsScanner',
-  history: 'nav.scanHistory',
-  brand_registry: 'nav.bankIntel',
-  model_insights: 'nav.modelInsights',
-  diagnostics: 'nav.systemDiagnostics',
   screenshot: 'nav.screenshotScanner',
-  governance: 'nav.governance',
-  architecture: 'nav.architecture',
+  history: 'nav.scanHistory',
+  privacy: 'nav.privacy',
 };
 
 export default function Navbar({
   health,
   isChecking,
+  isWakingUp = false,
+  wakeRetryStatus = null,
   activeTab = 'dashboard',
   isSidebarOpen,
   onToggleSidebar
 }) {
   const { t } = useTranslation();
-  const isHealthy = health?.status === 'healthy';
+  const isHealthy = health?.status === 'ok' || health?.status === 'healthy';
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-[#E2E8F0] px-4 lg:px-6 py-2.5 transition-colors shadow-[0_1px_2px_rgba(15,23,42,0.02)]">
@@ -82,10 +80,14 @@ export default function Navbar({
           <LanguageSelector />
 
           {/* Backend Engine Status Pill */}
-          {isChecking ? (
+          {isWakingUp || (isChecking && !isHealthy) ? (
             <div className="flex items-center space-x-1.5 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-mono text-xs px-2.5 py-1 rounded-md">
               <RefreshCw className="w-3.5 h-3.5 text-[#D97706] animate-spin" />
-              <span>{t('nav.engineChecking', {}, 'Engine: Checking')}</span>
+              <span>
+                {wakeRetryStatus?.attempt
+                  ? `Waking up engine... (${wakeRetryStatus.attempt}/${wakeRetryStatus.maxAttempts})`
+                  : t('nav.engineDegraded', {}, 'Waking up engine...')}
+              </span>
             </div>
           ) : isHealthy ? (
             <div className="flex items-center space-x-1.5 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] font-mono text-xs px-2.5 py-1 rounded-md">
@@ -93,9 +95,9 @@ export default function Navbar({
               <span>{t('nav.engineOnline', {}, 'Engine: Online')}</span>
             </div>
           ) : (
-            <div className="flex items-center space-x-1.5 bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] font-mono text-xs px-2.5 py-1 rounded-md">
-              <AlertCircle className="w-3.5 h-3.5 text-[#DC2626]" />
-              <span>{t('nav.engineDegraded', {}, 'Engine: Degraded')}</span>
+            <div className="flex items-center space-x-1.5 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-mono text-xs px-2.5 py-1 rounded-md">
+              <RefreshCw className="w-3.5 h-3.5 text-[#D97706] animate-spin" />
+              <span>{t('nav.engineDegraded', {}, 'Waking up engine...')}</span>
             </div>
           )}
         </div>

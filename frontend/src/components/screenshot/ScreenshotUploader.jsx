@@ -813,13 +813,6 @@ IMPORTANT STATIC LIMITATIONS:
               Multimodal static security pipeline: Combines EasyOCR typography detection, candidate URL lexical repair, Random Forest phishing classification, TreeSHAP feature explanations, and 25+ Indian banking brand cross-verifications.
             </p>
           </div>
-
-          <div className="flex items-center space-x-2 shrink-0">
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F8FAFC] text-[#065F46] border border-emerald-500/30 flex items-center gap-1.5">
-              <Lock className="w-3 h-3 text-[#065F46]" />
-              <span>Zero-Socket Static Analysis</span>
-            </span>
-          </div>
         </div>
 
         {/* Security Sandbox Callout */}

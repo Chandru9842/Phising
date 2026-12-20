@@ -20,7 +20,7 @@ export default {
     engineDegraded: 'ಎಂಜಿನ್: ನಿಧಾನವಾಗಿದೆ',
     sandboxNotice: 'ಸುರಕ್ಷಿತ ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್: URLಗಳನ್ನು ಎಂದಿಗೂ HTTP ಮೂಲಕ ಸಂಪರ್ಕಿಸಲಾಗುವುದಿಲ್ಲ ಅಥವಾ ಚಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ.',
     zeroTrustActive: 'ಝೀರೋ-ಟ್ರಸ್ಟ್ ಸಕ್ರಿಯವಾಗಿದೆ',
-    zeroTrustDesc: '16 RBI ಅನುಮೋದಿತ ಬ್ಯಾಂಕುಗಳ ವಿರುದ್ಧ ಕಟ್ಟುನಿಟ್ಟಾದ ಡೊಮೇನ್ ಪರಿಶೀಲನೆ',
+    zeroTrustDesc: 'RBI ಅನುಮೋದಿತ ಬ್ಯಾಂಕುಗಳ ವಿರುದ್ಧ ಕಟ್ಟುನಿಟ್ಟಾದ ಡೊಮೇನ್ ಪರಿಶೀಲನೆ',
     language: 'ಭಾಷೆ',
     selectLanguage: 'ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ'
   },
@@ -123,7 +123,7 @@ export default {
     inferenceEngine: 'ವಿಶ್ಲೇಷಣಾ ಎಂಜಿನ್',
     sqliteStorage: 'SQLite ಸಂಗ್ರಹಣೆ',
     registry: 'ರಿಜಿಸ್ಟ್ರಿ',
-    rbiBanks: '16 RBI ಬ್ಯಾಂಕುಗಳು',
+    rbiBanks: 'RBI ಬ್ಯಾಂಕುಗಳು',
     attackVectorDist: 'ದಾಳಿ ವಿಧಾನಗಳ ಹಂಚಿಕೆ',
     telemetryStore: 'ಟೆಲಿಮೆಟ್ರಿ ಸಂಗ್ರಹ',
     noHistoryYet: 'ಇನ್ನೂ ಯಾವುದೇ ಬೆದರಿಕೆ ಇತಿಹಾಸ ದಾಖಲಾಗಿಲ್ಲ',

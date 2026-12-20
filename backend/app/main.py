@@ -60,12 +60,31 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS configuration
-origins = settings.CORS_ORIGINS if isinstance(settings.CORS_ORIGINS, list) else ["*"]
+# CORS configuration (strip trailing slashes & whitespace, support comma-separated env var)
+raw_origins = settings.CORS_ORIGINS
+if isinstance(raw_origins, str):
+    origins = [o.strip().rstrip("/") for o in raw_origins.split(",") if o.strip()]
+elif isinstance(raw_origins, list):
+    origins = [str(o).strip().rstrip("/") for o in raw_origins if str(o).strip()]
+else:
+    origins = []
+
+is_wildcard = origins == ["*"]
+if not is_wildcard:
+    required_origins = [
+        "https://phising-two-chi.vercel.app",
+        "https://localhost",
+        "capacitor://localhost",
+        "http://localhost:5173",
+    ]
+    for req_origin in required_origins:
+        if req_origin not in origins:
+            origins.append(req_origin)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins if origins != ["*"] else ["*"],
-    allow_credentials=True,
+    allow_origins=["*"] if is_wildcard else origins,
+    allow_credentials=not is_wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
 )

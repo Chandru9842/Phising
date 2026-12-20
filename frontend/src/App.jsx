@@ -2,11 +2,9 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/common/Navbar';
 import Sidebar from './components/common/Sidebar';
 import MetricCard from './components/common/MetricCard';
-import SystemStatus from './components/dashboard/SystemStatus';
 import QuickScanCard from './components/dashboard/QuickScanCard';
 import ThreatMapPreview from './components/dashboard/ThreatMapPreview';
 import RecentActivityTable from './components/dashboard/RecentActivityTable';
-import ArchitectureOverview from './components/dashboard/ArchitectureOverview';
 import NetworkErrorCard from './components/common/NetworkErrorCard';
 import { SkeletonMetricCards } from './components/common/SkeletonLoader';
 import { useTranslation } from './i18n/LanguageContext';
@@ -15,11 +13,8 @@ import { useTranslation } from './i18n/LanguageContext';
 const UrlScanner = React.lazy(() => import('./components/scan/UrlScanner'));
 const SmsScanner = React.lazy(() => import('./components/scan/SmsScanner'));
 const ScanHistoryView = React.lazy(() => import('./components/history/ScanHistoryView'));
-const RegisteredBanksList = React.lazy(() => import('./components/dashboard/RegisteredBanksList'));
-const ModelInsightsView = React.lazy(() => import('./components/insights/ModelInsightsView'));
-const SystemDiagnosticsView = React.lazy(() => import('./components/diagnostics/SystemDiagnosticsView'));
-const ScreenshotUploader = React.lazy(() => import('./components/screenshot/ScreenshotUploader'));
-const AdminGovernanceView = React.lazy(() => import('./components/admin/AdminGovernanceView'));
+const ScreenshotGate = React.lazy(() => import('./components/screenshot/ScreenshotGate'));
+const PrivacyDisclaimerView = React.lazy(() => import('./components/common/PrivacyDisclaimerView'));
 
 function TabLoadingFallback() {
   const { t } = useTranslation();
@@ -38,35 +33,28 @@ import {
   ShieldAlert,
   ShieldCheck,
   Building2,
-  Activity,
-  AlertTriangle,
-  ExternalLink,
-  Cpu,
-  History as HistoryIcon,
-  Globe,
-  RefreshCw,
-  CheckCircle2,
-  XCircle,
-  Database,
-  ArrowRight
+  Activity
 } from 'lucide-react';
 
 export default function App() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [health, setHealth] = useState({
-    status: 'healthy',
+    status: 'checking',
     app_name: 'PhishShield',
     version: '0.2.0',
-    environment: 'development',
+    environment: 'production',
+    bank_count: 127,
     services: {
-      database: 'connected',
-      supported_banks_count: 16,
+      database: 'connecting',
+      supported_banks_count: 127,
       url_model: 'loaded',
       sms_model: 'loaded'
     }
   });
-  const [isCheckingHealth, setIsCheckingHealth] = useState(false);
+  const [isCheckingHealth, setIsCheckingHealth] = useState(true);
+  const [isWakingUp, setIsWakingUp] = useState(true);
+  const [wakeRetryStatus, setWakeRetryStatus] = useState(null);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [banksData, setBanksData] = useState([]);
   const [historyData, setHistoryData] = useState([]);
@@ -81,35 +69,18 @@ export default function App() {
   });
   const [selectedScanUrl, setSelectedScanUrl] = useState(null);
   const [selectedScanSms, setSelectedScanSms] = useState(null);
-  const [networkError, setNetworkError] = useState(null);
+  const [networkDiagnostics, setNetworkDiagnostics] = useState(null);
 
-  const fetchHealthAndData = async () => {
-    setIsCheckingHealth(true);
-    try {
-      const [healthRes, banksRes, statsRes] = await Promise.all([
-        apiService.getHealth(),
-        apiService.getRegisteredBanks(),
-        apiService.getStats(),
-      ]);
-      if (healthRes) {
-        setHealth(healthRes);
-        if (healthRes.status === 'disconnected') {
-          setNetworkError(healthRes.error || 'Security Gateway offline');
-        } else {
-          setNetworkError(null);
-        }
-      }
-      if (banksRes && banksRes.banks) {
-        setBanksData(banksRes.banks);
-      }
-      if (statsRes) {
-        setStats(statsRes);
-      }
-    } catch (err) {
-      console.error('Data fetch error:', err);
-      setNetworkError(err?.message || 'Failed to establish connection with PhishShield security engine at http://127.0.0.1:8000');
-    } finally {
-      setIsCheckingHealth(false);
+  const fetchSecondaryData = async () => {
+    const [banksRes, statsRes] = await Promise.all([
+      apiService.getRegisteredBanks(),
+      apiService.getStats(),
+    ]);
+    if (banksRes && banksRes.banks) {
+      setBanksData(banksRes.banks);
+    }
+    if (statsRes) {
+      setStats(statsRes);
     }
   };
 
@@ -125,6 +96,50 @@ export default function App() {
     }
   };
 
+  const fetchHealthAndData = async ({ background = false } = {}) => {
+    setIsCheckingHealth(true);
+    if (!background) {
+      setIsWakingUp(true);
+      setNetworkDiagnostics(null);
+      setWakeRetryStatus(null);
+    }
+
+    try {
+      const healthRes = await apiService.getHealth({
+        retries: background ? 1 : 3,
+        timeoutMs: 60000,
+        onRetry: ({ attempt, maxAttempts }) => {
+          setIsWakingUp(true);
+          setNetworkDiagnostics(null);
+          setWakeRetryStatus({ attempt, maxAttempts });
+        },
+      });
+
+      if (healthRes) {
+        setHealth(healthRes);
+        if (healthRes.status === 'disconnected') {
+          setNetworkDiagnostics(
+            healthRes.diagnostics || {
+              reason: healthRes.error || 'Security Gateway offline',
+            }
+          );
+        } else {
+          setNetworkDiagnostics(null);
+          await Promise.all([fetchSecondaryData(), fetchHistory()]);
+        }
+      }
+    } catch (err) {
+      console.error('Data fetch error:', err);
+      setNetworkDiagnostics({
+        reason: err?.message || 'Unable to reach PhishShield backend.',
+      });
+    } finally {
+      setIsCheckingHealth(false);
+      setIsWakingUp(false);
+      setWakeRetryStatus(null);
+    }
+  };
+
   useEffect(() => {
     let isMounted = true;
 
@@ -135,13 +150,12 @@ export default function App() {
       }
     }, 1500);
 
-    // Fetch initial telemetry and history in background
-    fetchHealthAndData();
-    fetchHistory();
+    // Ping /api/health with cold-start retry first; secondary fetches follow once awake
+    fetchHealthAndData({ background: false });
 
-    // Background telemetry polling every 30s (does not trigger skeleton)
+    // Background telemetry polling every 30s (does not flash cold-start UI)
     const interval = setInterval(() => {
-      fetchHealthAndData();
+      fetchHealthAndData({ background: true });
     }, 30000);
 
     return () => {
@@ -167,12 +181,19 @@ export default function App() {
     setActiveTab('sms_scan');
   };
 
+  const resolvedBankCount =
+    health?.bank_count ??
+    health?.services?.supported_banks_count ??
+    (banksData.length > 0 ? banksData.length : 127);
+
   return (
     <div className="min-h-screen bg-[#F6F8FA] text-[#0F172A] flex flex-col font-sans selection:bg-slate-200 selection:text-[#0F172A]">
       {/* Top Application Bar */}
       <Navbar
         health={health}
         isChecking={isCheckingHealth}
+        isWakingUp={isWakingUp}
+        wakeRetryStatus={wakeRetryStatus}
         activeTab={activeTab}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
@@ -185,17 +206,19 @@ export default function App() {
           setActiveTab={setActiveTab}
           isOpen={isSidebarOpen}
           onCloseMobile={() => setIsSidebarOpen(false)}
+          bankCount={resolvedBankCount}
         />
 
         {/* Primary Workspace Scroll Area */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-7xl mx-auto w-full space-y-6">
-          {/* Network Offline Alert (Pic-1 Style) */}
-          {networkError && (
+          {/* Network Offline Alert — shown ONLY after all retries fail */}
+          {!isWakingUp && networkDiagnostics && (
             <NetworkErrorCard
-              title={t('network.offlineTitle', {}, 'Security Gateway Connection Offline')}
-              message={t('network.offlineMessage', {}, 'An error occurred while establishing a connection with the PhishShield detection engine. Please check your internet connection and verify that the backend server is running at http://127.0.0.1:8000.')}
-              details={networkError}
-              onRetry={fetchHealthAndData}
+              title="Security Gateway Connection Offline"
+              message="Could not reach the PhishShield detection engine after automatic cold-start retries. Check the request URL and error reason below."
+              details={networkDiagnostics.reason}
+              diagnostics={networkDiagnostics}
+              onRetry={() => fetchHealthAndData({ background: false })}
               isRetrying={isCheckingHealth}
             />
           )}
@@ -209,34 +232,34 @@ export default function App() {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-fadeIn">
                   <MetricCard
-                    title={t('dashboard.totalScans', {}, 'Total Scans')}
+                    title="Total Scans"
                     value={stats?.total_scans !== undefined ? stats.total_scans : 0}
-                    subtext={t('dashboard.totalScansSub', {}, 'Persistent SQLite audit logs')}
+                    subtext="Links, SMS & screenshots checked"
                     icon={Activity}
                     color="blue"
                   />
                   <MetricCard
-                    title={t('dashboard.phishingDetected', {}, 'Phishing Detected')}
+                    title="Scams Blocked"
                     value={stats?.phishing_detected !== undefined ? stats.phishing_detected : 0}
                     subtext={
                       stats?.total_scans > 0
-                        ? `${((stats.phishing_detected / stats.total_scans) * 100).toFixed(1)}% ${t('dashboard.detectionRate', {}, 'detection rate')}`
-                        : 'ML + Zero-Trust flagged'
+                        ? `${((stats.phishing_detected / stats.total_scans) * 100).toFixed(1)}% threat rate`
+                        : 'Fake links & smishing caught'
                     }
                     icon={ShieldAlert}
                     color="rose"
                   />
                   <MetricCard
-                    title={t('dashboard.brandImpersonations', {}, 'Brand Impersonations')}
-                    value={stats?.brand_impersonations !== undefined ? stats.brand_impersonations : 0}
-                    subtext={t('dashboard.targetingBanks', {}, 'Targeting Indian banks')}
-                    icon={AlertTriangle}
+                    title="Banks Protected"
+                    value={resolvedBankCount}
+                    subtext="Official RBI .bank.in & legacy list"
+                    icon={Building2}
                     color="amber"
                   />
                   <MetricCard
                     title={t('dashboard.safeVerified', {}, 'Safe Verified')}
                     value={stats?.safe_scans !== undefined ? stats.safe_scans : 0}
-                    subtext={t('dashboard.safeVerifiedSub', {}, 'Canonical banking whitelist')}
+                    subtext="Trusted & clean results"
                     icon={ShieldCheck}
                     color="emerald"
                   />
@@ -246,15 +269,8 @@ export default function App() {
               {/* Quick Scan Input Terminal */}
               <QuickScanCard onNavigateToScanner={handleQuickScan} />
 
-              {/* System Diagnostics & Real Threat Breakdown */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <SystemStatus
-                  health={health}
-                  isChecking={isCheckingHealth}
-                  onRefresh={fetchHealthAndData}
-                />
-                <ThreatMapPreview history={historyData} stats={stats} />
-              </div>
+              {/* Real Threat Breakdown */}
+              <ThreatMapPreview history={historyData} stats={stats} />
 
               {/* Live Recent Activity Table */}
               <RecentActivityTable
@@ -265,31 +281,18 @@ export default function App() {
               />
 
               {/* Compact Protected Banks Summary Banner */}
-              <div className="p-4 rounded-lg bg-white border border-[#E2E8F0] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center space-x-3">
-                  <div className="p-2 rounded-md bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] shrink-0">
-                    <Building2 className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-semibold text-[#0F172A] uppercase tracking-wider font-mono">
-                      {t('dashboard.protectedRegistry', {}, 'Protected Indian Banking Registry')}
-                    </h4>
-                    <p className="text-sm text-[#475569]">
-                      {banksData.length > 0
-                        ? `${banksData.length} ${t('dashboard.protectedRegistryDesc', {}, 'canonical institutions actively guarded against typosquatting & impersonation.')}`
-                        : 'Loading canonical whitelist...'}
-                    </p>
-                  </div>
+              <div className="p-4 rounded-lg bg-white border border-[#E2E8F0] shadow-sm flex items-center space-x-3">
+                <div className="p-2 rounded-md bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] shrink-0">
+                  <Building2 className="w-4 h-4" />
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('brand_registry')}
-                  className="cyber-btn-secondary text-xs self-start sm:self-auto shrink-0"
-                >
-                  <span>{t('dashboard.exploreAllBanks', {}, 'Explore All Banks')} ({banksData.length || 25})</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div>
+                  <h4 className="text-xs font-semibold text-[#0F172A] uppercase tracking-wider font-mono">
+                    {t('dashboard.protectedRegistry', {}, 'Protected Indian Banking Registry')}
+                  </h4>
+                  <p className="text-sm text-[#475569]">
+                    {`${resolvedBankCount} ${t('dashboard.protectedRegistryDesc', {}, 'official RBI-listed banks checked against typosquatting & fake domains.')}`}
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -301,7 +304,7 @@ export default function App() {
               <UrlScanner
                 initialUrl={selectedScanUrl}
                 onScanComplete={() => {
-                  fetchHealthAndData();
+                  fetchHealthAndData({ background: true });
                   fetchHistory();
                 }}
               />
@@ -312,13 +315,23 @@ export default function App() {
               <SmsScanner
                 initialMessage={selectedScanSms}
                 onScanComplete={() => {
-                  fetchHealthAndData();
+                  fetchHealthAndData({ background: true });
                   fetchHistory();
                 }}
               />
             )}
 
-            {/* TAB 4: SCAN AUDIT & HISTORY LOGS */}
+            {/* TAB 4: SCREENSHOT THREAT SCANNER (Gated by Google Login + Razorpay) */}
+            {activeTab === 'screenshot' && (
+              <ScreenshotGate
+                onScanComplete={() => {
+                  fetchHealthAndData({ background: true });
+                  fetchHistory();
+                }}
+              />
+            )}
+
+            {/* TAB 5: SCAN HISTORY */}
             {activeTab === 'history' && (
               <ScanHistoryView
                 history={historyData}
@@ -330,39 +343,9 @@ export default function App() {
               />
             )}
 
-            {/* TAB 5: BANK THREAT INTEL / REGISTRY */}
-            {activeTab === 'brand_registry' && (
-              <RegisteredBanksList banks={banksData} />
-            )}
-
-            {/* TAB 6: MODEL INSIGHTS & EXPLAINABILITY */}
-            {(activeTab === 'model_insights' || activeTab === 'architecture') && (
-              <ModelInsightsView />
-            )}
-
-            {/* TAB 7: SYSTEM DIAGNOSTICS */}
-            {activeTab === 'diagnostics' && (
-              <SystemDiagnosticsView
-                health={health}
-                isChecking={isCheckingHealth}
-                onRefresh={fetchHealthAndData}
-                stats={stats}
-              />
-            )}
-
-            {/* TAB 8: SCREENSHOT THREAT SCANNER (PHASE 5E / 6A) */}
-            {activeTab === 'screenshot' && (
-              <ScreenshotUploader
-                onScanComplete={() => {
-                  fetchHealthAndData();
-                  fetchHistory();
-                }}
-              />
-            )}
-
-            {/* TAB 9: ENTERPRISE GOVERNANCE & ADMIN (PHASE 6C) */}
-            {activeTab === 'governance' && (
-              <AdminGovernanceView />
+            {/* PRIVACY & DISCLAIMER */}
+            {activeTab === 'privacy' && (
+              <PrivacyDisclaimerView />
             )}
           </React.Suspense>
         </main>

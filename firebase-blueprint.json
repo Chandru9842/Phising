@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "UserAccess": {
+      "title": "UserAccess",
+      "description": "Authenticated user profile and Screenshot Threat Scanner paid entitlement status.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google account email address (PII, owner-only).",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In.",
+          "maxLength": 120
+        },
+        "is_paid": {
+          "type": "boolean",
+          "description": "Whether the user has unlocked Screenshot Threat Scanner access."
+        },
+        "paid_amount_inr": {
+          "type": "number",
+          "description": "Amount paid in INR (default 250)."
+        },
+        "razorpay_payment_id": {
+          "type": "string",
+          "description": "Razorpay payment identifier recorded after checkout.",
+          "maxLength": 128,
+          "pattern": "^(pay_[a-zA-Z0-9]+|rzp_demo_[a-zA-Z0-9_]+)$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user profile or payment status was last updated."
+        }
+      },
+      "required": ["uid", "email", "is_paid", "paid_amount_inr", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccess"
+      },
+      "description": "Owner-isolated user profile and Screenshot Threat Scanner paid entitlement (is_paid)."
+    }
+  }
+}

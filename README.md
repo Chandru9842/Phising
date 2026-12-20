@@ -154,7 +154,7 @@ Financial cyber fraud targeting Indian retail banking customers has surged expon
 * **Core Focus:** Version control hygiene, dependency reproducibility, and automated release validation.
 * **Release Baseline:** Initialized local Git repository, created comprehensive `.gitignore` preventing data leaks, and generated release documentation.
 * **Secret Hygiene Audit:** Built automated scanner verifying 0 hardcoded keys across 119 files.
-* **Database Cleanup Utility:** Developed [`backend/scripts/cleanup_test_data.py`](file:///C:/Phising/backend/scripts/cleanup_test_data.py) with default dry-run mode, automatic backup, and audit-chain preservation.
+* **Database Cleanup Utility:** Developed [`backend/scripts/cleanup_test_data.py`](backend/scripts/cleanup_test_data.py) with default dry-run mode, automatic backup, and audit-chain preservation.
 * **Testing:** Executed full regression suite: **118/118 backend tests passed** in 68.18s; frontend production build passed in 17.57s.
 
 ---
@@ -355,7 +355,7 @@ Attackers love to trick the human eye by registering lookalike domains—like us
 
 > [!TIP]
 > **🎤 Say This to the Judges in 20 Seconds:**  
-> *"Attackers often trick users with valid SSL padlocks and typosquatted domains like '0nlinesbi'. PhishShield maintains a zero-trust registry of 16 RBI-licensed institutions. Using Levenshtein string distance and regex word boundaries, we catch lookalike domains. If any unverified site impersonates an Indian bank, our Zero-Trust engine overrides all models to an immediate Critical Phishing block."*
+> *"Attackers often trick users with valid SSL padlocks and typosquatted domains like '0nlinesbi'. PhishShield maintains a zero-trust registry of 127 RBI-listed institutions (`.bank.in` + legacy domains). Using Levenshtein string distance and regex word boundaries, we catch lookalike domains. If any unverified site impersonates an Indian bank, our Zero-Trust engine overrides all models to an immediate Critical Phishing block."*
 
 ---
 
@@ -679,14 +679,14 @@ PhishShield/
 PhishShield is configured for zero-cost cloud deployment:
 
 ### 1. Backend on Render Cloud (Free Tier)
-Configured automatically via [`render.yaml`](file:///C:/Phising/render.yaml):
+Configured automatically via [`render.yaml`](render.yaml):
 * **Runtime:** Python 3.12
 * **Build Command:** `pip install -r requirements.txt`
 * **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 * **Environment Variables:**
   * `PYTHON_VERSION`: `3.12.2`
   * `ENVIRONMENT`: `production`
-  * `CORS_ORIGINS`: `*`
+  * `CORS_ORIGINS`: `https://phising-two-chi.vercel.app,https://your-custom-domain.com,https://localhost,capacitor://localhost,http://localhost:5173`
 * **Live Endpoint:** `https://phishshield-api-w7aj.onrender.com`
 
 ### 2. Frontend on Vercel (Free Tier)
