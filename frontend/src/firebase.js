@@ -12,7 +12,6 @@ import {
   getDoc,
   getDocFromServer,
   setDoc,
-  updateDoc,
   serverTimestamp,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
@@ -107,21 +106,3 @@ export async function getOrCreateUserAccess(user) {
   }
 }
 
-export async function markUserPaid(uid, amountInr, paymentId) {
-  if (!uid) throw new Error('User UID is required.');
-  const path = `users/${uid}`;
-  const ref = doc(db, 'users', uid);
-
-  try {
-    await updateDoc(ref, {
-      is_paid: true,
-      paid_amount_inr: Number(amountInr) || 250,
-      razorpay_payment_id: String(paymentId),
-      updatedAt: serverTimestamp(),
-    });
-    const updated = await getDoc(ref);
-    return updated.exists() ? updated.data() : { uid, is_paid: true };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
-}

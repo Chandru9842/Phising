@@ -326,6 +326,35 @@ export const apiService = {
     return response.data;
   },
 
+  // Razorpay Payments (server-verified)
+  createPaymentOrder: async ({ uid, email }, idToken) => {
+    const headers = idToken ? { Authorization: `Bearer ${idToken}` } : {};
+    const response = await apiClient.post(
+      '/api/payments/create-order',
+      { uid, email },
+      { headers, timeout: 60000 }
+    );
+    return response.data;
+  },
+
+  verifyPayment: async (
+    { uid, razorpay_order_id, razorpay_payment_id, razorpay_signature },
+    idToken
+  ) => {
+    const headers = idToken ? { Authorization: `Bearer ${idToken}` } : {};
+    const response = await apiClient.post(
+      '/api/payments/verify',
+      {
+        uid,
+        razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature,
+      },
+      { headers, timeout: 60000 }
+    );
+    return response.data;
+  },
+
   // Asynchronous Screenshot Threat Analysis (Phase 6B)
   analyzeScreenshotThreatsAsync: async (file) => {
     const formData = new FormData();

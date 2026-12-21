@@ -18,6 +18,7 @@ from app.api.dossier import router as dossier_router
 from app.api.admin_banks import router as admin_banks_router
 from app.api.admin_webhooks import router as admin_webhooks_router
 from app.api.admin_audit import router as admin_audit_router
+from app.api.payments import router as payments_router
 from app.core.auth import bootstrap_initial_admin
 
 # Configure logging
@@ -121,4 +122,5 @@ app.include_router(dossier_router, prefix=settings.API_V1_STR)
 app.include_router(admin_banks_router, prefix=settings.API_V1_STR)
 app.include_router(admin_webhooks_router, prefix=settings.API_V1_STR)
 app.include_router(admin_audit_router, prefix=settings.API_V1_STR)
+app.include_router(payments_router, prefix="/api")
 

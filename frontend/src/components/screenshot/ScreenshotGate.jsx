@@ -15,13 +15,13 @@ import {
   signInWithGoogle,
   signOutUser,
   getOrCreateUserAccess,
-  markUserPaid,
 } from '../../firebase';
+import { apiService } from '../../services/api';
 import ScreenshotUploader from './ScreenshotUploader';
 
-const PLACEHOLDER_RAZORPAY_KEY = 'rzp_test_xxxxxxxxxxxxx';
+const PLACEHOLDER_KEY_PATTERN = /^(rzp_test_x+|your_.*|placeholder.*)$/i;
 
-function getPriceInr() {
+function getDisplayPriceInr() {
   const raw = Number(import.meta.env.VITE_SCREENSHOT_PRICE_INR);
   return Number.isFinite(raw) && raw >= 1 ? Math.round(raw) : 250;
 }
@@ -30,8 +30,16 @@ function getRazorpayKeyId() {
   return (import.meta.env.VITE_RAZORPAY_KEY_ID || '').trim();
 }
 
+function isConfiguredKey(key) {
+  return Boolean(key) && !PLACEHOLDER_KEY_PATTERN.test(key);
+}
+
 function parseFriendlyError(err, fallback) {
   if (!err) return fallback;
+  const serverDetail = err?.response?.data?.detail || err?.response?.data?.message;
+  if (typeof serverDetail === 'string' && serverDetail.trim()) {
+    return serverDetail.trim();
+  }
   const msg = err instanceof Error ? err.message : String(err);
   if (msg.includes('popup-closed-by-user')) {
     return 'Sign-in was cancelled. Please click "Continue with Google" to try again.';
@@ -42,21 +50,25 @@ function parseFriendlyError(err, fallback) {
   if (msg.includes('missing or insufficient permissions')) {
     return 'Unable to verify your account access right now. Please sign out and sign back in with a verified Google account.';
   }
+  if (msg.includes('Network Error')) {
+    return 'Unable to reach the payment server right now. Please wait a moment and try again.';
+  }
   return fallback || msg;
 }
 
 export default function ScreenshotGate({ onScanComplete }) {
-  const priceInr = getPriceInr();
-  const razorpayKeyId = getRazorpayKeyId();
-  const hasLiveKey =
-    Boolean(razorpayKeyId) && razorpayKeyId !== PLACEHOLDER_RAZORPAY_KEY;
+  const defaultPriceInr = getDisplayPriceInr();
+  const envRazorpayKeyId = getRazorpayKeyId();
+  const hasConfiguredEnvKey = isConfiguredKey(envRazorpayKeyId);
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState(null);
   const [access, setAccess] = useState(null);
+  const [displayPriceInr, setDisplayPriceInr] = useState(defaultPriceInr);
   const [loadingAccess, setLoadingAccess] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
+  const [paymentStatusText, setPaymentStatusText] = useState('');
   const [authError, setAuthError] = useState(null);
   const [payError, setPayError] = useState(null);
 
@@ -120,80 +132,161 @@ export default function ScreenshotGate({ onScanComplete }) {
     }
   };
 
-  const completeUnlock = async (paymentId) => {
+  const handleUnlockClick = async () => {
     if (!user?.uid) return;
-    setIsPaying(true);
     setPayError(null);
-    try {
-      const updated = await markUserPaid(user.uid, priceInr, paymentId);
-      setAccess(updated);
-    } catch (err) {
-      console.error('Failed to persist paid status:', err);
+
+    if (!hasConfiguredEnvKey) {
       setPayError(
-        parseFriendlyError(
-          err,
-          'Payment succeeded, but we could not update your unlock status. Please refresh or contact support.'
-        )
+        'Payment gateway is not configured yet. Please set VITE_RAZORPAY_KEY_ID and try again.'
       );
-    } finally {
-      setIsPaying(false);
-    }
-  };
-
-  const handleUnlockClick = () => {
-    if (!user) return;
-    setPayError(null);
-
-    if (hasLiveKey && typeof window !== 'undefined' && window.Razorpay) {
-      try {
-        const options = {
-          key: razorpayKeyId,
-          amount: priceInr * 100, // paise
-          currency: 'INR',
-          name: 'PhishShield',
-          description: 'Lifetime Screenshot Threat Scanner Access',
-          prefill: {
-            name: user.displayName || '',
-            email: user.email || '',
-          },
-          theme: {
-            color: '#1D4ED8',
-          },
-          handler: async (response) => {
-            const paymentId = response?.razorpay_payment_id;
-            if (!paymentId) {
-              setPayError('Payment ID was missing from Razorpay response.');
-              return;
-            }
-            await completeUnlock(paymentId);
-          },
-          modal: {
-            ondismiss: () => {
-              setIsPaying(false);
-            },
-          },
-        };
-        const rzp = new window.Razorpay(options);
-        rzp.on('payment.failed', (resp) => {
-          setPayError(
-            resp?.error?.description ||
-              'Payment could not be completed. Please try again.'
-          );
-          setIsPaying(false);
-        });
-        setIsPaying(true);
-        rzp.open();
-      } catch (err) {
-        console.error('Razorpay open error:', err);
-        setPayError('Could not launch Razorpay checkout. Please try again.');
-        setIsPaying(false);
-      }
       return;
     }
 
-    // Demo / test mode when VITE_RAZORPAY_KEY_ID is still the placeholder
-    const demoPaymentId = `rzp_demo_${Date.now()}`;
-    completeUnlock(demoPaymentId);
+    if (typeof window === 'undefined' || !window.Razorpay) {
+      setPayError(
+        'Razorpay Checkout could not load. Please check your internet connection or disable script blockers, then refresh the page.'
+      );
+      return;
+    }
+
+    setIsPaying(true);
+    setPaymentStatusText('Creating secure order...');
+
+    let idToken = '';
+    try {
+      idToken = typeof user.getIdToken === 'function' ? await user.getIdToken() : '';
+    } catch (tokenErr) {
+      console.warn('Could not fetch Firebase ID token:', tokenErr);
+    }
+
+    let order;
+    try {
+      order = await apiService.createPaymentOrder(
+        { uid: user.uid, email: user.email || '' },
+        idToken
+      );
+    } catch (err) {
+      console.error('Failed to create Razorpay order:', err);
+      setPayError(
+        parseFriendlyError(
+          err,
+          'Could not initiate payment order. Please try again.'
+        )
+      );
+      setIsPaying(false);
+      setPaymentStatusText('');
+      return;
+    }
+
+    const checkoutKeyId = (order?.key_id || envRazorpayKeyId || '').trim();
+    if (!order?.order_id || !order?.amount || !isConfiguredKey(checkoutKeyId)) {
+      setPayError(
+        'Received an incomplete payment order from the server. Please try again or contact support.'
+      );
+      setIsPaying(false);
+      setPaymentStatusText('');
+      return;
+    }
+
+    const liveInr = Math.round(Number(order.amount) / 100);
+    if (Number.isFinite(liveInr) && liveInr >= 1) {
+      setDisplayPriceInr(liveInr);
+    }
+
+    try {
+      const options = {
+        key: checkoutKeyId,
+        order_id: order.order_id,
+        amount: order.amount,
+        currency: order.currency || 'INR',
+        name: 'PhishShield',
+        description: 'Screenshot Threat Scanner — One-time unlock',
+        prefill: {
+          name: user.displayName || '',
+          email: user.email || '',
+        },
+        theme: {
+          color: '#1D4ED8',
+        },
+        handler: async (response) => {
+          const razorpayOrderId = response?.razorpay_order_id || order.order_id;
+          const razorpayPaymentId = response?.razorpay_payment_id;
+          const razorpaySignature = response?.razorpay_signature;
+
+          if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
+            setPayError(
+              'Payment response was incomplete and could not be verified. If money was deducted, please email phishshield.support@gmail.com with your payment details.'
+            );
+            setIsPaying(false);
+            setPaymentStatusText('');
+            return;
+          }
+
+          setIsPaying(true);
+          setPaymentStatusText('Verifying payment...');
+          try {
+            const verification = await apiService.verifyPayment(
+              {
+                uid: user.uid,
+                razorpay_order_id: razorpayOrderId,
+                razorpay_payment_id: razorpayPaymentId,
+                razorpay_signature: razorpaySignature,
+              },
+              idToken
+            );
+
+            if (verification?.is_paid === true) {
+              setAccess((prev) => ({
+                ...(prev || { uid: user.uid, email: user.email }),
+                is_paid: true,
+                razorpay_order_id: razorpayOrderId,
+                razorpay_payment_id: razorpayPaymentId,
+              }));
+              setPayError(null);
+            } else {
+              setPayError(
+                'Payment verification was rejected by the server. Access has not been unlocked.'
+              );
+            }
+          } catch (verifyErr) {
+            console.error('Payment verification failed:', verifyErr);
+            setPayError(
+              parseFriendlyError(
+                verifyErr,
+                'Payment verification failed. If money was deducted, please contact phishshield.support@gmail.com with your Razorpay Payment ID.'
+              )
+            );
+          } finally {
+            setIsPaying(false);
+            setPaymentStatusText('');
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsPaying(false);
+            setPaymentStatusText('');
+          },
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (resp) => {
+        setPayError(
+          resp?.error?.description ||
+            'Payment could not be completed. No unlock was applied—please try again.'
+        );
+        setIsPaying(false);
+        setPaymentStatusText('');
+      });
+      setPaymentStatusText('Awaiting payment...');
+      rzp.open();
+    } catch (err) {
+      console.error('Razorpay open error:', err);
+      setPayError('Could not launch Razorpay Checkout. Please try again.');
+      setIsPaying(false);
+      setPaymentStatusText('');
+    }
   };
 
   // Loading state while Firebase restores session / access doc
@@ -237,7 +330,10 @@ export default function ScreenshotGate({ onScanComplete }) {
         </div>
 
         {authError && (
-          <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2 text-xs text-[#991B1B]">
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2 text-xs text-[#991B1B]"
+          >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]" />
             <span>{authError}</span>
           </div>
@@ -286,15 +382,13 @@ export default function ScreenshotGate({ onScanComplete }) {
     );
   }
 
-  // STATE 2: Logged in, not paid -> ₹250 Razorpay Unlock
+  // STATE 2: Logged in, not paid -> Razorpay Checkout Unlock
   if (!access?.is_paid) {
     return (
       <div className="max-w-xl mx-auto cyber-card p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4 gap-3">
           <div className="min-w-0">
-            <p className="text-xs text-[#64748B]">
-              Signed in as
-            </p>
+            <p className="text-xs text-[#64748B]">Signed in as</p>
             <p className="text-sm font-semibold text-[#0F172A] truncate">
               {user.email}
             </p>
@@ -328,10 +422,10 @@ export default function ScreenshotGate({ onScanComplete }) {
               One-time unlock
             </p>
             <p className="text-3xl font-heading font-bold text-[#0F172A] tabular-nums">
-              ₹{priceInr}
+              ₹{displayPriceInr}
             </p>
           </div>
-          <ul className="space-y-1.5 text-xs text-[#334155]">
+          <ul className="list-none p-0 m-0 space-y-1.5 text-xs text-[#334155]">
             <li className="flex items-center space-x-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
               <span>Linked to {user.email}</span>
@@ -347,48 +441,47 @@ export default function ScreenshotGate({ onScanComplete }) {
           </ul>
         </div>
 
-        {!hasLiveKey && (
+        {!hasConfiguredEnvKey && (
           <div className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex items-start space-x-2.5 text-xs text-[#92400E]">
             <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" />
             <p className="leading-relaxed">
-              <strong>Test Mode Active:</strong> Razorpay key is currently a
-              placeholder in <code>.env</code>. Clicking below simulates a
-              completed unlock (no real charge) so you can verify account
-              persistence right away.
+              <strong>Checkout unavailable:</strong> Configure{' '}
+              <code className="font-mono">VITE_RAZORPAY_KEY_ID</code> on the
+              frontend and Razorpay credentials on the backend to enable live
+              unlock payments.
             </p>
           </div>
         )}
 
         {(authError || payError) && (
-          <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2 text-xs text-[#991B1B]">
+          <div
+            role="alert"
+            className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2 text-xs text-[#991B1B]"
+          >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]" />
             <span>{payError || authError}</span>
           </div>
         )}
 
         <p className="text-xs text-center font-medium text-[#475569]">
-          {`One-time payment (₹${priceInr}). Non-refundable once processed.`}
+          {`One-time payment (₹${displayPriceInr}). Non-refundable once processed.`}
         </p>
 
         <button
           type="button"
           onClick={handleUnlockClick}
-          disabled={isPaying}
+          disabled={isPaying || !hasConfiguredEnvKey}
           className="cyber-btn-primary w-full py-3.5 text-sm font-semibold flex items-center justify-center space-x-2 disabled:opacity-60"
         >
           {isPaying ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Processing...</span>
+              <span>{paymentStatusText || 'Processing...'}</span>
             </>
           ) : (
             <>
               <CreditCard className="w-4 h-4" />
-              <span>
-                {hasLiveKey
-                  ? `Unlock Screenshot Scanner — ₹${priceInr}`
-                  : `Unlock Screenshot Scanner — ₹${priceInr} (Test Mode)`}
-              </span>
+              <span>{`Unlock Screenshot Scanner — ₹${displayPriceInr}`}</span>
             </>
           )}
         </button>
