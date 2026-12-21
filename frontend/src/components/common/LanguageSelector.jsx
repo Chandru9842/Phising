@@ -45,12 +45,12 @@ export default function LanguageSelector({ className = '' }) {
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label={`${currentLanguage.nativeName} - ${t('nav.selectLanguage', {}, 'Select Language')}`}
-        className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] hover:border-[#94A3B8] transition-colors text-xs font-medium shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]"
+        className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:border-[#CBD5E1] transition-colors text-xs font-medium whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/20 focus-visible:border-[#1D4ED8]"
       >
-        <Globe className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
-        <span className="font-sans font-semibold tracking-tight">{currentLanguage.nativeName}</span>
+        <Globe className="w-3.5 h-3.5 text-[#475569] shrink-0" />
+        <span className="font-sans font-medium">{currentLanguage.nativeName}</span>
         <ChevronDown
-          className={`w-3 h-3 text-[#64748B] transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-3.5 h-3.5 text-[#64748B] transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -61,8 +61,8 @@ export default function LanguageSelector({ className = '' }) {
           aria-label={t('nav.selectLanguage', {}, 'Select Language')}
           className="absolute right-0 mt-1.5 w-48 rounded-lg bg-white border border-[#E2E8F0] shadow-lg py-1 z-[100] animate-fadeIn focus:outline-none"
         >
-          <div className="px-3 py-1.5 border-b border-[#F1F5F9] text-[10px] font-mono uppercase tracking-wider text-[#64748B]">
-            {t('nav.selectLanguage', {}, 'Select Language')}
+          <div className="px-3 py-1.5 border-b border-[#F1F5F9] text-xs font-medium text-[#64748B]">
+            {t('nav.selectLanguage', {}, 'Language')}
           </div>
           {languages.map((lang) => {
             const isSelected = lang.code === language;

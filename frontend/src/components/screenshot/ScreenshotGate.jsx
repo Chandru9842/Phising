@@ -8,7 +8,7 @@ import {
   LogOut,
   ShieldCheck,
   AlertCircle,
-  Sparkles,
+  Info,
 } from 'lucide-react';
 import {
   subscribeToAuth,
@@ -292,7 +292,7 @@ export default function ScreenshotGate({ onScanComplete }) {
       <div className="max-w-xl mx-auto cyber-card p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4 gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-mono uppercase tracking-wider text-[#64748B]">
+            <p className="text-xs text-[#64748B]">
               Signed in as
             </p>
             <p className="text-sm font-semibold text-[#0F172A] truncate">
@@ -324,10 +324,10 @@ export default function ScreenshotGate({ onScanComplete }) {
 
         <div className="p-5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-mono uppercase tracking-wider text-[#64748B]">
-              One-Time Unlock
+            <p className="text-xs font-medium text-[#64748B]">
+              One-time unlock
             </p>
-            <p className="text-3xl font-heading font-bold text-[#0F172A]">
+            <p className="text-3xl font-heading font-bold text-[#0F172A] tabular-nums">
               ₹{priceInr}
             </p>
           </div>
@@ -349,7 +349,7 @@ export default function ScreenshotGate({ onScanComplete }) {
 
         {!hasLiveKey && (
           <div className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex items-start space-x-2.5 text-xs text-[#92400E]">
-            <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" />
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" />
             <p className="leading-relaxed">
               <strong>Test Mode Active:</strong> Razorpay key is currently a
               placeholder in <code>.env</code>. Clicking below simulates a
@@ -365,6 +365,10 @@ export default function ScreenshotGate({ onScanComplete }) {
             <span>{payError || authError}</span>
           </div>
         )}
+
+        <p className="text-xs text-center font-medium text-[#475569]">
+          {`One-time payment (₹${priceInr}). Non-refundable once processed.`}
+        </p>
 
         <button
           type="button"

@@ -5,6 +5,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     path.join(__dirname, 'index.html'),
     path.join(__dirname, 'src/**/*.{js,ts,jsx,tsx}'),
@@ -12,7 +13,6 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Stripe / Cloudflare Zero Trust Light Enterprise Palette
         canvas: '#F6F8FA',
         chrome: '#FFFFFF',
         sidebar: '#FFFFFF',
@@ -37,9 +37,9 @@ export default {
           muted: '#64748B',
         },
         brand: {
-          DEFAULT: '#0F172A',
-          hover: '#1E293B',
-          subtle: '#F1F5F9',
+          DEFAULT: '#1D4ED8',
+          hover: '#1E40AF',
+          subtle: '#EFF6FF',
         },
         verdict: {
           safe: '#065F46',
@@ -52,7 +52,6 @@ export default {
           dangerBg: '#FEF2F2',
           dangerBorder: '#FECACA',
         },
-        // Backwards compatibility with component classes
         cyber: {
           bg: '#F6F8FA',
           surface: '#FFFFFF',
@@ -66,14 +65,23 @@ export default {
         },
       },
       fontFamily: {
-        heading: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        heading: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"DM Sans"', 'system-ui', '-apple-system', '"Noto Sans Tamil"', '"Noto Sans Telugu"', '"Noto Sans Kannada"', '"Noto Sans Malayalam"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
         'card': '0 1px 2px rgba(15, 23, 42, 0.04)',
-        'card-hover': '0 2px 4px rgba(15, 23, 42, 0.06)',
-        'focus-ring': '0 0 0 2px rgba(15, 23, 42, 0.12)',
+        'card-hover': '0 2px 6px rgba(15, 23, 42, 0.06)',
+        'focus-ring': '0 0 0 2px rgba(29, 78, 216, 0.16)',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        fadeIn: 'fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1)',
       },
     },
   },

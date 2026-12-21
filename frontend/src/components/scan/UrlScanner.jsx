@@ -102,45 +102,45 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
   const sampleTargets = [
     {
       label: 'Fake SBI KYC Scam',
-      badge: 'Critical Phishing',
-      badgeColor: 'border-rose-500/30 text-[#991B1B] bg-rose-500/10',
+      category: 'Phishing',
+      categoryColor: 'text-[#991B1B]',
       url: 'http://onlinesbi-pan-kyc-verification.com/login.php',
-      desc: 'Lookalike domain spoofing State Bank of India with urgent KYC lure & HTTP.',
+      desc: 'Lookalike domain impersonating State Bank of India with an urgent KYC lure.',
     },
     {
       label: 'Typosquatted SBI Domain',
-      badge: 'Typosquatting',
-      badgeColor: 'border-orange-500/30 text-orange-400 bg-orange-500/10',
+      category: 'Lookalike',
+      categoryColor: 'text-[#92400E]',
       url: 'http://onlinesb1.sbi/login',
-      desc: 'Damerau-Levenshtein 1-char substitution attack ("onlinesb1" vs "onlinesbi").',
+      desc: 'Single-character substitution mimicking the official SBI domain.',
     },
     {
       label: 'Official SBI Retail Portal',
-      badge: 'Verified Official',
-      badgeColor: 'border-emerald-500/30 text-[#065F46] bg-emerald-500/10',
+      category: 'Official',
+      categoryColor: 'text-[#065F46]',
       url: 'https://retail.onlinesbi.sbi/retail/login.htm',
-      desc: 'Canonical State Bank of India portal under the official .sbi apex domain.',
+      desc: 'Verified State Bank of India portal on the official .sbi domain.',
     },
     {
       label: 'Official ICICI NetBanking',
-      badge: 'Verified Official',
-      badgeColor: 'border-emerald-500/30 text-[#065F46] bg-emerald-500/10',
+      category: 'Official',
+      categoryColor: 'text-[#065F46]',
       url: 'https://infinity.icicibank.com/corp/AuthenticationController',
-      desc: 'Official ICICI corporate banking gateway with authenticated controller.',
+      desc: 'Verified ICICI corporate banking login domain.',
     },
     {
       label: 'HDFC Points Expiry Scam',
-      badge: 'Reward Phishing',
-      badgeColor: 'border-rose-500/30 text-[#991B1B] bg-rose-500/10',
+      category: 'Phishing',
+      categoryColor: 'text-[#991B1B]',
       url: 'http://hdfcbank-rewardpoint-redeem.in/claim',
-      desc: 'Monetary reward lure exploiting HDFC Bank brand keyword in .in domain.',
+      desc: 'Reward redemption lure using HDFC Bank branding on an unofficial domain.',
     },
     {
-      label: 'Direct IP Evasion Attack',
-      badge: 'IP Obfuscation',
-      badgeColor: 'border-amber-500/30 text-[#92400E] bg-amber-500/10',
+      label: 'Direct IP Address Link',
+      category: 'Suspicious',
+      categoryColor: 'text-[#92400E]',
       url: 'http://192.168.1.105:8080/secure-update/login',
-      desc: 'Raw IPv4 address host with non-standard port bypassing hostname filtering.',
+      desc: 'Uses a raw IP address and non-standard port instead of a bank domain.',
     },
   ];
 
@@ -221,14 +221,14 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
     }
     if (l === 'HIGH') {
       return (
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-orange-500/10 text-orange-400 border border-orange-500/30">
+        <span className="cyber-badge cyber-badge-warn">
           <AlertOctagon className="w-3.5 h-3.5" />
           <span>{localizeVerdict('HIGH')}</span>
         </span>
       );
     }
     return (
-      <span className="cyber-badge cyber-badge-danger animate-pulse">
+      <span className="cyber-badge cyber-badge-danger">
         <ShieldAlert className="w-3.5 h-3.5" />
         <span>{localizeVerdict('CRITICAL')}</span>
       </span>
@@ -279,55 +279,50 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
   return (
     <div className="space-y-6">
       {/* 1. SCANNER INPUT CONSOLE */}
-      <div className="cyber-card p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4">
-          <div>
-            <div className="flex items-center space-x-2 text-[#0F172A] mb-1">
-              <Cpu className="w-4 h-4 text-[#1D4ED8]" />
-              <h2 className="text-sm font-bold tracking-wider uppercase font-mono text-[#0F172A]">
-                URL Safety Scanner
-              </h2>
-            </div>
-            <p className="text-xs text-[#475569]">
-              Paste any suspicious bank link, SMS, or screenshot to check if it&apos;s real or a scam in 1 second.
-            </p>
-          </div>
+      <div className="cyber-card p-6 space-y-5">
+        <div className="border-b border-[#E2E8F0] pb-4 space-y-1">
+          <h1 className="text-lg font-heading font-bold text-[#0F172A]">
+            URL Scanner
+          </h1>
+          <p className="text-sm text-[#475569]">
+            Paste any suspicious banking link to check if it&apos;s real or a scam in 1 second.
+          </p>
         </div>
 
         {/* Input Bar */}
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center space-x-1.5 text-[#475569]">
-                <Globe className="w-4 h-4 text-[#1D4ED8]" />
+              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2 text-[#475569]">
+                <Globe className="w-4 h-4 text-[#64748B]" />
                 {protocolDetails && (
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${protocolDetails.secure
-                      ? 'bg-emerald-500/10 text-[#065F46] border-emerald-500/20'
+                    className={`text-xs font-mono font-medium ${protocolDetails.secure
+                      ? 'text-[#065F46]'
                       : protocolDetails.protocol === 'http'
-                        ? 'bg-rose-500/10 text-[#991B1B] border-rose-500/20'
-                        : 'bg-slate-800 text-[#475569] border-slate-700'
+                        ? 'text-[#991B1B]'
+                        : 'text-[#64748B]'
                       }`}
                   >
-                    {protocolDetails.protocol.toUpperCase()}
+                    {protocolDetails.protocol === 'none' ? '' : protocolDetails.protocol.toUpperCase()}
                   </span>
                 )}
               </div>
 
               <input
                 type="text"
-                placeholder={t('urlScan.inputPlaceholder', {}, 'Enter or paste suspicious URL (e.g. http://onlinesbi-pan-kyc-verification.com/login.php)...')}
+                placeholder={t('urlScan.inputPlaceholder', {}, 'https://example-bank-login.in')}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && executeScan()}
-                className="w-full pl-28 pr-10 py-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 transition-all"
+                className={`w-full h-11 pr-10 rounded-lg bg-white border border-[#CBD5E1] text-sm font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 transition-colors ${protocolDetails && protocolDetails.protocol !== 'none' ? 'pl-24' : 'pl-10'}`}
               />
 
               {url && (
                 <button
                   type="button"
                   onClick={() => setUrl('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#334155] p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] p-1"
                   title="Clear input"
                 >
                   <XCircle className="w-4 h-4" />
@@ -335,21 +330,21 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               )}
             </div>
 
-            <div className="flex items-center space-x-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => executeScan()}
                 disabled={isScanning || !url.trim()}
-                className="cyber-btn-primary px-5 py-3 w-full sm:w-auto text-xs"
+                className="cyber-btn-primary h-11 px-5 w-full sm:w-auto text-sm"
               >
                 {isScanning ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin text-[#07090e]" />
-                    <span>{t('common.scanning', {}, 'Executing Inference...')}</span>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>{t('common.scanning', {}, 'Checking link...')}</span>
                   </>
                 ) : (
                   <>
-                    <span>{t('common.scanSecurity', {}, 'Analyze Security')}</span>
+                    <span>{t('common.scanSecurity', {}, 'Check URL')}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -359,8 +354,8 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="cyber-btn-secondary px-3 py-3 text-xs"
-                  title="Reset console"
+                  className="cyber-btn-secondary h-11 px-3"
+                  title="Clear result"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -399,16 +394,16 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
           )
         )}
 
-        {/* Preset Sample Targets */}
-        <div className="pt-3 border-t border-[#E2E8F0]">
-          <div className="flex items-center justify-between mb-2.5">
-            <p className="text-[11px] font-mono uppercase tracking-wider text-[#475569] font-semibold flex items-center gap-1.5">
-              <span>Preset Targets & Banking Test Vectors:</span>
+        {/* Sample Links */}
+        <div className="pt-4 border-t border-[#E2E8F0]">
+          <div className="flex items-baseline justify-between mb-3">
+            <p className="text-xs font-medium text-[#64748B]">
+              Sample banking links
             </p>
-            <span className="text-[10px] text-[#64748B]">Click to instantly populate and run scan</span>
+            <span className="text-xs text-[#64748B]">Select any link to run a check</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {sampleTargets.map((item, idx) => (
               <button
                 key={idx}
@@ -417,24 +412,22 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                   setUrl(item.url);
                   executeScan(item.url);
                 }}
-                className="text-left p-3 rounded-lg bg-[#F8FAFC]/70 border border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] transition-all group relative overflow-hidden"
+                className="text-left p-3 rounded-lg bg-[#F8FAFC] border border-transparent hover:border-[#CBD5E1] transition-colors group"
               >
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="text-xs font-semibold text-[#0F172A] group-hover:text-[#0F172A] truncate">
+                <div className="flex items-baseline justify-between gap-2 mb-1">
+                  <span className="text-[13px] font-semibold text-[#0F172A] truncate">
                     {item.label}
                   </span>
-                  <span
-                    className={`text-[9px] font-mono px-1.5 py-0.5 rounded border shrink-0 ${item.badgeColor}`}
-                  >
-                    {item.badge}
+                  <span className={`text-xs font-medium shrink-0 ${item.categoryColor}`}>
+                    {item.category}
                   </span>
                 </div>
-                <p className="text-[10px] text-[#475569] line-clamp-1 mb-1.5 leading-normal">
+                <p className="text-xs text-[#475569] line-clamp-1 mb-1.5">
                   {item.desc}
                 </p>
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B] group-hover:text-[#0F172A]/80">
-                  <span className="truncate max-w-[200px]">{item.url}</span>
-                  <ArrowRight className="w-3 h-3 shrink-0 ml-1 transition-transform group-hover:translate-x-0.5" />
+                <div className="flex items-center justify-between text-xs font-mono text-[#64748B]">
+                  <span className="truncate max-w-[210px]">{item.url}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-1" />
                 </div>
               </button>
             ))}
@@ -449,42 +442,40 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
       {scanResult && !isScanning && (
         <div className="space-y-6">
           {/* Hero Assessment Card */}
-          <div className="cyber-card p-5 sm:p-6 space-y-5 border-[#E2E8F0]">
+          <div className="cyber-card p-6 space-y-5">
             {/* Header info */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-mono text-[#0F172A] uppercase tracking-wider font-semibold">
-                    Evaluated Target
-                  </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]">
-                    Model v{scanResult.model_version}
-                  </span>
-                  <span className="text-[10px] font-mono text-[#64748B]">
-                    {scanResult.analyzed_at}
-                  </span>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                  <span className="font-medium text-[#475569]">Scanned link</span>
+                  {scanResult.analyzed_at && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">{scanResult.analyzed_at}</span>
+                    </>
+                  )}
                 </div>
 
-                <div className="flex items-center space-x-2 pt-1">
-                  <span className="text-sm font-mono font-bold text-[#0F172A] break-all">
+                <div className="flex items-center gap-2 pt-0.5">
+                  <span className="text-sm font-mono font-semibold text-[#0F172A] break-all">
                     {scanResult.url}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(scanResult.url)}
-                    className="p-1.5 rounded bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A] border border-[#E2E8F0] shrink-0"
-                    title="Copy URL string"
+                    className="p-1.5 rounded-md hover:bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A] shrink-0"
+                    title="Copy URL"
                   >
                     {copiedUrl ? (
-                      <Check className="w-3.5 h-3.5 text-[#065F46]" />
+                      <Check className="w-4 h-4 text-[#065F46]" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="w-4 h-4" />
                     )}
                   </button>
                 </div>
               </div>
 
-              <div className="shrink-0 flex items-center space-x-3">
+              <div className="shrink-0 flex items-center">
                 {getRiskBadge(scanResult.risk_level)}
               </div>
             </div>
@@ -501,27 +492,23 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               >
                 <div className="shrink-0 mt-0.5">
                   {riskAssessment.risk_level === 'CRITICAL' || riskAssessment.risk_level === 'HIGH' ? (
-                    <ShieldAlert className="w-5 h-5 text-[#DC2626] animate-pulse" />
+                    <ShieldAlert className="w-5 h-5 text-[#DC2626]" />
                   ) : riskAssessment.risk_level === 'MEDIUM' || riskAssessment.risk_level === 'SUSPICIOUS' ? (
                     <AlertTriangle className="w-5 h-5 text-[#D97706]" />
                   ) : (
                     <ShieldCheck className="w-5 h-5 text-[#059669]" />
                   )}
                 </div>
-                <div className="flex-1 text-xs">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span
-                      className={`font-mono font-bold tracking-wider uppercase text-[11px] ${riskAssessment.risk_level === 'CRITICAL' || riskAssessment.risk_level === 'HIGH'
-                        ? 'text-[#991B1B]'
-                        : riskAssessment.risk_level === 'MEDIUM' || riskAssessment.risk_level === 'SUSPICIOUS'
-                          ? 'text-[#92400E]'
-                          : 'text-[#065F46]'
-                        }`}
-                    >
-                      {localizeDirective(riskAssessment.recommendation)}
-                    </span>
-                  </div>
-                  <p className="leading-relaxed opacity-95">
+                <div className="flex-1 text-sm">
+                  <p className={`font-semibold mb-1 ${riskAssessment.risk_level === 'CRITICAL' || riskAssessment.risk_level === 'HIGH'
+                    ? 'text-[#991B1B]'
+                    : riskAssessment.risk_level === 'MEDIUM' || riskAssessment.risk_level === 'SUSPICIOUS'
+                      ? 'text-[#92400E]'
+                      : 'text-[#065F46]'
+                    }`}>
+                    {localizeDirective(riskAssessment.recommendation)}
+                  </p>
+                  <p className="leading-relaxed text-[13.5px]">
                     {localizeRecommendation(riskAssessment.recommendation_text, riskAssessment.recommendation)}
                   </p>
                   {riskAssessment.risk_level === 'CRITICAL' && (
@@ -530,21 +517,21 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                         href="https://cybercrime.gov.in"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#991B1B] hover:bg-[#7F1D1D] text-white font-mono text-[11px] font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs font-semibold transition-colors"
                       >
                         <ShieldAlert className="w-3.5 h-3.5" />
-                        <span>Report Fraud (1930 / cybercrime.gov.in)</span>
+                        <span>Report fraud (1930 / cybercrime.gov.in)</span>
                       </a>
                       <a
                         href={`https://wa.me/?text=${encodeURIComponent(
-                          `SCAM WARNING: PhishShield flagged this link as a CRITICAL PHISHING threat${scanResult?.brand_analysis?.detected_brand ? ` impersonating ${scanResult.brand_analysis.detected_brand}` : ''}: ${String(scanResult?.url || '').replace(/https?:\/\//gi, 'hxxps://').replace(/\./g, '[.]')} — Do NOT enter passwords or OTPs. Report fraud at 1930 or cybercrime.gov.in.`
+                          `SCAM WARNING: PhishShield flagged this link as a phishing threat${scanResult?.brand_analysis?.detected_brand ? ` impersonating ${scanResult.brand_analysis.detected_brand}` : ''}: ${String(scanResult?.url || '').replace(/https?:\/\//gi, 'hxxps://').replace(/\./g, '[.]')} — Do NOT enter passwords or OTPs. Report fraud at 1930 or cybercrime.gov.in.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md bg-[#059669] hover:bg-[#047857] text-white font-mono text-[11px] font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Share Warning on WhatsApp</span>
+                        <span>Share warning on WhatsApp</span>
                       </a>
                     </div>
                   )}
@@ -552,23 +539,17 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               </div>
             )}
 
-            {/* Core Telemetry 3-Card Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Telemetry 1: Calibrated Threat Score */}
-              <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] flex flex-col justify-between space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase text-[#475569] font-semibold">
-                    Calibrated Threat Score
-                  </span>
-                  <span className="text-[10px] font-mono text-[#0F172A]">Zero-Trust Metric</span>
-                </div>
-
-                <div className="flex items-baseline space-x-2">
+            {/* Core Risk Summary (Flat 3-Column Divider Grid) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-[#E2E8F0]">
+              {/* Column 1: Risk Score */}
+              <div className="space-y-2.5">
+                <p className="text-xs font-medium text-[#64748B]">Risk score</p>
+                <div className="flex items-baseline gap-2">
                   <span
-                    className={`text-3xl font-black font-mono ${scanResult.risk_score >= 80
+                    className={`text-3xl font-heading font-bold tabular-nums ${scanResult.risk_score >= 80
                       ? 'text-[#991B1B]'
                       : scanResult.risk_score >= 60
-                        ? 'text-orange-400'
+                        ? 'text-[#B45309]'
                         : scanResult.risk_score >= 30
                           ? 'text-[#92400E]'
                           : 'text-[#065F46]'
@@ -576,175 +557,135 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                   >
                     {scanResult.risk_score}%
                   </span>
-                  <span className="text-xs text-[#64748B] font-mono">
-                    (ML: {(scanResult.probabilities?.phishing * 100).toFixed(1)}%)
-                  </span>
                 </div>
-
-                {/* Meter Bar */}
                 <div className="space-y-1">
-                  <div className="w-full bg-[#F8FAFC] h-2 rounded-full overflow-hidden border border-[#E2E8F0]">
+                  <div className="w-full bg-[#F1F5F9] h-1.5 rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-700 ${scanResult.risk_score >= 80
-                        ? 'bg-rose-500'
+                      className={`h-full rounded-full transition-all duration-500 ${scanResult.risk_score >= 80
+                        ? 'bg-[#DC2626]'
                         : scanResult.risk_score >= 60
-                          ? 'bg-orange-500'
+                          ? 'bg-[#D97706]'
                           : scanResult.risk_score >= 30
-                            ? 'bg-amber-500'
-                            : 'bg-emerald-500'
+                            ? 'bg-[#D97706]'
+                            : 'bg-[#059669]'
                         }`}
                       style={{ width: `${Math.max(4, scanResult.risk_score)}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-[9px] font-mono font-medium text-[#475569]">
-                    <span>Safe (0-30%)</span>
-                    <span>Suspicious (30-60%)</span>
-                    <span>Phishing (60%+)</span>
+                  <div className="flex justify-between text-[11px] text-[#64748B]">
+                    <span>Safe</span>
+                    <span>Suspicious</span>
+                    <span>High risk</span>
                   </div>
                 </div>
               </div>
 
-              {/* Telemetry 2: Brand Impersonation Authentication */}
-              <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] flex flex-col justify-between space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase text-[#475569] font-semibold flex items-center gap-1.5">
-                    <Landmark className="w-3.5 h-3.5 text-[#0F172A]" />
-                    <span>Brand Authentication</span>
-                  </span>
-                  <span className="text-[10px] font-mono text-[#64748B]">16 Bank Registry</span>
+              {/* Column 2: Bank Verification */}
+              <div className="space-y-2 md:border-l md:border-[#E2E8F0] md:pl-6">
+                <div className="flex items-center justify-between text-xs text-[#64748B]">
+                  <span className="font-medium">Bank verification</span>
+                  <span>127-bank RBI list</span>
                 </div>
 
                 <div>
                   {brandData?.is_official_domain ? (
                     <div className="space-y-1">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/10 text-[#065F46] border border-emerald-500/30 text-xs font-bold font-mono">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#065F46]" />
+                      <p className="text-sm font-semibold text-[#065F46] flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>{brandData.detected_brand}</span>
-                      </span>
-                      <p className="text-[11px] text-[#065F46] font-mono mt-1 truncate">
-                        Official: {brandData.official_domain}
+                      </p>
+                      <p className="text-xs text-[#475569] font-mono truncate">
+                        {brandData.official_domain}
                       </p>
                     </div>
                   ) : brandData?.impersonation_suspected ? (
                     <div className="space-y-1">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-rose-500/10 text-[#991B1B] border border-rose-500/30 text-xs font-bold font-mono">
-                        <ShieldAlert className="w-3.5 h-3.5 text-[#991B1B]" />
-                        <span>Spoofing: {brandData.detected_brand}</span>
-                      </span>
-                      <p className="text-[11px] text-[#991B1B] font-mono mt-1 truncate">
+                      <p className="text-sm font-semibold text-[#991B1B] flex items-center gap-1.5">
+                        <ShieldAlert className="w-4 h-4 shrink-0" />
+                        <span>Impersonating {brandData.detected_brand}</span>
+                      </p>
+                      <p className="text-xs text-[#475569] truncate">
                         {brandData.match_type.replace(/_/g, ' ')}
-                        {brandData.edit_distance >= 0 && ` (Dist: ${brandData.edit_distance})`}
+                        {brandData.edit_distance >= 0 && ` (distance: ${brandData.edit_distance})`}
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 text-[#334155] border border-slate-700 text-xs font-medium font-mono">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#475569]" />
-                        <span>No Bank Impersonated</span>
-                      </span>
-                      <p className="text-[11px] text-[#64748B] font-mono mt-1">
-                        Domain has no Indian bank trademark
+                      <p className="text-sm font-semibold text-[#0F172A]">
+                        No bank domain matched
+                      </p>
+                      <p className="text-xs text-[#64748B]">
+                        Does not reference a registered Indian bank domain
                       </p>
                     </div>
                   )}
                 </div>
-
-                <div className="text-[10px] text-[#64748B] font-mono">
-                  Technique: {brandData?.match_type ? brandData.match_type.replace(/_/g, ' ') : 'N/A'}
-                </div>
               </div>
 
-              {/* Telemetry 3: AI Model & Explainability */}
-              <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] flex flex-col justify-between space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase text-[#475569] font-semibold flex items-center gap-1.5">
-                    <BarChart3 className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                    <span>Explainable AI Model</span>
-                  </span>
-                  <span className="text-[10px] font-mono text-[#1D4ED8] bg-[#EFF6FF] px-1.5 py-0.5 rounded border border-[#BFDBFE]">TreeSHAP v1.0</span>
-                </div>
-
-                <div className="space-y-1.5 text-xs">
+              {/* Column 3: Signal Breakdown */}
+              <div className="space-y-2 md:border-l md:border-[#E2E8F0] md:pl-6">
+                <p className="text-xs font-medium text-[#64748B]">Detection signals</p>
+                <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between items-center">
-                    <span className="text-[#475569]">Prior Base Value:</span>
-                    <span className="font-mono text-[#334155] font-semibold">
+                    <span className="text-[#475569]">Baseline risk</span>
+                    <span className="font-mono text-[#0F172A] tabular-nums">
                       {shapData ? (shapData.base_value * 100).toFixed(1) : '50.0'}%
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#475569]">Model Output Prob:</span>
-                    <span className="font-mono text-[#0F172A] font-bold">
+                    <span className="text-[#475569]">Calculated risk</span>
+                    <span className="font-mono text-[#0F172A] font-semibold tabular-nums">
                       {shapData ? `${(shapData.model_output * 100).toFixed(1)}%` : `${scanResult.risk_score}%`}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#475569]">Total Decision Trees:</span>
-                    <span className="font-mono text-[#334155]">150 Trees</span>
+                    <span className="text-[#475569]">Attributes checked</span>
+                    <span className="font-mono text-[#0F172A] tabular-nums">
+                      {Object.keys(scanResult.features || {}).length || 26}
+                    </span>
                   </div>
-                </div>
-
-                <div className="text-[10px] text-[#64748B] font-mono">
-                  Additive feature attribution across 26 metrics
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 3. BRAND IMPERSONATION DEEP ANALYSIS CARD */}
+          {/* 3. BANK DOMAIN COMPARISON */}
           {brandData && (
-            <div className="cyber-card p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-                <div className="flex items-center space-x-2">
-                  <Landmark className="w-4 h-4 text-[#0F172A]" />
-                  <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#0F172A]">
-                    Indian Banking Brand Impersonation Audit
-                  </h3>
-                </div>
-                <span className="text-[10px] font-mono text-[#475569]">
-                  Damerau-Levenshtein & Canonical Registry Verification
+            <div className="cyber-card p-6 space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                <h3 className="text-base font-heading font-semibold text-[#0F172A]">
+                  Bank Domain Verification
+                </h3>
+                <span className="text-xs text-[#64748B]">
+                  Cross-checked against official RBI registry
                 </span>
               </div>
 
-              {/* Impersonation vs Legit Comparison Box */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
-                  <div className="text-[10px] font-mono text-[#475569] uppercase">
-                    Submitted Domain Analyzed
-                  </div>
-                  <div className="font-mono text-xs font-bold text-[#0F172A] break-all flex items-center gap-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-[#64748B]">Submitted domain</p>
+                  <div className="font-mono text-sm font-semibold text-[#0F172A] break-all flex flex-wrap items-center gap-2">
                     <span>{brandData.submitted_domain}</span>
                     {brandData.is_official_domain ? (
-                      <span className="cyber-badge cyber-badge-safe text-[9px]">OFFICIAL</span>
+                      <span className="cyber-badge cyber-badge-safe">Official</span>
                     ) : brandData.impersonation_suspected ? (
-                      <span className="cyber-badge cyber-badge-danger text-[9px]">SPOOFED</span>
+                      <span className="cyber-badge cyber-badge-danger">Lookalike</span>
                     ) : (
-                      <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-slate-800 text-[#475569]">
-                        NON-BANK
-                      </span>
+                      <span className="cyber-badge cyber-badge-neutral">Non-bank</span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#475569]">
-                    Extracted registered domain via multi-part TLD parsing (`tldextract`).
-                  </p>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
-                  <div className="text-[10px] font-mono text-[#475569] uppercase">
-                    Canonical Institution Registry Reference
+                <div className="space-y-1.5 md:border-l md:border-[#E2E8F0] md:pl-6">
+                  <p className="text-xs font-medium text-[#64748B]">Matched official domain</p>
+                  <div className="font-mono text-sm font-semibold text-[#065F46] break-all">
+                    {brandData.official_domain || 'No bank match'}
                   </div>
-                  <div className="font-mono text-xs font-bold text-[#065F46] break-all flex items-center gap-2">
-                    <span>{brandData.official_domain || 'No Direct Trademark Match'}</span>
-                    {brandData.official_domain && (
-                      <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-[#065F46] border border-emerald-500/30">
-                        {brandData.detected_brand}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-[#475569]">
-                    Similarity Score: <span className="font-mono text-[#0F172A] font-bold">{(brandData.similarity_score * 100).toFixed(1)}%</span>
+                  <p className="text-xs text-[#475569] tabular-nums">
+                    Similarity: <span className="font-medium text-[#0F172A]">{(brandData.similarity_score * 100).toFixed(1)}%</span>
                     {brandData.edit_distance >= 0 && (
-                      <span className="ml-2 font-mono text-[#334155]">
-                        | Edit Distance: {brandData.edit_distance}
+                      <span className="ml-2">
+                        · Edit distance: {brandData.edit_distance}
                       </span>
                     )}
                   </p>
@@ -770,40 +711,22 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
             </div>
           )}
 
-          {/* 4. SHAP EXPLAINABILITY VISUALIZER */}
+          {/* 4. RISK FACTORS BREAKDOWN */}
           {shapData && chartData.length > 0 && (
-            <div className="cyber-card p-5 space-y-4">
+            <div className="cyber-card p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
-                <div className="flex items-center space-x-2">
-                  <BarChart3 className="w-4 h-4 text-[#0F172A]" />
-                  <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#0F172A]">
-                    TreeSHAP Feature Attributions (Phishing Class Impact)
-                  </h3>
-                </div>
-                <div className="flex items-center space-x-3 text-[11px] font-mono">
-                  <span className="flex items-center space-x-1.5 text-[#991B1B]">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block" />
-                    <span>+ Pushes toward Phishing</span>
-                  </span>
-                  <span className="flex items-center space-x-1.5 text-[#065F46]">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" />
-                    <span>- Pushes toward Safe</span>
-                  </span>
+                <h3 className="text-base font-heading font-semibold text-[#0F172A]">
+                  Key Risk Contributors
+                </h3>
+                <div className="flex items-center gap-4 text-xs">
+                  <span className="text-[#991B1B] font-medium">Increases risk</span>
+                  <span className="text-[#065F46] font-medium">Reduces risk</span>
                 </div>
               </div>
 
-              {/* Natural Language AI Summary */}
-              <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#334155] flex items-start space-x-2.5">
-                <SlidersHorizontal className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-mono uppercase text-[10px] text-[#1D4ED8] font-bold block">
-                    SHAP Decision Path Summary
-                  </span>
-                  <p className="leading-relaxed italic text-[#0F172A]">
-                    "{shapData.summary}"
-                  </p>
-                </div>
-              </div>
+              <p className="text-sm text-[#334155] leading-relaxed">
+                {shapData.summary}
+              </p>
 
               {/* Divergent Horizontal Bar Chart */}
               <div className="h-72 w-full pt-2">
@@ -870,30 +793,24 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                 </ResponsiveContainer>
               </div>
 
-              <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] text-[#475569] flex items-center justify-between">
-                <span>
-                  SHAP values calculate exact Shapley additive attributions for the 150-tree Random Forest classifier.
-                </span>
-                <span className="font-mono text-[#0F172A] text-[10px]">TreeExplainer v1.0</span>
-              </div>
+              <p className="text-xs text-[#64748B] pt-2 border-t border-[#E2E8F0]">
+                Shows which URL characteristics moved the risk assessment higher or lower.
+              </p>
             </div>
           )}
 
-          {/* 5. 26 EXTRACTED URL FEATURES BREAKDOWN */}
-          <div className="cyber-card p-5 space-y-4">
+          {/* 5. URL ATTRIBUTES BREAKDOWN */}
+          <div className="cyber-card p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
-              <div className="flex items-center space-x-2">
-                <Layers className="w-4 h-4 text-[#0F172A]" />
-                <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#0F172A]">
-                  Extracted Feature Vector ({Object.keys(scanResult.features || {}).length} Features)
-                </h3>
-              </div>
+              <h3 className="text-base font-heading font-semibold text-[#0F172A]">
+                Inspected Link Attributes ({Object.keys(scanResult.features || {}).length})
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowAllFeatures(!showAllFeatures)}
-                className="cyber-btn-secondary text-xs px-2.5 py-1"
+                className="cyber-btn-secondary text-xs px-3 py-1.5"
               >
-                <span>{showAllFeatures ? 'Collapse Features' : 'Expand Features'}</span>
+                <span>{showAllFeatures ? 'Hide attributes' : 'Show attributes'}</span>
               </button>
             </div>
 
@@ -901,18 +818,18 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               <div className="space-y-3">
                 {/* Search & Category Filter Toolbar */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-[#F8FAFC]">
                     {['ALL', 'Domain & Host', 'Lexical & Path', 'Obfuscation', 'Brand & Security'].map((cat) => (
                       <button
                         key={cat}
                         type="button"
                         onClick={() => setActiveCategory(cat)}
-                        className={`px-2.5 py-1 rounded text-[11px] font-mono font-medium transition-all ${activeCategory === cat
-                          ? 'bg-cyan-500/15 text-[#0F172A] border border-[#CBD5E1]'
-                          : 'bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] hover:text-[#0F172A]'
+                        className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${activeCategory === cat
+                          ? 'bg-white text-[#0F172A] shadow-sm'
+                          : 'text-[#475569] hover:text-[#0F172A]'
                           }`}
                       >
-                        {cat}
+                        {cat === 'ALL' ? 'All' : cat}
                       </button>
                     ))}
                   </div>
@@ -981,20 +898,16 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
             )}
           </div>
 
-          {/* 6. KEY THREAT AUDIT FINDINGS */}
+          {/* 6. SUMMARY FINDINGS */}
           {riskAssessment && riskAssessment.reasons && riskAssessment.reasons.length > 0 && (
-            <div className="cyber-card p-5 space-y-3">
-              <div className="flex items-center space-x-2 text-[#334155] border-b border-[#E2E8F0] pb-2.5">
-                <FileText className="w-4 h-4 text-[#0F172A]" />
-                <h4 className="text-xs font-bold font-mono uppercase tracking-wider">
-                  Threat Intelligence & Audit Findings
-                </h4>
-              </div>
-              <ul className="space-y-1.5 pl-1">
+            <div className="cyber-card p-6 space-y-3">
+              <h4 className="text-base font-heading font-semibold text-[#0F172A] border-b border-[#E2E8F0] pb-2.5">
+                Assessment Findings
+              </h4>
+              <ul className="space-y-2 text-sm text-[#334155] list-disc list-inside">
                 {riskAssessment.reasons.map((reason, idx) => (
-                  <li key={idx} className="text-xs text-[#334155] flex items-start space-x-2">
-                    <span className="text-[#0F172A] font-bold shrink-0 mt-0.5">•</span>
-                    <span className="leading-relaxed">{localizeReason(reason)}</span>
+                  <li key={idx} className="leading-relaxed">
+                    {localizeReason(reason)}
                   </li>
                 ))}
               </ul>

@@ -39,6 +39,7 @@ import {
   KeyRound,
   PhoneCall,
   LifeBuoy,
+  Download,
   X
 } from 'lucide-react';
 
@@ -366,7 +367,7 @@ export default function ScreenshotUploader({ onScanComplete }) {
         : 'N/A (Insufficient Typography / No Evidence)';
 
     const reportText = `================================================================================
-PHISHSHIELD — SCREENSHOT THREAT INTELLIGENCE DOSSIER (PHASE 5E)
+PHISHSHIELD — SCREENSHOT THREAT REPORT
 ================================================================================
 Target Image File : ${threatReport.filename}
 Session ID        : ${threatReport.upload_id}
@@ -560,7 +561,7 @@ IMPORTANT STATIC LIMITATIONS:
       // Watermark
       ctx.fillStyle = '#475569';
       ctx.font = '12px monospace';
-      ctx.fillText('PhishShield Phase 5E Synthetic Phishing Clone Simulation', 40, 720);
+      ctx.fillText('PhishShield Sample Phishing Simulation', 40, 720);
 
       canvas.toBlob((blob) => {
         const file = new File([blob], 'sbi_phishing_clone_simulation.png', { type: 'image/png' });
@@ -669,55 +670,55 @@ IMPORTANT STATIC LIMITATIONS:
       case 'CRITICAL':
         return (
           <span
-            className="px-3 py-1 rounded text-xs font-mono font-bold bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] flex items-center gap-1.5 shadow-sm"
+            className="cyber-badge cyber-badge-danger"
             role="status"
             aria-label="Critical Phishing Threat"
           >
-            <AlertOctagon className="w-4 h-4 text-[#DC2626] shrink-0" aria-hidden="true" />
+            <AlertOctagon className="w-3.5 h-3.5 text-[#DC2626] shrink-0" aria-hidden="true" />
             <span>{localizeVerdict('CRITICAL')}</span>
           </span>
         );
       case 'HIGH':
         return (
           <span
-            className="px-3 py-1 rounded text-xs font-mono font-bold bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] flex items-center gap-1.5 shadow-sm"
+            className="cyber-badge cyber-badge-warn"
             role="status"
             aria-label="High Risk Phishing"
           >
-            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" aria-hidden="true" />
+            <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] shrink-0" aria-hidden="true" />
             <span>{localizeVerdict('HIGH')}</span>
           </span>
         );
       case 'MEDIUM':
         return (
           <span
-            className="px-3 py-1 rounded text-xs font-mono font-bold bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] flex items-center gap-1.5"
+            className="cyber-badge cyber-badge-warn"
             role="status"
             aria-label="Medium Risk Caution"
           >
-            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" aria-hidden="true" />
+            <AlertTriangle className="w-3.5 h-3.5 text-[#D97706] shrink-0" aria-hidden="true" />
             <span>{localizeVerdict('MEDIUM')}</span>
           </span>
         );
       case 'LOW':
         return (
           <span
-            className="px-3 py-1 rounded text-xs font-mono font-bold bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0] flex items-center gap-1.5"
+            className="cyber-badge cyber-badge-neutral"
             role="status"
             aria-label="Low Risk Informational"
           >
-            <ShieldCheck className="w-4 h-4 text-[#475569] shrink-0" aria-hidden="true" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#475569] shrink-0" aria-hidden="true" />
             <span>{localizeVerdict('LOW')}</span>
           </span>
         );
       case 'SAFE':
         return (
           <span
-            className="px-3 py-1 rounded text-xs font-mono font-bold bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] flex items-center gap-1.5 shadow-sm"
+            className="cyber-badge cyber-badge-safe"
             role="status"
             aria-label="Authentic Verified Portal"
           >
-            <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" aria-hidden="true" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" aria-hidden="true" />
             <span>{localizeVerdict('SAFE')}</span>
           </span>
         );
@@ -725,11 +726,11 @@ IMPORTANT STATIC LIMITATIONS:
       default:
         return (
           <span
-            className="px-3 py-1 rounded text-xs font-mono font-bold bg-slate-800 text-[#334155] border border-slate-700 flex items-center gap-1.5"
+            className="cyber-badge cyber-badge-neutral"
             role="status"
             aria-label="Insufficient Typography / Unconfirmed"
           >
-            <HelpCircle className="w-4 h-4 text-[#0F172A] shrink-0" aria-hidden="true" />
+            <HelpCircle className="w-3.5 h-3.5 text-[#475569] shrink-0" aria-hidden="true" />
             <span>{localizeVerdict('UNKNOWN')}</span>
           </span>
         );
@@ -752,7 +753,7 @@ IMPORTANT STATIC LIMITATIONS:
         className="fixed bottom-5 right-5 z-50 pointer-events-none"
       >
         {toastMessage && (
-          <div className="bg-[#F8FAFC] border border-cyan-500/60 shadow-xl shadow-cyan-950/40 text-[#0F172A] text-xs font-mono px-4 py-3 rounded-lg flex items-center gap-2 pointer-events-auto animate-fadeIn">
+          <div className="bg-white border border-[#CBD5E1] shadow-lg text-[#0F172A] text-xs font-medium px-4 py-3 rounded-lg flex items-center gap-2 pointer-events-auto animate-fadeIn">
             <CheckCircle2 className="w-4 h-4 text-[#065F46] shrink-0" />
             <span>{toastMessage}</span>
           </div>
@@ -765,75 +766,64 @@ IMPORTANT STATIC LIMITATIONS:
           role="dialog"
           aria-modal="true"
           aria-label="Screenshot Full Resolution Preview"
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4"
         >
-          <div className="w-full max-w-5xl flex items-center justify-between pb-3 text-xs font-mono text-[#334155]">
+          <div className="w-full max-w-5xl flex items-center justify-between pb-3 text-xs text-slate-200">
             <div className="flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-[#0F172A]" />
-              <span>Full Resolution Inspection ({selectedFile?.name})</span>
+              <ImageIcon className="w-4 h-4 text-slate-200" />
+              <span className="font-medium">Full resolution preview ({selectedFile?.name})</span>
               {imageDimensions && (
-                <span className="text-[#64748B]">
-                  [{imageDimensions.width} × {imageDimensions.height} px]
+                <span className="text-slate-400 font-mono tabular-nums">
+                  {imageDimensions.width} × {imageDimensions.height} px
                 </span>
               )}
             </div>
             <button
               type="button"
               onClick={() => setIsLightboxOpen(false)}
-              className="p-1.5 rounded-lg bg-[#F8FAFC] hover:bg-slate-800 text-[#475569] hover:text-white border border-[#E2E8F0]"
-              aria-label="Close Lightbox"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 transition-colors"
+              aria-label="Close preview"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
-          <div className="max-w-5xl max-h-[85vh] overflow-auto rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2 flex items-center justify-center">
+          <div className="max-w-5xl max-h-[85vh] overflow-auto rounded-xl border border-slate-700 bg-slate-900 p-2 flex items-center justify-center">
             <img
               src={previewUrl}
               alt="High resolution screenshot target"
               className="max-h-[80vh] w-auto max-w-full object-contain rounded"
             />
           </div>
-          <p className="text-[11px] font-mono text-[#64748B] pt-3">
-            Press <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-[#334155] border border-slate-700">ESC</kbd> or click Close to return.
+          <p className="text-xs text-slate-400 pt-3">
+            Press <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 font-mono text-[11px]">Esc</kbd> or click close to return.
           </p>
         </div>
       )}
 
-      {/* 1. Header & Architecture Notice */}
+      {/* 1. Header & Privacy Notice */}
       <div className="cyber-card p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
-          <div>
-            <div className="flex items-center space-x-2 text-[#0F172A] mb-1">
-              <ShieldAlert className="w-4 h-4 text-[#1D4ED8]" />
-              <h2 className="text-sm font-bold tracking-wider uppercase font-mono text-[#0F172A]">
-                Screenshot Safety Scanner
-              </h2>
-            </div>
-            <p className="text-xs text-[#475569]">
-              Upload a screenshot of a suspicious bank message, link, or webpage to check for phishing signs safely in memory.
-            </p>
-          </div>
+        <div className="space-y-1">
+          <h2 className="text-lg font-heading font-bold text-[#0F172A]">
+            Screenshot Threat Scanner
+          </h2>
+          <p className="text-sm text-[#475569]">
+            Upload a screenshot of a suspicious bank message, link, or webpage to check for phishing signs safely in memory.
+          </p>
         </div>
 
-        {/* Security Sandbox Callout */}
-        <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-start space-x-3 text-xs text-[#334155]">
-          <ShieldCheck className="w-4 h-4 text-[#0F172A] shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <span className="font-mono text-[#0F172A] font-bold uppercase text-[11px] block">
-              Safe In-Memory Threat Evaluation Guarantee
-            </span>
-            <p className="text-[#475569] leading-relaxed text-[11px]">
-              PhishShield evaluates all screenshots within isolated, in-memory buffers. Discovered URLs and embedded links are never opened, resolved, or connected to external networks. Extracted text is treated as untrusted input and analyzed entirely through local offline machine learning models.
+        <div className="pt-3 border-t border-[#E2E8F0] grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-[#475569]">
+          <div className="flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              <strong className="text-[#0F172A]">Safe in-memory analysis:</strong> Screenshots are inspected without opening, visiting, or connecting to any link found inside the image.
             </p>
           </div>
-        </div>
-
-        {/* Multilingual OCR Capability Notice */}
-        <div className="p-3.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] flex items-center space-x-2.5 text-xs text-[#1D4ED8]">
-          <Info className="w-4 h-4 shrink-0 text-[#1D4ED8]" />
-          <span className="font-sans leading-relaxed">
-            {t('screenshotScan.ocrNotice', {}, 'OCR Engine: EasyOCR runs on English text models. The selected language applies to interface verdicts, threat analysis, and safety directives.')}
-          </span>
+          <div className="flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              {t('screenshotScan.ocrNotice', {}, 'Text recognition reads English screenshots. Your selected language applies to verdicts, explanations, and safety guidance.')}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -878,76 +868,68 @@ IMPORTANT STATIC LIMITATIONS:
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-sm font-bold text-[#0F172A] font-mono">
-                  Drag and drop screenshot of suspicious portal, SMS, or app lure
+                <h3 className="text-sm font-heading font-semibold text-[#0F172A]">
+                  Drag and drop a screenshot here
                 </h3>
                 <p className="text-xs text-[#475569]">
-                  or <span className="text-[#1D4ED8] font-semibold underline">browse local files</span> from your system
+                  or <span className="text-[#1D4ED8] font-medium hover:underline">browse files</span> from your device
                 </p>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-[#64748B]">
-                <span className="px-2 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
-                  Formats: PNG, JPG, JPEG, WEBP
-                </span>
-                <span className="px-2 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
-                  Max Size: 5.0 MB
-                </span>
-                <span className="px-2 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
-                  Max Dim: 4096×4096 px
-                </span>
-              </div>
+              <p className="pt-1 text-xs text-[#64748B]">
+                PNG, JPG, JPEG, or WEBP · Max 5.0 MB · Up to 4096 × 4096 px
+              </p>
             </div>
 
-            {/* In-Browser Synthetic Threat Simulations */}
+            {/* Sample Screenshot Tests */}
             <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#475569] font-semibold">
-                  Or Test with In-Browser Synthetic Threat Simulations:
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-medium text-[#475569]">
+                  Or try a sample screenshot
                 </span>
-                <span className="text-[10px] text-[#64748B] font-mono">Zero-download live generators</span>
+                <span className="text-xs text-[#64748B]">Generated locally in your browser</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleGenerateSyntheticTest('SBI_PHISHING_CLONE')}
-                  className="p-3 rounded-lg bg-[#FEF2F2]/40 border border-[#FECACA] hover:bg-[#FEF2F2] text-left transition-all group focus:outline-none focus:ring-1 focus:ring-rose-500"
+                  className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#FCA5A5] hover:bg-[#FEF2F2]/60 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                 >
-                  <span className="text-xs font-semibold text-[#991B1B] block flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-[#991B1B] flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
-                    <span>SBI Fake KYC Phishing Clone</span>
+                    <span>Fake SBI KYC screen</span>
                   </span>
-                  <span className="text-[10px] font-mono text-[#475569] mt-1 block">
-                    Corrupted Scheme ('https:II') + OTP demand + Untrusted Domain (.top)
+                  <span className="text-xs text-[#64748B] mt-1 block">
+                    Lookalike .top link with urgent OTP prompt
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleGenerateSyntheticTest('GENUINE_SBI_PORTAL')}
-                  className="p-3 rounded-lg bg-[#ECFDF5]/40 border border-[#A7F3D0] hover:bg-[#ECFDF5] text-left transition-all group focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#6EE7B7] hover:bg-[#ECFDF5]/60 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                 >
-                  <span className="text-xs font-semibold text-[#065F46] block flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-[#065F46] flex items-center gap-1.5">
                     <CheckCircle className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-                    <span>Genuine SBI NetBanking Portal</span>
+                    <span>Official SBI login screen</span>
                   </span>
-                  <span className="text-[10px] font-mono text-[#475569] mt-1 block">
-                    Zero-Trust Verified Domain (.sbi) + Legitimate Safety Advisory
+                  <span className="text-xs text-[#64748B] mt-1 block">
+                    Verified onlinesbi.sbi domain with safety notice
                   </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleGenerateSyntheticTest('BLANK')}
-                  className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] text-left transition-all group focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                  className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                 >
-                  <span className="text-xs font-semibold text-[#334155] group-hover:text-[#0F172A] block flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-[#334155] flex items-center gap-1.5">
                     <HelpCircle className="w-3.5 h-3.5 text-[#475569] shrink-0" />
-                    <span>Blank / Ambiguous Canvas</span>
+                    <span>Blank image</span>
                   </span>
-                  <span className="text-[10px] font-mono text-[#475569] mt-1 block">
-                    Validates INSUFFICIENT_EVIDENCE handling gracefully
+                  <span className="text-xs text-[#64748B] mt-1 block">
+                    Checks handling when no readable text is found
                   </span>
                 </button>
               </div>
@@ -959,10 +941,10 @@ IMPORTANT STATIC LIMITATIONS:
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
               <div className="flex items-center space-x-2 min-w-0">
                 <ImageIcon className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-                <span className="text-xs font-bold font-mono text-[#0F172A] uppercase tracking-wider shrink-0">
-                  Target Image Preview
+                <span className="text-sm font-heading font-semibold text-[#0F172A] shrink-0">
+                  Selected screenshot
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F8FAFC] text-[#334155] border border-[#E2E8F0] truncate" title={selectedFile?.name}>
+                <span className="text-xs font-mono text-[#64748B] truncate" title={selectedFile?.name}>
                   {selectedFile?.name}
                 </span>
               </div>
@@ -971,22 +953,22 @@ IMPORTANT STATIC LIMITATIONS:
                 <button
                   type="button"
                   onClick={() => setIsLightboxOpen(true)}
-                  className="cyber-btn-secondary text-xs px-2.5 py-1 text-[#334155] hover:text-[#0F172A] flex items-center gap-1.5"
+                  className="cyber-btn-secondary text-xs px-2.5 py-1.5 flex items-center gap-1.5"
                   title="Expand to full resolution"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
-                  <span>Inspect Full Size</span>
+                  <span>Full size</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleReset}
                   disabled={isProcessing || isExtractingOcr || isAnalyzingThreats}
-                  className="cyber-btn-secondary text-xs px-2.5 py-1 text-[#475569] hover:text-[#991B1B] flex items-center gap-1.5"
+                  className="cyber-btn-secondary text-xs px-2.5 py-1.5 hover:text-[#991B1B] flex items-center gap-1.5"
                   title="Remove image and select another"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Replace Image</span>
+                  <span>Replace</span>
                 </button>
               </div>
             </div>
@@ -1014,39 +996,39 @@ IMPORTANT STATIC LIMITATIONS:
               {/* Action & Metadata Box */}
               <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
-                  <span className="text-[10px] font-mono uppercase text-[#475569] font-bold block border-b border-[#E2E8F0] pb-2">
-                    Security Validation Parameters
+                  <span className="text-xs font-semibold text-[#0F172A] block border-b border-[#E2E8F0] pb-2">
+                    File details
                   </span>
 
-                  <div className="space-y-2 text-xs font-mono">
-                    <div className="flex justify-between text-[#475569]">
-                      <span>Target File:</span>
-                      <span className="text-[#0F172A] font-bold truncate max-w-[150px]" title={selectedFile?.name}>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex justify-between gap-2 text-[#64748B]">
+                      <span>File</span>
+                      <span className="text-[#0F172A] font-mono font-medium truncate max-w-[160px]" title={selectedFile?.name}>
                         {selectedFile?.name}
                       </span>
                     </div>
 
-                    <div className="flex justify-between text-[#475569]">
-                      <span>File Size:</span>
-                      <span className="text-[#0F172A] font-bold">
+                    <div className="flex justify-between gap-2 text-[#64748B]">
+                      <span>Size</span>
+                      <span className="text-[#0F172A] font-mono tabular-nums font-medium">
                         {(selectedFile?.size / 1024).toFixed(1)} KB
                       </span>
                     </div>
 
                     {imageDimensions && (
-                      <div className="flex justify-between text-[#475569]">
-                        <span>Dimensions:</span>
-                        <span className="text-[#0F172A] font-bold">
+                      <div className="flex justify-between gap-2 text-[#64748B]">
+                        <span>Dimensions</span>
+                        <span className="text-[#0F172A] font-mono tabular-nums font-medium">
                           {imageDimensions.width} × {imageDimensions.height} px
                         </span>
                       </div>
                     )}
 
-                    <div className="flex justify-between text-[#475569]">
-                      <span>Format Check:</span>
-                      <span className="text-[#065F46] flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
-                        <span>Valid Magic Signature</span>
+                    <div className="flex justify-between gap-2 text-[#64748B]">
+                      <span>Format</span>
+                      <span className="text-[#065F46] font-medium flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Verified image</span>
                       </span>
                     </div>
                   </div>
@@ -1058,17 +1040,17 @@ IMPORTANT STATIC LIMITATIONS:
                     type="button"
                     onClick={handleAnalyzeThreats}
                     disabled={isProcessing || isExtractingOcr || isAnalyzingThreats}
-                    className="cyber-btn-primary w-full py-3 text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/10 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                    className="cyber-btn-primary w-full py-2.5 text-sm flex items-center justify-center gap-2"
                   >
                     {isAnalyzingThreats ? (
                       <>
-                        <RefreshCw className="w-4 h-4 animate-spin text-[#07090e]" />
-                        <span className="font-bold">Analyzing Multimodal Threats...</span>
+                        <RefreshCw className="w-4 h-4 animate-spin text-white" />
+                        <span>Analyzing screenshot...</span>
                       </>
                     ) : (
                       <>
                         <ShieldAlert className="w-4 h-4" />
-                        <span className="font-bold">Analyze Screenshot Threats (Phase 5C/5E)</span>
+                        <span>Scan screenshot</span>
                       </>
                     )}
                   </button>
@@ -1078,22 +1060,22 @@ IMPORTANT STATIC LIMITATIONS:
                       type="button"
                       onClick={handleExtractOcr}
                       disabled={isProcessing || isExtractingOcr || isAnalyzingThreats}
-                      className="cyber-btn-secondary py-2 text-[11px] flex items-center justify-center gap-1.5 text-[#334155] hover:text-[#0F172A]"
-                      title="Run EasyOCR typography extraction only"
+                      className="cyber-btn-secondary py-2 text-xs flex items-center justify-center gap-1.5"
+                      title="Extract readable text only"
                     >
                       <FileText className="w-3.5 h-3.5" />
-                      <span>OCR Only (5B)</span>
+                      <span>Extract text</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleUploadAndProcess}
                       disabled={isProcessing || isExtractingOcr || isAnalyzingThreats}
-                      className="cyber-btn-secondary py-2 text-[11px] flex items-center justify-center gap-1.5 text-[#334155] hover:text-[#0F172A]"
-                      title="Run safe OpenCV pixel normalization only"
+                      className="cyber-btn-secondary py-2 text-xs flex items-center justify-center gap-1.5"
+                      title="Validate image format and dimensions"
                     >
                       <Sliders className="w-3.5 h-3.5" />
-                      <span>Ingest Only (5A)</span>
+                      <span>Validate image</span>
                     </button>
                   </div>
                 </div>
@@ -1102,65 +1084,49 @@ IMPORTANT STATIC LIMITATIONS:
           </div>
         )}
 
-        {/* Polished Multi-Stage Honest Processing State (Task 2) */}
+        {/* Processing State */}
         {(isProcessing || isExtractingOcr || isAnalyzingThreats) && (
-          <div className="p-4 sm:p-5 rounded-xl bg-white border border-[#CBD5E1] space-y-4 animate-fadeIn shadow-sm">
+          <div className="p-4 sm:p-5 rounded-xl bg-white border border-[#CBD5E1] space-y-4 animate-fadeIn">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
               <div className="flex items-center gap-2">
                 <RefreshCw className="w-4 h-4 text-[#1D4ED8] animate-spin" />
-                <span className="text-xs font-mono font-bold text-[#0F172A] uppercase tracking-wider">
-                  Static Security Pipeline Active
+                <span className="text-sm font-semibold text-[#0F172A]">
+                  Scanning screenshot
                 </span>
               </div>
-              <div className="flex items-center gap-3 text-xs font-mono">
-                <span className="text-[#475569]">
-                  Elapsed: <span className="text-[#0F172A] font-bold">{elapsedTime}s</span>
+              <div className="flex items-center gap-3 text-xs text-[#64748B]">
+                <span>
+                  Elapsed: <span className="text-[#0F172A] font-mono tabular-nums font-medium">{elapsedTime}s</span>
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-[#F8FAFC] text-[#92400E] border border-amber-600/30">
-                  Synchronous Local Execution (6–15s typical)
-                </span>
+                <span>Typically 6–15s</span>
               </div>
             </div>
 
-            {/* Indeterminate Animated Scanning Radar Bar */}
-            <div className="space-y-1">
-              <div className="w-full bg-[#F1F5F9] h-2 rounded-full overflow-hidden border border-[#E2E8F0] relative">
-                <div className="h-full bg-[#1D4ED8] rounded-full w-full" />
+            <div className="space-y-1.5">
+              <div className="w-full bg-[#F1F5F9] h-1.5 rounded-full overflow-hidden">
+                <div className="h-full bg-[#1D4ED8] rounded-full w-2/3 animate-pulse" />
               </div>
-              <p className="text-[11px] font-mono text-[#475569] pt-1">
-                {processingStatusText || 'Executing multi-layer threat assessment...'}
+              <p className="text-xs text-[#475569]">
+                {processingStatusText || 'Inspecting text, links, and banking brand cues...'}
               </p>
             </div>
 
-            {/* Informational Pipeline Architecture Stages (Honest client presentation) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 text-[11px] font-mono">
-              <div className="p-2.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5">
-                <span className="text-[#0F172A] font-bold block">1. Ingestion & Sandbox</span>
-                <span className="text-[#475569] text-[10px]">Magic headers & OpenCV matrix</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1 text-xs">
+              <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                <span className="text-[#0F172A] font-medium block">1. Image check</span>
+                <span className="text-[#64748B]">In-memory format validation</span>
               </div>
-              <div className="p-2.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5">
-                <span className="text-[#0F172A] font-bold block">2. Neural EasyOCR</span>
-                <span className="text-[#475569] text-[10px]">CRAFT box & CRNN typography</span>
+              <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                <span className="text-[#0F172A] font-medium block">2. Text extraction</span>
+                <span className="text-[#64748B]">Reading visible copy and URLs</span>
               </div>
-              <div className="p-2.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5">
-                <span className="text-[#0F172A] font-bold block">3. Lexical URL Repair</span>
-                <span className="text-[#475569] text-[10px]">Fix 'https:II', parse TLDs</span>
+              <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                <span className="text-[#0F172A] font-medium block">3. Bank registry</span>
+                <span className="text-[#64748B]">Checking 127 RBI-listed banks</span>
               </div>
-              <div className="p-2.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5">
-                <span className="text-[#0F172A] font-bold block">4. Random Forest & SHAP</span>
-                <span className="text-[#475569] text-[10px]">26 structural & lexical features</span>
-              </div>
-              <div className="p-2.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5">
-                <span className="text-[#0F172A] font-bold block">5. Banking Registry</span>
-                <span className="text-[#475569] text-[10px]">25+ Indian banks domain checks</span>
-              </div>
-              <div className="p-2.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5">
-                <span className="text-[#0F172A] font-bold block">6. Social Engineering NLP</span>
-                <span className="text-[#475569] text-[10px]">Urgency, OTP & KYC threat signals</span>
-              </div>
-              <div className="p-2.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5 sm:col-span-2">
-                <span className="text-[#0F172A] font-bold block">7. Evidence Synthesis</span>
-                <span className="text-[#475569] text-[10px]">Multi-factor risk aggregation & defensible guidance</span>
+              <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                <span className="text-[#0F172A] font-medium block">4. Risk assessment</span>
+                <span className="text-[#64748B]">Urgency, OTP & spoof signals</span>
               </div>
             </div>
           </div>
@@ -1172,16 +1138,14 @@ IMPORTANT STATIC LIMITATIONS:
             <div className="flex items-start space-x-2.5">
               <AlertTriangle className="w-4 h-4 shrink-0 text-[#991B1B] mt-0.5" />
               <div>
-                <span className="font-semibold block font-mono text-[11px] uppercase">
-                  Image Ingestion Error:
-                </span>
+                <span className="font-semibold block">Image validation error</span>
                 <span className="opacity-95">{error}</span>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setError(null)}
-              className="text-[#991B1B] hover:text-[#7F1D1D] font-bold text-xs font-mono shrink-0 ml-2"
+              className="text-[#991B1B] hover:underline font-medium text-xs shrink-0 ml-2"
             >
               Dismiss
             </button>
@@ -1193,16 +1157,14 @@ IMPORTANT STATIC LIMITATIONS:
             <div className="flex items-start space-x-2.5">
               <AlertTriangle className="w-4 h-4 shrink-0 text-[#DC2626] mt-0.5" />
               <div>
-                <span className="font-semibold block font-mono text-[11px] uppercase text-[#991B1B]">
-                  OCR Engine Exception:
-                </span>
+                <span className="font-semibold block text-[#991B1B]">Text extraction error</span>
                 <span className="opacity-95">{ocrError}</span>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setOcrError(null)}
-              className="text-[#991B1B] hover:text-[#7F1D1D] font-bold text-xs font-mono shrink-0 ml-2"
+              className="text-[#991B1B] hover:underline font-medium text-xs shrink-0 ml-2"
             >
               Dismiss
             </button>
@@ -1214,16 +1176,14 @@ IMPORTANT STATIC LIMITATIONS:
             <div className="flex items-start space-x-2.5">
               <AlertTriangle className="w-4 h-4 shrink-0 text-[#DC2626] mt-0.5" />
               <div>
-                <span className="font-semibold block font-mono text-[11px] uppercase text-[#991B1B]">
-                  Threat Pipeline Analysis Error:
-                </span>
+                <span className="font-semibold block text-[#991B1B]">Analysis error</span>
                 <span className="opacity-95">{threatError}</span>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setThreatError(null)}
-              className="text-[#991B1B] hover:text-[#7F1D1D] font-bold text-xs font-mono shrink-0 ml-2"
+              className="text-[#991B1B] hover:underline font-medium text-xs shrink-0 ml-2"
             >
               Dismiss
             </button>
@@ -1231,40 +1191,40 @@ IMPORTANT STATIC LIMITATIONS:
         )}
       </div>
 
-      {/* 3. Comprehensive Screenshot Threat Dossier (Phase 5C / 5E) */}
+      {/* 3. Screenshot Scan Report */}
       {threatReport && (
-        <div className="cyber-card p-5 sm:p-6 border-[#CBD5E1] space-y-6 bg-white animate-fadeIn">
-          {/* Top Dossier Bar */}
+        <div className="cyber-card p-5 sm:p-6 space-y-6 animate-fadeIn">
+          {/* Top Report Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
             <div className="space-y-1">
               <div className="flex items-center space-x-2">
                 <FileSearch className="w-4 h-4 text-[#1D4ED8]" />
-                <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#0F172A]">
-                  Screenshot Phishing Threat Assessment Dossier
+                <h3 className="text-base font-heading font-semibold text-[#0F172A]">
+                  Screenshot scan report
                 </h3>
               </div>
-              <span className="text-[11px] text-[#475569] font-mono block">
-                Session ID: {threatReport.upload_id} • Analyzed: {threatReport.analyzed_at}
+              <span className="text-xs text-[#64748B] font-mono tabular-nums block">
+                Report {threatReport.upload_id} · {threatReport.analyzed_at}
               </span>
             </div>
 
-            <div className="flex items-center space-x-2 self-start sm:self-auto flex-wrap gap-2">
+            <div className="flex items-center self-start sm:self-auto flex-wrap gap-2">
               {renderRiskBadge(threatReport.screenshot_assessment?.risk_level)}
               <button
                 type="button"
                 onClick={handleCopyReport}
-                className="cyber-btn-secondary text-[11px] px-2.5 py-1 text-[#334155] hover:text-[#0F172A] flex items-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-cyan-500"
-                title="Copy entire markdown threat intelligence report"
+                className="cyber-btn-secondary text-xs px-2.5 py-1.5 flex items-center gap-1.5"
+                title="Copy full text report"
               >
                 {copiedReport ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-[#065F46]" />
-                    <span className="text-[#065F46]">Report Copied!</span>
+                    <span className="text-[#065F46]">Copied</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>Copy Full Report</span>
+                    <span>Copy report</span>
                   </>
                 )}
               </button>
@@ -1277,42 +1237,42 @@ IMPORTANT STATIC LIMITATIONS:
                   a.download = `phishshield-threat-report-${threatReport.upload_id || 'scan'}.json`;
                   a.click();
                 }}
-                className="cyber-btn-secondary text-[11px] px-2.5 py-1 text-[#334155] hover:text-[#0F172A] flex items-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-cyan-500"
-                title="Download full JSON threat intelligence dossier"
+                className="cyber-btn-secondary text-xs px-2.5 py-1.5 flex items-center gap-1.5"
+                title="Download JSON report"
               >
-                <Download className="w-3.5 h-3.5 text-[#0F172A]" />
+                <Download className="w-3.5 h-3.5" />
                 <span>Export JSON</span>
               </button>
             </div>
           </div>
 
-          {/* Core Threat Metrics Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-            <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] text-[#64748B] uppercase block">Calibrated Risk Score</span>
-              <span className="text-sm font-bold mt-0.5 block text-[#0F172A]">
+          {/* Core Metrics Row */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0] border border-[#E2E8F0] rounded-lg bg-[#F8FAFC]">
+            <div className="p-3.5">
+              <span className="text-xs text-[#64748B] block">Risk score</span>
+              <span className="text-lg font-heading font-semibold tabular-nums mt-0.5 block text-[#0F172A]">
                 {formatRiskScore(threatReport.screenshot_assessment?.risk_score)}
               </span>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] text-[#64748B] uppercase block">Extracted URLs</span>
-              <span className="text-[#0F172A] font-bold text-sm mt-0.5 block">
-                {threatReport.extracted_urls?.length || 0} Candidates
+            <div className="p-3.5">
+              <span className="text-xs text-[#64748B] block">Extracted URLs</span>
+              <span className="text-[#0F172A] font-heading font-semibold tabular-nums text-lg mt-0.5 block">
+                {threatReport.extracted_urls?.length || 0}
               </span>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] text-[#64748B] uppercase block">Brand Matches</span>
-              <span className="text-[#92400E] font-bold text-sm mt-0.5 block">
-                {threatReport.bank_brand_evidence?.length || 0} Detected
+            <div className="p-3.5">
+              <span className="text-xs text-[#64748B] block">Brand matches</span>
+              <span className="text-[#92400E] font-heading font-semibold tabular-nums text-lg mt-0.5 block">
+                {threatReport.bank_brand_evidence?.length || 0}
               </span>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-              <span className="text-[10px] text-[#64748B] uppercase block">Social Eng. Signals</span>
-              <span className="text-[#991B1B] font-bold text-sm mt-0.5 block">
-                {threatReport.social_engineering_indicators?.length || 0} Patterns
+            <div className="p-3.5">
+              <span className="text-xs text-[#64748B] block">Warning signals</span>
+              <span className="text-[#991B1B] font-heading font-semibold tabular-nums text-lg mt-0.5 block">
+                {threatReport.social_engineering_indicators?.length || 0}
               </span>
             </div>
           </div>
@@ -1340,24 +1300,24 @@ IMPORTANT STATIC LIMITATIONS:
 
             <div className="space-y-1.5 flex-1 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono font-bold text-xs uppercase tracking-wide block text-[#0F172A]">
-                  Executive Threat Assessment Summary
+                <span className="font-semibold text-sm block text-[#0F172A]">
+                  Summary
                 </span>
-                <span className="text-[10px] font-mono opacity-80">
-                  Confidence: <span className="font-bold uppercase">{threatReport.screenshot_assessment?.confidence || 'normal'}</span>
+                <span className="text-xs opacity-80">
+                  Confidence: <span className="font-semibold capitalize">{threatReport.screenshot_assessment?.confidence || 'normal'}</span>
                 </span>
               </div>
-              <p className="leading-relaxed opacity-95">
+              <p className="leading-relaxed opacity-95 text-sm">
                 {threatReport.screenshot_assessment?.summary}
               </p>
 
-              {/* Key Threat Factors tags */}
+              {/* Key factors */}
               {threatReport.screenshot_assessment?.key_threat_factors?.length > 0 && (
-                <div className="pt-1 flex flex-wrap gap-1.5">
+                <div className="pt-1.5 flex flex-wrap gap-1.5">
                   {threatReport.screenshot_assessment.key_threat_factors.map((factor, idx) => (
                     <span
                       key={idx}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]"
+                      className="px-2 py-0.5 rounded text-xs font-medium bg-white/80 border border-[#E2E8F0] text-[#0F172A]"
                     >
                       {factor}
                     </span>
@@ -1373,60 +1333,60 @@ IMPORTANT STATIC LIMITATIONS:
             threatReport.social_engineering_indicators?.some(
               (i) => i.category === 'credential_harvesting' || i.category === 'otp_interception'
             )) && (
-              <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs font-mono space-y-3">
+              <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs space-y-3">
                 <div className="flex items-center space-x-2 text-[#991B1B]">
                   <LifeBuoy className="w-4 h-4 text-[#991B1B]" />
-                  <span className="font-bold uppercase tracking-wider text-xs">
-                    Urgent Indian Cybercrime Incident Response Protocol
+                  <span className="font-semibold text-sm">
+                    Immediate steps if you shared details
                   </span>
                 </div>
-                <p className="text-[#334155] text-[11px] leading-relaxed">
-                  If credentials, passwords, or OTPs were entered into this portal, take immediate defensive measures:
+                <p className="text-[#475569] leading-relaxed">
+                  If you entered passwords, card details, or OTPs on this screen, act right away:
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                  <div className="p-2.5 rounded bg-[#F8FAFC] border border-rose-900/50 space-y-1">
-                    <div className="flex items-center gap-1.5 text-[#991B1B] font-bold">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="p-3 rounded-lg bg-white border border-[#FECACA] space-y-1">
+                    <div className="flex items-center gap-1.5 text-[#991B1B] font-semibold">
                       <PhoneCall className="w-3.5 h-3.5" />
-                      <span>Dial 1930 Helpline</span>
+                      <span>Call 1930 helpline</span>
                     </div>
-                    <p className="text-[#475569] text-[10px]">
-                      National Cyber Financial Fraud Hotline (operated by I4C / MHA).
+                    <p className="text-[#64748B]">
+                      National Cyber Financial Fraud Hotline (India).
                     </p>
                   </div>
 
-                  <div className="p-2.5 rounded bg-[#F8FAFC] border border-rose-900/50 space-y-1">
-                    <div className="flex items-center gap-1.5 text-[#0F172A] font-bold">
+                  <div className="p-3 rounded-lg bg-white border border-[#FECACA] space-y-1">
+                    <div className="flex items-center gap-1.5 text-[#0F172A] font-semibold">
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>cybercrime.gov.in</span>
                     </div>
-                    <p className="text-[#475569] text-[10px]">
-                      Register incident report on the official Government portal.
+                    <p className="text-[#64748B]">
+                      File an incident report on the official Government portal.
                     </p>
                   </div>
 
-                  <div className="p-2.5 rounded bg-[#F8FAFC] border border-rose-900/50 space-y-1">
-                    <span className="text-[#92400E] font-bold block">Freeze Banking Channels</span>
-                    <p className="text-[#475569] text-[10px]">
-                      Call bank emergency number to lock netbanking, UPI, and debit cards immediately.
+                  <div className="p-3 rounded-lg bg-white border border-[#FECACA] space-y-1">
+                    <span className="text-[#92400E] font-semibold block">Freeze cards & UPI</span>
+                    <p className="text-[#64748B]">
+                      Contact your bank&apos;s emergency number to lock netbanking and cards.
                     </p>
                   </div>
 
-                  <div className="p-2.5 rounded bg-[#F8FAFC] border border-rose-900/50 space-y-1">
-                    <span className="text-[#065F46] font-bold block">Reset Credentials</span>
-                    <p className="text-[#475569] text-[10px]">
-                      Update netbanking and UPI passwords from a separate, clean device.
+                  <div className="p-3 rounded-lg bg-white border border-[#FECACA] space-y-1">
+                    <span className="text-[#065F46] font-semibold block">Reset passwords</span>
+                    <p className="text-[#64748B]">
+                      Update netbanking and UPI passwords from a separate, trusted device.
                     </p>
                   </div>
                 </div>
               </div>
             )}
 
-          {/* Navigation Tabs for Deep Dive Evidence (Task 4 & 8) */}
+          {/* Navigation Tabs for Deep Dive Evidence */}
           <div
             ref={tabsListRef}
             role="tablist"
-            aria-label="Threat Evidence Dossier Sections"
-            className="flex border-b border-[#E2E8F0] space-x-1 sm:space-x-2 text-xs font-mono overflow-x-auto pb-1"
+            aria-label="Scan report sections"
+            className="flex border-b border-[#E2E8F0] gap-1 sm:gap-2 text-xs font-medium overflow-x-auto"
           >
             <button
               id="tab-threats"
@@ -1437,12 +1397,12 @@ IMPORTANT STATIC LIMITATIONS:
               onKeyDown={(e) => handleTabKeyDown(e, 'threats')}
               type="button"
               onClick={() => setActiveTab('threats')}
-              className={`pb-2 px-3 transition-colors shrink-0 focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded-t ${activeTab === 'threats'
-                ? 'border-b-2 border-[#0F172A] text-[#0F172A] font-bold'
-                : 'text-[#475569] hover:text-white'
+              className={`pb-2.5 px-3 transition-colors shrink-0 border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-t ${activeTab === 'threats'
+                ? 'border-[#1D4ED8] text-[#1D4ED8] font-semibold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                 }`}
             >
-              Threat Signals ({threatReport.evidence?.length || 0})
+              Signals ({threatReport.evidence?.length || 0})
             </button>
 
             <button
@@ -1454,12 +1414,12 @@ IMPORTANT STATIC LIMITATIONS:
               onKeyDown={(e) => handleTabKeyDown(e, 'urls')}
               type="button"
               onClick={() => setActiveTab('urls')}
-              className={`pb-2 px-3 transition-colors shrink-0 focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded-t ${activeTab === 'urls'
-                ? 'border-b-2 border-[#0F172A] text-[#0F172A] font-bold'
-                : 'text-[#475569] hover:text-white'
+              className={`pb-2.5 px-3 transition-colors shrink-0 border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-t ${activeTab === 'urls'
+                ? 'border-[#1D4ED8] text-[#1D4ED8] font-semibold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                 }`}
             >
-              Extracted URLs ({threatReport.extracted_urls?.length || 0})
+              URLs ({threatReport.extracted_urls?.length || 0})
             </button>
 
             <button
@@ -1471,12 +1431,12 @@ IMPORTANT STATIC LIMITATIONS:
               onKeyDown={(e) => handleTabKeyDown(e, 'brands')}
               type="button"
               onClick={() => setActiveTab('brands')}
-              className={`pb-2 px-3 transition-colors shrink-0 focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded-t ${activeTab === 'brands'
-                ? 'border-b-2 border-[#0F172A] text-[#0F172A] font-bold'
-                : 'text-[#475569] hover:text-white'
+              className={`pb-2.5 px-3 transition-colors shrink-0 border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-t ${activeTab === 'brands'
+                ? 'border-[#1D4ED8] text-[#1D4ED8] font-semibold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                 }`}
             >
-              Bank Brands ({threatReport.bank_brand_evidence?.length || 0})
+              Bank brands ({threatReport.bank_brand_evidence?.length || 0})
             </button>
 
             <button
@@ -1488,12 +1448,12 @@ IMPORTANT STATIC LIMITATIONS:
               onKeyDown={(e) => handleTabKeyDown(e, 'indicators')}
               type="button"
               onClick={() => setActiveTab('indicators')}
-              className={`pb-2 px-3 transition-colors shrink-0 focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded-t ${activeTab === 'indicators'
-                ? 'border-b-2 border-[#0F172A] text-[#0F172A] font-bold'
-                : 'text-[#475569] hover:text-white'
+              className={`pb-2.5 px-3 transition-colors shrink-0 border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-t ${activeTab === 'indicators'
+                ? 'border-[#1D4ED8] text-[#1D4ED8] font-semibold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                 }`}
             >
-              Social Engineering ({threatReport.social_engineering_indicators?.length || 0})
+              Urgency & lures ({threatReport.social_engineering_indicators?.length || 0})
             </button>
 
             <button
@@ -1505,12 +1465,12 @@ IMPORTANT STATIC LIMITATIONS:
               onKeyDown={(e) => handleTabKeyDown(e, 'ocr')}
               type="button"
               onClick={() => setActiveTab('ocr')}
-              className={`pb-2 px-3 transition-colors shrink-0 focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded-t ${activeTab === 'ocr'
-                ? 'border-b-2 border-[#0F172A] text-[#0F172A] font-bold'
-                : 'text-[#475569] hover:text-white'
+              className={`pb-2.5 px-3 transition-colors shrink-0 border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-t ${activeTab === 'ocr'
+                ? 'border-[#1D4ED8] text-[#1D4ED8] font-semibold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
                 }`}
             >
-              Raw Typography ({threatReport.ocr_summary?.text_block_count || 0})
+              Extracted text ({threatReport.ocr_summary?.text_block_count || 0})
             </button>
           </div>
 
@@ -1523,8 +1483,8 @@ IMPORTANT STATIC LIMITATIONS:
               className="space-y-4"
             >
               <div className="space-y-2.5">
-                <span className="text-[10px] font-mono uppercase text-[#475569] font-bold block">
-                  Identified Threat Signals & Evidence Log
+                <span className="text-xs font-semibold text-[#0F172A] block">
+                  Detected warning signals
                 </span>
 
                 {threatReport.evidence && threatReport.evidence.length > 0 ? (
@@ -1532,19 +1492,19 @@ IMPORTANT STATIC LIMITATIONS:
                     {threatReport.evidence.map((ev, idx) => (
                       <div
                         key={idx}
-                        className={`p-3.5 rounded-lg border text-xs font-mono flex items-start space-x-3 ${ev.severity === 'CRITICAL' || ev.severity === 'HIGH'
+                        className={`p-3.5 rounded-lg border text-xs flex items-start space-x-3 ${ev.severity === 'CRITICAL' || ev.severity === 'HIGH'
                             ? 'bg-[#FEF2F2] border-[#FECACA] text-[#7F1D1D]'
                             : ev.severity === 'MEDIUM'
                               ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#78350F]'
                               : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#334155]'
                           }`}
                       >
-                        <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 mt-0.5 bg-[#F8FAFC] border border-[#E2E8F0]">
-                          {ev.severity}
+                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize shrink-0 mt-0.5 bg-white border border-[#E2E8F0] text-[#0F172A]">
+                          {String(ev.severity || '').toLowerCase()}
                         </span>
                         <div className="space-y-0.5 flex-1 min-w-0">
-                          <span className="text-[#0F172A] font-bold block">{ev.title}</span>
-                          <p className="text-[11px] opacity-90 leading-relaxed">
+                          <span className="text-[#0F172A] font-semibold block">{ev.title}</span>
+                          <p className="text-xs opacity-90 leading-relaxed">
                             {ev.description}
                           </p>
                         </div>
@@ -1552,20 +1512,20 @@ IMPORTANT STATIC LIMITATIONS:
                     ))}
                   </div>
                 ) : (
-                  <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#475569] font-mono">
-                    Zero high-severity coercive threat markers were identified in this screenshot.
+                  <div className="p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#475569]">
+                    No high-risk warning signals were found in this screenshot.
                   </div>
                 )}
               </div>
 
               {/* Actionable Recommendations */}
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#0F172A] font-bold flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#0F172A]" />
-                  <span>Actionable Defensive Recommendations</span>
+              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+                <span className="text-xs text-[#0F172A] font-semibold flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#059669]" />
+                  <span>Recommended actions</span>
                 </span>
 
-                <ul className="space-y-2 text-xs font-mono text-[#334155] list-disc list-inside">
+                <ul className="space-y-1.5 text-xs text-[#334155] list-disc list-inside">
                   {(threatReport.recommendations || []).map((rec, idx) => (
                     <li key={idx} className="leading-relaxed">
                       {localizeReason(rec)}
@@ -1576,7 +1536,7 @@ IMPORTANT STATIC LIMITATIONS:
             </div>
           )}
 
-          {/* TAB 2: Extracted URLs & Defensive UX (Task 5) */}
+          {/* TAB 2: Extracted URLs */}
           {activeTab === 'urls' && (
             <div
               id="panel-urls"
@@ -1585,38 +1545,36 @@ IMPORTANT STATIC LIMITATIONS:
               className="space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-[10px] font-mono uppercase text-[#475569] font-bold block">
-                  Extracted URL Candidates & Offline Model Predictions ({threatReport.extracted_urls?.length || 0})
+                <span className="text-xs font-semibold text-[#0F172A] block">
+                  Extracted URLs ({threatReport.extracted_urls?.length || 0})
                 </span>
 
-                {/* Defanged View Toggle & Security Guarantee Notice */}
                 <div className="flex items-center space-x-2">
                   <button
                     type="button"
                     onClick={() => setDefangUrls(!defangUrls)}
-                    className="cyber-btn-secondary text-[11px] px-2.5 py-1 flex items-center gap-1.5 text-[#0F172A] hover:text-white focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                    className="cyber-btn-secondary text-xs px-2.5 py-1 flex items-center gap-1.5"
                     title="Toggle safe defanged display (hxxps://, [.])"
                   >
                     {defangUrls ? (
                       <>
-                        <EyeOff className="w-3.5 h-3.5 text-[#0F172A]" />
-                        <span>Defanged View Active (hxxps://)</span>
+                        <EyeOff className="w-3.5 h-3.5" />
+                        <span>Defanged view (hxxps://)</span>
                       </>
                     ) : (
                       <>
-                        <Eye className="w-3.5 h-3.5 text-[#475569]" />
-                        <span>Raw URL View</span>
+                        <Eye className="w-3.5 h-3.5 text-[#64748B]" />
+                        <span>Raw URL view</span>
                       </>
                     )}
                   </button>
                 </div>
               </div>
 
-              {/* Security Warning: Links are never clickable */}
-              <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-amber-600/30 text-[11px] font-mono text-[#92400E]/90 flex items-center gap-2">
-                <Lock className="w-3.5 h-3.5 shrink-0 text-[#92400E]" />
+              <div className="p-2.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] flex items-center gap-2">
+                <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  Defensive Policy: Detected URLs are rendered as safe code blocks and are NEVER clickable.
+                  Detected URLs are displayed as plain text and are never clickable.
                 </span>
               </div>
 
@@ -1631,35 +1589,34 @@ IMPORTANT STATIC LIMITATIONS:
                     return (
                       <div
                         key={idx}
-                        className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-cyan-500/30 transition-all space-y-3 text-xs font-mono"
+                        className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3 text-xs"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
                           <div className="space-y-1.5 min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-[10px] text-[#64748B] uppercase">
-                                Candidate #{idx + 1} Normalized Destination:
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs text-[#64748B]">
+                                URL {idx + 1}
                               </span>
-                              <span className="px-1.5 py-0.5 rounded text-[9px] bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0]">
+                              <span className="text-[11px] font-medium text-[#475569]">
                                 {cand.reconstruction_status}
                               </span>
                             </div>
 
-                            {/* Safe Non-Clickable Code Block */}
                             <div className="flex items-center gap-2 flex-wrap">
-                              <code className="text-[#0F172A] font-bold text-xs sm:text-sm break-all bg-[#F8FAFC] px-2.5 py-1 rounded border border-[#E2E8F0] select-all">
+                              <code className="text-[#0F172A] font-mono font-semibold text-xs sm:text-sm break-all bg-white px-2.5 py-1 rounded border border-[#E2E8F0] select-all">
                                 {displayUrl}
                               </code>
 
                               <button
                                 type="button"
                                 onClick={() => handleCopySingleUrl(cand.normalized_url, idx)}
-                                className="cyber-btn-secondary text-[10px] px-2 py-1 text-[#334155] hover:text-[#0F172A] shrink-0"
-                                title="Copy candidate URL"
+                                className="cyber-btn-secondary text-xs px-2 py-1 shrink-0"
+                                title="Copy URL"
                               >
                                 {copiedUrlIndex === idx ? (
                                   <>
                                     <Check className="w-3 h-3 text-[#065F46]" />
-                                    <span className="text-[#065F46]">Copied!</span>
+                                    <span className="text-[#065F46]">Copied</span>
                                   </>
                                 ) : (
                                   <>
@@ -1671,18 +1628,18 @@ IMPORTANT STATIC LIMITATIONS:
                             </div>
 
                             {cand.original_text !== cand.normalized_url && (
-                              <span className="text-[10px] text-[#64748B] block truncate">
-                                Raw OCR Text Extracted: "{cand.original_text}"
+                              <span className="text-xs text-[#64748B] block truncate font-mono">
+                                Raw text: &ldquo;{cand.original_text}&rdquo;
                               </span>
                             )}
                           </div>
 
-                          <div className="flex items-center space-x-2 shrink-0 self-start sm:self-auto">
+                          <div className="flex items-center shrink-0 self-start sm:self-auto">
                             {uRes && (
                               <span
-                                className={`px-2.5 py-1 rounded text-[10px] font-bold ${uRes.is_phishing
-                                  ? 'bg-rose-950 text-[#991B1B] border border-rose-800'
-                                  : 'bg-emerald-950 text-[#065F46] border border-emerald-800'
+                                className={`cyber-badge tabular-nums ${uRes.is_phishing
+                                  ? 'cyber-badge-danger'
+                                  : 'cyber-badge-safe'
                                   }`}
                               >
                                 {uRes.risk_level} ({uRes.risk_score}%)
@@ -1691,45 +1648,43 @@ IMPORTANT STATIC LIMITATIONS:
                           </div>
                         </div>
 
-                        {/* ML Model Findings */}
                         {uRes && (
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] pt-1">
-                            <div className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
-                              <span className="text-[#64748B] block text-[10px]">Model Prediction</span>
-                              <span className="text-[#0F172A] font-bold">
-                                {uRes.is_phishing ? 'Phishing Classified' : 'Legitimate Classified'}
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div>
+                              <span className="text-[#64748B] block">Classification</span>
+                              <span className="text-[#0F172A] font-semibold">
+                                {uRes.is_phishing ? 'Likely phishing' : 'Appears legitimate'}
                               </span>
                             </div>
 
-                            <div className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
-                              <span className="text-[#64748B] block text-[10px]">Brand Spoofing Check</span>
-                              <span className="text-[#0F172A] font-bold">
-                                {bRes?.match_type || 'NONE'}
+                            <div>
+                              <span className="text-[#64748B] block">Brand check</span>
+                              <span className="text-[#0F172A] font-semibold">
+                                {bRes?.match_type || 'None'}
                               </span>
                             </div>
 
-                            <div className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
-                              <span className="text-[#64748B] block text-[10px]">OCR Confidence</span>
-                              <span className="text-[#0F172A] font-bold">
+                            <div>
+                              <span className="text-[#64748B] block">Text confidence</span>
+                              <span className="text-[#0F172A] font-mono tabular-nums font-semibold">
                                 {Math.round(cand.ocr_confidence * 100)}%
                               </span>
                             </div>
                           </div>
                         )}
 
-                        {/* SHAP Explainability Highlights */}
                         {shapExp?.top_positive_contributors?.length > 0 && (
                           <div className="pt-2 border-t border-[#E2E8F0] space-y-1.5">
-                            <span className="text-[10px] text-[#475569] block font-bold">
-                              Key Random Forest TreeSHAP Phishing Risk Contributors:
+                            <span className="text-xs text-[#475569] block font-medium">
+                              Key risk indicators
                             </span>
                             <div className="flex flex-wrap gap-1.5">
                               {shapExp.top_positive_contributors.slice(0, 4).map((feat, fIdx) => (
                                 <span
                                   key={fIdx}
-                                  className="px-2 py-0.5 rounded text-[10px] bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]"
+                                  className="px-2 py-0.5 rounded text-xs font-mono bg-[#FEF2F2] text-[#991B1B]"
                                 >
-                                  {feat.feature_name} (SHAP: +{feat.shap_value?.toFixed(3)})
+                                  {feat.feature_name} (+{feat.shap_value?.toFixed(3)})
                                 </span>
                               ))}
                             </div>
@@ -1740,8 +1695,8 @@ IMPORTANT STATIC LIMITATIONS:
                   })}
                 </div>
               ) : (
-                <div className="p-6 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E2E8F0] text-center text-xs text-[#64748B] font-mono">
-                  No URL candidates were detected in the typography of this screenshot.
+                <div className="p-6 rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] text-center text-xs text-[#64748B]">
+                  No URLs were detected in this screenshot.
                 </div>
               )}
             </div>
@@ -1755,8 +1710,8 @@ IMPORTANT STATIC LIMITATIONS:
               aria-labelledby="tab-brands"
               className="space-y-3"
             >
-              <span className="text-[10px] font-mono uppercase text-[#475569] font-bold block">
-                Indian Banking Registry Cross-Referencing ({threatReport.bank_brand_evidence?.length || 0})
+              <span className="text-xs font-semibold text-[#0F172A] block">
+                Matched Indian banks ({threatReport.bank_brand_evidence?.length || 0})
               </span>
 
               {threatReport.bank_brand_evidence && threatReport.bank_brand_evidence.length > 0 ? (
@@ -1764,7 +1719,7 @@ IMPORTANT STATIC LIMITATIONS:
                   {threatReport.bank_brand_evidence.map((b, idx) => (
                     <div
                       key={idx}
-                      className={`p-4 rounded-xl border space-y-3 text-xs font-mono ${b.domain_mismatch_detected
+                      className={`p-4 rounded-xl border space-y-3 text-xs ${b.domain_mismatch_detected
                         ? 'bg-[#FEF2F2] border-[#FECACA]'
                         : b.is_official_match
                           ? 'bg-[#ECFDF5] border-[#A7F3D0]'
@@ -1772,54 +1727,45 @@ IMPORTANT STATIC LIMITATIONS:
                         }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
-                        <span className="text-[#0F172A] font-bold text-sm">{b.brand_name}</span>
+                        <span className="text-[#0F172A] font-heading font-semibold text-sm">{b.brand_name}</span>
                         <div className="flex items-center space-x-2">
                           {b.domain_mismatch_detected ? (
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950 text-[#991B1B] border border-rose-800">
-                              DOMAIN MISMATCH DETECTED
+                            <span className="cyber-badge cyber-badge-danger">
+                              Domain mismatch
                             </span>
                           ) : b.is_official_match ? (
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-[#065F46] border border-emerald-800">
-                              OFFICIAL DOMAIN VERIFIED
+                            <span className="cyber-badge cyber-badge-safe">
+                              Official domain verified
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded text-[10px] bg-[#F8FAFC] text-[#334155] border border-[#E2E8F0]">
-                              TEXT BRAND REFERENCE
+                            <span className="cyber-badge cyber-badge-neutral">
+                              Brand mention
                             </span>
                           )}
                         </div>
                       </div>
 
-                      {/* Mismatch Warning */}
                       {b.domain_mismatch_detected && (
-                        <div className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#7F1D1D] text-[11px] flex items-start space-x-2 shadow-sm">
+                        <div className="p-3 rounded-lg bg-white border border-[#FECACA] text-[#7F1D1D] text-xs flex items-start space-x-2">
                           <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
                           <p className="leading-relaxed">{b.mismatch_details}</p>
                         </div>
                       )}
 
-                      {/* Official Domains Registry info */}
-                      <div className="text-[11px] space-y-1">
-                        <span className="text-[#64748B] block text-[10px]">
-                          Official Registered Domains:
+                      <div className="text-xs space-y-1">
+                        <span className="text-[#64748B] block">
+                          Official registered domains
                         </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {(b.official_domains || []).map((dom, dIdx) => (
-                            <span
-                              key={dIdx}
-                              className="px-2 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#334155] text-[10px]"
-                            >
-                              {dom}
-                            </span>
-                          ))}
-                        </div>
+                        <p className="font-mono text-[#0F172A]">
+                          {(b.official_domains || []).join(', ')}
+                        </p>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-6 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E2E8F0] text-center text-xs text-[#64748B] font-mono">
-                  No Indian banking brand names or registered institutional keywords detected.
+                <div className="p-6 rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] text-center text-xs text-[#64748B]">
+                  No Indian banking brand names were detected in this screenshot.
                 </div>
               )}
             </div>
@@ -1833,8 +1779,8 @@ IMPORTANT STATIC LIMITATIONS:
               aria-labelledby="tab-indicators"
               className="space-y-3"
             >
-              <span className="text-[10px] font-mono uppercase text-[#475569] font-bold block">
-                Social Engineering & Psychological Coercion Patterns ({threatReport.social_engineering_indicators?.length || 0})
+              <span className="text-xs font-semibold text-[#0F172A] block">
+                Urgency and social engineering signals ({threatReport.social_engineering_indicators?.length || 0})
               </span>
 
               {threatReport.social_engineering_indicators && threatReport.social_engineering_indicators.length > 0 ? (
@@ -1842,47 +1788,47 @@ IMPORTANT STATIC LIMITATIONS:
                   {threatReport.social_engineering_indicators.map((ind, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
+                      className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                     >
                       <div className="space-y-1 min-w-0 flex-1">
-                        <div className="flex items-center space-x-2">
-                          <span className="text-[#0F172A] font-bold">{ind.label}</span>
-                          <span className="text-[10px] text-[#64748B]">[{ind.category}]</span>
+                        <div className="flex items-center flex-wrap gap-2">
+                          <span className="text-[#0F172A] font-semibold">{ind.label}</span>
+                          <span className="text-[#64748B] capitalize">{String(ind.category || '').replace(/_/g, ' ')}</span>
                         </div>
-                        <p className="text-[11px] text-[#334155]">
-                          Matched evidence: <span className="text-[#0F172A] font-bold">"{ind.matched_text}"</span>
+                        <p className="text-[#334155]">
+                          Matched text: <span className="text-[#0F172A] font-mono font-medium">&ldquo;{ind.matched_text}&rdquo;</span>
                         </p>
-                        <p className="text-[10px] text-[#64748B] leading-relaxed">
+                        <p className="text-[#64748B] leading-relaxed">
                           {ind.explanation}
                         </p>
                       </div>
 
                       <div className="shrink-0 self-end sm:self-center">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${ind.severity === 'CRITICAL'
-                            ? 'bg-rose-950 text-[#991B1B] border border-rose-800'
+                          className={`cyber-badge capitalize ${ind.severity === 'CRITICAL'
+                            ? 'cyber-badge-danger'
                             : ind.severity === 'HIGH'
-                              ? 'bg-amber-950 text-[#92400E] border border-amber-800'
+                              ? 'cyber-badge-warn'
                               : ind.severity === 'BENIGN_ADVISORY'
-                                ? 'bg-emerald-950 text-[#065F46] border border-emerald-800'
-                                : 'bg-slate-800 text-[#334155] border border-slate-700'
+                                ? 'cyber-badge-safe'
+                                : 'cyber-badge-neutral'
                             }`}
                         >
-                          {ind.severity}
+                          {String(ind.severity || '').replace(/_/g, ' ').toLowerCase()}
                         </span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-6 rounded-xl bg-[#F8FAFC] border border-dashed border-[#E2E8F0] text-center text-xs text-[#64748B] font-mono">
-                  No social engineering, urgency, or credential theft patterns were detected.
+                <div className="p-6 rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] text-center text-xs text-[#64748B]">
+                  No urgency, coercion, or credential-theft phrases were detected.
                 </div>
               )}
             </div>
           )}
 
-          {/* TAB 5: Raw OCR Typography */}
+          {/* TAB 5: Extracted Text */}
           {activeTab === 'ocr' && (
             <div
               id="panel-ocr"
@@ -1891,16 +1837,16 @@ IMPORTANT STATIC LIMITATIONS:
               className="space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono uppercase text-[#475569] font-bold">
-                  Extracted Raw OCR Text Stream ({threatReport.ocr_summary?.text_block_count || 0} Blocks)
+                <span className="text-xs font-semibold text-[#0F172A]">
+                  Extracted text ({threatReport.ocr_summary?.text_block_count || 0} blocks)
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyOcrText}
-                  className="cyber-btn-secondary text-[11px] px-2.5 py-1 text-[#334155] hover:text-[#0F172A] flex items-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                  className="cyber-btn-secondary text-xs px-2.5 py-1 flex items-center gap-1.5"
                 >
                   {copiedOcrText ? <Check className="w-3.5 h-3.5 text-[#065F46]" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedOcrText ? 'Copied' : 'Copy Text'}</span>
+                  <span>{copiedOcrText ? 'Copied' : 'Copy text'}</span>
                 </button>
               </div>
 
@@ -1911,40 +1857,38 @@ IMPORTANT STATIC LIMITATIONS:
           )}
 
           {/* Footer Reset & New Scan */}
-          <div className="pt-3 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-[#475569] font-mono">
-            <span>Threat Intelligence Analysis completed in {threatReport.processing_time_ms} ms</span>
+          <div className="pt-3 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#64748B]">
+            <span className="tabular-nums">Completed in {(threatReport.processing_time_ms / 1000).toFixed(2)}s</span>
             <button
               type="button"
               onClick={handleReset}
-              className="cyber-btn-secondary text-xs px-2.5 py-1 flex items-center gap-1.5 self-start sm:self-auto"
+              className="cyber-btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5 self-start sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Scan Another Screenshot</span>
+              <span>Scan another screenshot</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* 4. OCR Only Results Section (Phase 5B fallback when user clicks OCR only) */}
+      {/* 4. Text-Only Results Section */}
       {!threatReport && ocrResult && (
-        <div className="cyber-card p-5 sm:p-6 border-cyan-500/30 space-y-5 bg-white animate-fadeIn">
+        <div className="cyber-card p-5 sm:p-6 space-y-4 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
             <div className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-[#1D4ED8]" />
-              <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#0F172A]">
-                OCR Typography Extraction Dossier (Phase 5B)
+              <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+              <h3 className="text-sm font-heading font-semibold text-[#0F172A]">
+                Extracted text
               </h3>
             </div>
-            <div className="flex items-center space-x-2">
-              <button
-                type="button"
-                onClick={handleAnalyzeThreats}
-                className="cyber-btn-primary text-xs px-3 py-1 flex items-center gap-1.5"
-              >
-                <ShieldAlert className="w-3.5 h-3.5" />
-                <span>Run Full Threat Intelligence Analysis (5C/5E)</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleAnalyzeThreats}
+              className="cyber-btn-primary text-xs px-3 py-1.5 flex items-center gap-1.5"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>Run full screenshot scan</span>
+            </button>
           </div>
 
           <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-xs text-[#0F172A] leading-relaxed max-h-48 overflow-y-auto whitespace-pre-wrap">

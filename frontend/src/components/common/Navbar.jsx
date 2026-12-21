@@ -1,13 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Shield,
-  Activity,
   Menu,
   X,
-  ChevronRight,
-  CheckCircle2,
-  RefreshCw,
-  AlertCircle
+  Moon,
+  Sun,
+  RefreshCw
 } from 'lucide-react';
 import { useTranslation } from '../../i18n/LanguageContext';
 import LanguageSelector from './LanguageSelector';
@@ -32,67 +30,93 @@ export default function Navbar({
 }) {
   const { t } = useTranslation();
   const isHealthy = health?.status === 'ok' || health?.status === 'healthy';
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem('phishshield_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', isDark);
+    }
+    try {
+      localStorage.setItem('phishshield_theme', isDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [isDark]);
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-[#E2E8F0] px-4 lg:px-6 py-2.5 transition-colors shadow-[0_1px_2px_rgba(15,23,42,0.02)]">
-      <div className="flex items-center justify-between gap-4">
-        {/* Left Section: Mobile Toggle + Brand + Breadcrumbs */}
-        <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
-          {/* Mobile Sidebar Hamburger Toggle */}
+    <header className="sticky top-0 z-50 bg-white border-b border-[#E2E8F0] px-4 lg:px-6 h-14 flex items-center transition-colors">
+      <div className="flex items-center justify-between gap-6 w-full">
+        {/* Zone 1: Wordmark + Active Context */}
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label="Toggle Navigation Sidebar"
-            className="md:hidden p-1.5 rounded-md text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] border border-[#E2E8F0] transition-colors"
+            className="md:hidden p-2 rounded-md text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors shrink-0"
           >
             {isSidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
 
-          {/* Clean Enterprise Brand Mark */}
-          <div className="flex items-center space-x-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <div className="w-7 h-7 rounded-md bg-[#1D4ED8] flex items-center justify-center text-white shrink-0">
               <Shield className="w-4 h-4 stroke-[2.2]" />
             </div>
-
-            <span className="text-sm font-heading font-bold tracking-tight text-[#0F172A]">
+            <span className="text-[15px] font-heading font-bold tracking-tight text-[#0F172A] whitespace-nowrap">
               PhishShield
             </span>
           </div>
 
-          {/* Active View Label (Desktop) */}
-          <div className="hidden lg:flex items-center pl-3 border-l border-[#E2E8F0] text-xs">
-            <span className="text-[#475569] font-medium truncate max-w-[240px]">
-              {t(TAB_KEY_MAP[activeTab] || 'nav.overview', {}, 'Overview')}
-            </span>
-          </div>
+          <span className="hidden lg:inline text-[#CBD5E1] select-none" aria-hidden="true">
+            /
+          </span>
+          <span className="hidden lg:inline text-sm text-[#475569] font-medium truncate max-w-[240px]">
+            {t(TAB_KEY_MAP[activeTab] || 'nav.overview', {}, 'Overview')}
+          </span>
         </div>
 
-        {/* Right Section: Language Selector + Real-time API Status */}
-        <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
-          {/* Global User-Selectable Multilingual Switcher */}
-          <LanguageSelector />
-
-          {/* Backend Engine Status Pill */}
-          {isWakingUp || (isChecking && !isHealthy) ? (
-            <div className="flex items-center space-x-1.5 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-mono text-xs px-2.5 py-1 rounded-md">
-              <RefreshCw className="w-3.5 h-3.5 text-[#D97706] animate-spin" />
+        {/* Zone 2: Quiet Status + Display Controls */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {(isWakingUp || (isChecking && !isHealthy) || !isHealthy) && (
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#92400E] whitespace-nowrap shrink-0">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
               <span>
                 {wakeRetryStatus?.attempt
-                  ? `Waking up engine... (${wakeRetryStatus.attempt}/${wakeRetryStatus.maxAttempts})`
-                  : t('nav.engineDegraded', {}, 'Waking up engine...')}
+                  ? `Connecting (${wakeRetryStatus.attempt}/${wakeRetryStatus.maxAttempts})`
+                  : t('nav.engineDegraded', {}, 'Connecting...')}
               </span>
-            </div>
-          ) : isHealthy ? (
-            <div className="flex items-center space-x-1.5 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] font-mono text-xs px-2.5 py-1 rounded-md">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
-              <span>{t('nav.engineOnline', {}, 'Engine: Online')}</span>
-            </div>
-          ) : (
-            <div className="flex items-center space-x-1.5 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-mono text-xs px-2.5 py-1 rounded-md">
-              <RefreshCw className="w-3.5 h-3.5 text-[#D97706] animate-spin" />
-              <span>{t('nav.engineDegraded', {}, 'Waking up engine...')}</span>
-            </div>
+            </span>
           )}
+
+          {isHealthy && !isWakingUp && (
+            <span className="hidden sm:inline text-xs font-medium text-[#065F46] whitespace-nowrap shrink-0">
+              {t('nav.engineOnline', {}, 'Service operational')}
+            </span>
+          )}
+
+          <span className="hidden sm:inline h-4 w-px bg-[#E2E8F0]" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => setIsDark((prev) => !prev)}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="p-2 rounded-md text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors shrink-0"
+          >
+            {isDark ? (
+              <Sun className="w-4 h-4 text-[#F59E0B]" />
+            ) : (
+              <Moon className="w-4 h-4" />
+            )}
+          </button>
+
+          <LanguageSelector />
         </div>
       </div>
     </header>

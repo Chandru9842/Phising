@@ -4,16 +4,19 @@ import {
   Globe,
   MessageSquare,
   History,
-  ShieldCheck,
   Camera,
-  Lock,
-  FileText
+  FileText,
+  Scale,
+  RotateCcw,
+  Mail
 } from 'lucide-react';
 import { useTranslation } from '../../i18n/LanguageContext';
 
 export default function Sidebar({
   activeTab,
   setActiveTab,
+  legalSection = 'privacy',
+  onOpenLegal,
   isOpen = false,
   onCloseMobile,
   bankCount = 127
@@ -48,8 +51,26 @@ export default function Sidebar({
     },
   ];
 
+  const legalLinks = [
+    { id: 'privacy', label: 'Privacy & Disclaimer', icon: FileText },
+    { id: 'terms', label: 'Terms', icon: Scale },
+    { id: 'refund', label: 'Refund Policy', icon: RotateCcw },
+    { id: 'contact', label: 'Contact', icon: Mail },
+  ];
+
   const handleSelect = (id) => {
     setActiveTab(id);
+    if (onCloseMobile) {
+      onCloseMobile();
+    }
+  };
+
+  const handleLegalSelect = (sectionId) => {
+    if (onOpenLegal) {
+      onOpenLegal(sectionId);
+    } else {
+      setActiveTab('privacy');
+    }
     if (onCloseMobile) {
       onCloseMobile();
     }
@@ -66,11 +87,11 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed md:sticky top-0 h-screen inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#E2E8F0] flex flex-col justify-between py-5 px-3 shrink-0 overflow-y-auto transition-transform duration-150 ease-in-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 h-screen md:sticky md:top-14 md:h-[calc(100vh-3.5rem)] z-40 w-60 bg-white border-r border-[#E2E8F0] flex flex-col justify-between py-5 px-3 shrink-0 overflow-y-auto transition-transform duration-150 ease-out md:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        <nav className="space-y-1" aria-label="Primary Navigation">
+        <nav className="space-y-0.5" aria-label="Primary Navigation">
           {primaryNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id || (item.id === 'dashboard' && !activeTab);
@@ -78,16 +99,17 @@ export default function Sidebar({
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center space-x-2.5 px-3 py-2.5 rounded-md text-[13.5px] font-medium transition-colors duration-100 group text-left ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors text-left ${
                   isActive
-                    ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold border-l-2 border-[#1D4ED8] rounded-l-none'
-                    : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
+                    : 'text-[#475569] font-medium hover:text-[#0F172A] hover:bg-[#F8FAFC]'
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? 'text-[#1D4ED8]' : 'text-[#64748B] group-hover:text-[#0F172A]'
+                  className={`w-4 h-4 shrink-0 ${
+                    isActive ? 'text-[#1D4ED8]' : 'text-[#64748B]'
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -96,36 +118,32 @@ export default function Sidebar({
           })}
         </nav>
 
-        <div className="space-y-3 pt-4 border-t border-[#E2E8F0]">
-          {/* Privacy & Disclaimer Link */}
-          <button
-            type="button"
-            onClick={() => handleSelect('privacy')}
-            className={`w-full flex items-center space-x-2 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
-              activeTab === 'privacy'
-                ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
-                : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
-            <span>Privacy & Disclaimer</span>
-          </button>
-
-          {/* Bottom Callout: Dynamic Bank Count */}
-          <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#065F46]" />
-                <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0F172A]">
-                  {t('nav.zeroTrustActive', {}, 'Zero-Trust Active')}
-                </span>
-              </div>
-              <Lock className="w-3.5 h-3.5 text-[#065F46]" />
-            </div>
-            <p className="text-xs text-[#475569] leading-snug">
-              {`Strict domain validation against ${bankCount} official RBI-listed banking institutions.`}
-            </p>
+        <div className="space-y-3 pt-4 border-t border-[#E2E8F0] shrink-0">
+          <div className="space-y-0.5">
+            {legalLinks.map((link) => {
+              const Icon = link.icon;
+              const isActive = activeTab === 'privacy' && legalSection === link.id;
+              return (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => handleLegalSelect(link.id)}
+                  className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-colors text-left ${
+                    isActive
+                      ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
+                      : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{link.label}</span>
+                </button>
+              );
+            })}
           </div>
+
+          <p className="px-3 text-xs text-[#64748B] leading-snug">
+            {`${bankCount} RBI-listed banks covered`}
+          </p>
         </div>
       </aside>
     </>
