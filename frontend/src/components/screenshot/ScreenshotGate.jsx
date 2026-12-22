@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Camera,
   CheckCircle2,
@@ -9,12 +9,12 @@ import {
   ShieldCheck,
   AlertCircle,
   Info,
+  RefreshCw,
 } from 'lucide-react';
 import {
   subscribeToAuth,
   signInWithGoogle,
   signOutUser,
-  getOrCreateUserAccess,
   isFirebaseConfigured,
   missingFirebaseEnvVars,
 } from '../../firebase';
@@ -22,6 +22,33 @@ import { apiService } from '../../services/api';
 import ScreenshotUploader from './ScreenshotUploader';
 
 const PLACEHOLDER_KEY_PATTERN = /^(rzp_test_x+|your_.*|placeholder.*)$/i;
+const UNLOCK_CACHE_PREFIX = 'phishshield_unlock_cache_';
+
+function writeUnlockCache(uid, unlocked) {
+  if (!uid || typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    const key = `${UNLOCK_CACHE_PREFIX}${uid}`;
+    if (unlocked) {
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({ unlocked: true, checkedAt: Date.now() })
+      );
+    } else {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
+
+function clearUnlockCache(uid) {
+  if (!uid || typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.removeItem(`${UNLOCK_CACHE_PREFIX}${uid}`);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function getDisplayPriceInr() {
   const raw = Number(import.meta.env.VITE_PAYMENT_AMOUNT_INR);
@@ -72,7 +99,81 @@ export default function ScreenshotGate({ onScanComplete }) {
   const [isPaying, setIsPaying] = useState(false);
   const [paymentStatusText, setPaymentStatusText] = useState('');
   const [authError, setAuthError] = useState(null);
+  const [statusCheckError, setStatusCheckError] = useState(null);
   const [payError, setPayError] = useState(null);
+
+  const fetchUnlockStatus = useCallback(async (firebaseUser, isActive = () => true) => {
+    if (!firebaseUser?.uid) {
+      if (isActive()) {
+        setAccess(null);
+        setStatusCheckError(null);
+        setLoadingAccess(false);
+        setAuthReady(true);
+      }
+      return;
+    }
+
+    if (isActive()) {
+      setLoadingAccess(true);
+      setStatusCheckError(null);
+    }
+
+    try {
+      if (typeof firebaseUser.getIdToken !== 'function') {
+        throw new Error('Sign-in token is unavailable. Please sign out and sign back in.');
+      }
+
+      const token = await firebaseUser.getIdToken();
+      if (!token) {
+        throw new Error('Could not retrieve your sign-in session. Please sign in again.');
+      }
+
+      let statusRes;
+      try {
+        statusRes = await apiService.getPaymentStatus(token);
+      } catch (err) {
+        if (err?.response?.status === 401) {
+          const refreshedToken = await firebaseUser.getIdToken(true);
+          if (refreshedToken && refreshedToken !== token) {
+            statusRes = await apiService.getPaymentStatus(refreshedToken);
+          } else {
+            throw err;
+          }
+        } else {
+          throw err;
+        }
+      }
+
+      const unlocked = statusRes?.unlocked === true;
+      writeUnlockCache(firebaseUser.uid, unlocked);
+
+      if (isActive()) {
+        setAccess({
+          uid: firebaseUser.uid,
+          email: (firebaseUser.email || '').trim().toLowerCase(),
+          unlocked,
+          is_paid: unlocked,
+        });
+        setStatusCheckError(null);
+      }
+    } catch (err) {
+      console.error('Failed to verify payment status:', err);
+      if (isActive()) {
+        setAccess(null);
+        setStatusCheckError(
+          parseFriendlyError(
+            err,
+            'Could not verify your Screenshot Scanner access right now. Please retry before paying.'
+          )
+        );
+      }
+    } finally {
+      if (isActive()) {
+        setLoadingAccess(false);
+        setAuthReady(true);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -101,10 +202,17 @@ export default function ScreenshotGate({ onScanComplete }) {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    let latestRequestId = 0;
+
     const unsubscribe = subscribeToAuth(async (firebaseUser) => {
+      const requestId = ++latestRequestId;
+      const isCurrent = () => active && requestId === latestRequestId;
+
       setUser(firebaseUser);
       setAuthError(null);
       setPayError(null);
+      setStatusCheckError(null);
 
       if (!firebaseUser) {
         setAccess(null);
@@ -113,26 +221,14 @@ export default function ScreenshotGate({ onScanComplete }) {
         return;
       }
 
-      setLoadingAccess(true);
-      try {
-        const record = await getOrCreateUserAccess(firebaseUser);
-        setAccess(record);
-      } catch (err) {
-        console.error('Failed to load user access:', err);
-        setAuthError(
-          parseFriendlyError(
-            err,
-            'Could not load your account access status. Please try again.'
-          )
-        );
-      } finally {
-        setLoadingAccess(false);
-        setAuthReady(true);
-      }
+      await fetchUnlockStatus(firebaseUser, isCurrent);
     });
 
-    return () => unsubscribe();
-  }, []);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [fetchUnlockStatus]);
 
   const handleGoogleSignIn = async () => {
     setIsSigningIn(true);
@@ -152,6 +248,10 @@ export default function ScreenshotGate({ onScanComplete }) {
   const handleSignOut = async () => {
     setAuthError(null);
     setPayError(null);
+    setStatusCheckError(null);
+    if (user?.uid) {
+      clearUnlockCache(user.uid);
+    }
     try {
       await signOutUser();
     } catch (err) {
@@ -287,13 +387,19 @@ export default function ScreenshotGate({ onScanComplete }) {
               )
             );
 
-            if (verification?.is_paid === true) {
+            if (verification?.unlocked === true || verification?.is_paid === true) {
+              writeUnlockCache(user.uid, true);
               setAccess((prev) => ({
-                ...(prev || { uid: user.uid, email: user.email }),
+                ...(prev || {
+                  uid: user.uid,
+                  email: (user.email || '').trim().toLowerCase(),
+                }),
+                unlocked: true,
                 is_paid: true,
                 razorpay_order_id: razorpayOrderId,
                 razorpay_payment_id: razorpayPaymentId,
               }));
+              setStatusCheckError(null);
               setPayError(null);
             } else {
               setPayError(
@@ -446,8 +552,57 @@ export default function ScreenshotGate({ onScanComplete }) {
     );
   }
 
+  const isUnlocked = access?.unlocked === true || access?.is_paid === true;
+
+  // STATE 2A: Signed in, but server status check failed -> Offer retry before showing payment wall
+  if (statusCheckError && !isUnlocked) {
+    return (
+      <div className="max-w-xl mx-auto cyber-card p-6 sm:p-8 space-y-5">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4 gap-3">
+          <div className="min-w-0">
+            <p className="text-xs text-[#64748B]">Signed in as</p>
+            <p className="text-sm font-semibold text-[#0F172A] truncate">
+              {user.email}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="cyber-btn-secondary text-xs px-3 py-1.5 shrink-0"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign out</span>
+          </button>
+        </div>
+
+        <div
+          role="alert"
+          className="p-4 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2.5 text-xs text-[#991B1B]"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]" />
+          <p className="leading-relaxed">{statusCheckError}</p>
+        </div>
+
+        <p className="text-xs text-[#475569] leading-relaxed">
+          If you have already unlocked Screenshot Threat Scanner with this Google
+          account, please retry so we can confirm your access from the server
+          before showing checkout.
+        </p>
+
+        <button
+          type="button"
+          onClick={() => fetchUnlockStatus(user)}
+          className="cyber-btn-primary w-full py-3 text-sm font-semibold flex items-center justify-center space-x-2"
+        >
+          <RefreshCw className="w-4 h-4" />
+          <span>Retry Access Check</span>
+        </button>
+      </div>
+    );
+  }
+
   // STATE 2: Logged in, not paid -> Razorpay Checkout Unlock
-  if (!access?.is_paid) {
+  if (!isUnlocked) {
     return (
       <div className="max-w-xl mx-auto cyber-card p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4 gap-3">

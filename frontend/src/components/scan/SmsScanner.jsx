@@ -109,7 +109,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
     try {
       const data = await apiService.scanSms(inputToScan);
       setScanResult(data);
-      if (onScanComplete) onScanComplete(data);
+      if (onScanComplete) onScanComplete(data, inputToScan);
     } catch (err) {
       console.error('SMS scan request error:', err);
       const diag = diagnoseApiError(err, '/api/v1/sms/scan');

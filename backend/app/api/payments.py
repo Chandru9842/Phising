@@ -41,13 +41,19 @@ class VerifyPaymentRequest(BaseModel):
     razorpay_order_id: str = Field(..., min_length=4, max_length=128)
     razorpay_payment_id: str = Field(..., min_length=4, max_length=128)
     razorpay_signature: str = Field(..., min_length=32, max_length=256)
+    email: Optional[str] = Field(default="", max_length=254)
 
 
 class VerifyPaymentResponse(BaseModel):
     is_paid: bool
+    unlocked: bool
     uid: str
     razorpay_order_id: str
     razorpay_payment_id: str
+
+
+class PaymentStatusResponse(BaseModel):
+    unlocked: bool
 
 
 def _get_razorpay_credentials():
@@ -148,9 +154,34 @@ def _verify_id_token_with_skew(fb_auth, token: str, app_instance):
         return fb_auth.verify_id_token(token, app=app_instance)
 
 
-def _verify_optional_bearer_uid(authorization: Optional[str], expected_uid: str) -> None:
+def _normalize_email(raw: Optional[str]) -> str:
+    if not isinstance(raw, str):
+        return ""
+    return raw.strip().lower()[:254]
+
+
+def _is_record_unlocked(data: Optional[dict]) -> bool:
+    if not isinstance(data, dict):
+        return False
+    return data.get("unlocked") is True or data.get("is_paid") is True
+
+
+def _query_users_by_email(db, email_value: str):
+    users_col = db.collection("users")
+    try:
+        from google.cloud.firestore_v1.base_query import FieldFilter
+
+        return users_col.where(filter=FieldFilter("email", "==", email_value)).limit(10).stream()
+    except ImportError:
+        return users_col.where("email", "==", email_value).limit(10).stream()
+
+
+def _verify_bearer_token(authorization: Optional[str]) -> dict:
     if not authorization:
-        return
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required. Please sign in with Google.",
+        )
     if not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -234,11 +265,17 @@ def _verify_optional_bearer_uid(authorization: Optional[str], expected_uid: str)
             detail="Unable to verify sign-in session right now. Please try again shortly.",
         )
 
+    return decoded
+
+
+def _verify_optional_bearer_uid(authorization: Optional[str], expected_uid: str) -> dict:
+    decoded = _verify_bearer_token(authorization)
     if decoded.get("uid") != expected_uid:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Authenticated account does not match the requested user.",
         )
+    return decoded
 
 
 def _get_configured_amount_paise() -> int:
@@ -276,6 +313,87 @@ def get_payment_config():
         "amount_inr": amount_paise // 100,
         "currency": "INR",
     }
+
+
+@router.get("/status", response_model=PaymentStatusResponse)
+def get_payment_status(
+    authorization: Optional[str] = Header(default=None),
+):
+    decoded = _verify_bearer_token(authorization)
+    uid = (decoded.get("uid") or "").strip()
+    if not uid or not UID_PATTERN.match(uid):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid user identity in sign-in token.",
+        )
+
+    raw_email = (decoded.get("email") or "").strip()
+    normalized_email = _normalize_email(raw_email)
+    email_verified = decoded.get("email_verified") is True
+
+    _, db = _init_firebase_admin()
+    try:
+        from firebase_admin import firestore
+
+        user_ref = db.collection("users").document(uid)
+        snap = user_ref.get()
+        if snap.exists:
+            data = snap.to_dict() or {}
+            if _is_record_unlocked(data):
+                return PaymentStatusResponse(unlocked=True)
+
+        # Fallback: match existing paid records by verified email so prior payments stay linked.
+        if normalized_email and email_verified:
+            emails_to_check = [normalized_email]
+            if raw_email and raw_email != normalized_email:
+                emails_to_check.append(raw_email)
+
+            for email_candidate in emails_to_check:
+                for doc_snap in _query_users_by_email(db, email_candidate):
+                    doc_data = doc_snap.to_dict() or {}
+                    if _is_record_unlocked(doc_data):
+                        payment_id = (
+                            doc_data.get("payment_id")
+                            or doc_data.get("razorpay_payment_id")
+                            or ""
+                        )
+                        order_id = (
+                            doc_data.get("order_id")
+                            or doc_data.get("razorpay_order_id")
+                            or ""
+                        )
+                        backfill = {
+                            "uid": uid,
+                            "email": normalized_email,
+                            "unlocked": True,
+                            "is_paid": True,
+                            "updatedAt": firestore.SERVER_TIMESTAMP,
+                        }
+                        if payment_id:
+                            backfill["payment_id"] = payment_id
+                            backfill["razorpay_payment_id"] = payment_id
+                        if order_id:
+                            backfill["order_id"] = order_id
+                            backfill["razorpay_order_id"] = order_id
+                        try:
+                            user_ref.set(backfill, merge=True)
+                        except Exception as backfill_exc:
+                            logger.warning(
+                                "Could not backfill unlock record for uid=%s: %s",
+                                uid,
+                                backfill_exc,
+                            )
+                        return PaymentStatusResponse(unlocked=True)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.error("Failed to check Firestore payment status for uid=%s: %s", uid, exc)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to verify your Screenshot Scanner access right now. Please try again.",
+        )
+
+    return PaymentStatusResponse(unlocked=False)
 
 
 @router.post("/create-order", response_model=CreateOrderResponse)
@@ -368,24 +486,28 @@ def verify_payment(
             detail="Payment verification failed: invalid signature.",
         )
 
-    _verify_optional_bearer_uid(authorization, uid)
+    decoded = _verify_optional_bearer_uid(authorization, uid)
+    normalized_email = _normalize_email(decoded.get("email"))
 
     _, db = _init_firebase_admin()
     try:
         from firebase_admin import firestore
 
         user_ref = db.collection("users").document(uid)
-        user_ref.set(
-            {
-                "uid": uid,
-                "is_paid": True,
-                "razorpay_order_id": order_id,
-                "razorpay_payment_id": payment_id,
-                "paid_at": firestore.SERVER_TIMESTAMP,
-                "updatedAt": firestore.SERVER_TIMESTAMP,
-            },
-            merge=True,
-        )
+        unlock_record = {
+            "uid": uid,
+            "unlocked": True,
+            "is_paid": True,
+            "order_id": order_id,
+            "payment_id": payment_id,
+            "razorpay_order_id": order_id,
+            "razorpay_payment_id": payment_id,
+            "paid_at": firestore.SERVER_TIMESTAMP,
+            "updatedAt": firestore.SERVER_TIMESTAMP,
+        }
+        if normalized_email:
+            unlock_record["email"] = normalized_email
+        user_ref.set(unlock_record, merge=True)
     except Exception as exc:
         logger.error("Failed to update Firestore paid status for uid=%s: %s", uid, exc)
         raise HTTPException(
@@ -395,6 +517,7 @@ def verify_payment(
 
     return VerifyPaymentResponse(
         is_paid=True,
+        unlocked=True,
         uid=uid,
         razorpay_order_id=order_id,
         razorpay_payment_id=payment_id,

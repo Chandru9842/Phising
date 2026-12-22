@@ -158,7 +158,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
     try {
       const data = await apiService.scanUrl(inputToScan);
       setScanResult(data);
-      if (onScanComplete) onScanComplete(data);
+      if (onScanComplete) onScanComplete(data, inputToScan);
     } catch (err) {
       console.error('Scan request error:', err);
       const diag = diagnoseApiError(err, '/api/v1/urls/scan');

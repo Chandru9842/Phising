@@ -353,6 +353,15 @@ export const apiService = {
     return response.data;
   },
 
+  getPaymentStatus: async (idToken) => {
+    const headers = idToken ? { Authorization: `Bearer ${idToken}` } : {};
+    const response = await apiClient.get('/api/payments/status', {
+      headers,
+      timeout: 60000,
+    });
+    return response.data;
+  },
+
   createPaymentOrder: async ({ uid, email }, idToken) => {
     const headers = idToken ? { Authorization: `Bearer ${idToken}` } : {};
     const response = await apiClient.post(

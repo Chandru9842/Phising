@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { apiService } from '../../services/api';
+import { isLocalOnlyRecord } from '../../utils/localHistory';
 import {
   History,
   Search,
@@ -37,7 +38,10 @@ export default function ScanHistoryView({
   onRefresh,
   onSelectUrlForScan,
   onSelectSmsForScan,
-  onSelectScreenshotForScan
+  onSelectScreenshotForScan,
+  authUser = null,
+  isCloudSyncEnabled = false,
+  onSignInForSync = null,
 }) {
   const { t, localizeVerdict } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -223,14 +227,27 @@ export default function ScanHistoryView({
               Scan History
             </h2>
             <p className="text-sm text-[#475569]">
-              Review past URL, SMS, and screenshot verification results.
+              {authUser?.email
+                ? `Review URL, SMS, and screenshot scans. Synced with ${authUser.email} and saved locally.`
+                : 'Review past URL, SMS, and screenshot scans. Anonymous URL and SMS scans stay saved on this device.'}
             </p>
           </div>
 
-          <div className="flex items-center space-x-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <span className="text-xs text-[#64748B] tabular-nums">
               {history.length} total records
             </span>
+
+            {!authUser && isCloudSyncEnabled && onSignInForSync && (
+              <button
+                type="button"
+                onClick={onSignInForSync}
+                className="cyber-btn-secondary text-xs px-3 py-1.5"
+                title="Sign in with Google to sync history across devices"
+              >
+                <span>Sign in to sync</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -725,25 +742,31 @@ export default function ScanHistoryView({
           {/* Quick Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
             <span className="text-xs text-[#64748B]">
-              Historical scan records are read-only.
+              {isLocalOnlyRecord(selectedRecord)
+                ? 'Saved locally in your browser.'
+                : 'Historical scan records are read-only.'}
             </span>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => apiService.downloadDossierPdf(selectedRecord.id)}
-                className="cyber-btn-secondary text-xs flex items-center space-x-1.5"
-                title="Download PDF report"
-              >
-                <FileText className="w-3.5 h-3.5 text-[#991B1B]" />
-                <span>Export PDF</span>
-              </button>
+              {!isLocalOnlyRecord(selectedRecord) && (
+                <button
+                  type="button"
+                  onClick={() => apiService.downloadDossierPdf(selectedRecord.id)}
+                  className="cyber-btn-secondary text-xs flex items-center space-x-1.5"
+                  title="Download PDF report"
+                >
+                  <FileText className="w-3.5 h-3.5 text-[#991B1B]" />
+                  <span>Export PDF</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={async () => {
                   setExportError(null);
                   try {
-                    const data = await apiService.getDossierJson(selectedRecord.id);
+                    const data = isLocalOnlyRecord(selectedRecord)
+                      ? selectedRecord
+                      : await apiService.getDossierJson(selectedRecord.id);
                     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
                     const a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);

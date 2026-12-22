@@ -29,6 +29,21 @@ function TabLoadingFallback() {
 }
 
 import { apiService } from './services/api';
+import {
+  subscribeToAuth,
+  signInWithGoogle,
+  getUserScanHistory,
+  syncScanHistoryToFirestore,
+  isFirebaseConfigured,
+} from './firebase';
+import {
+  loadLocalHistory,
+  saveLocalHistoryEntry,
+  normalizeUrlScanRecord,
+  normalizeSmsScanRecord,
+  mergeHistoryRecords,
+  markLocalEntriesSynced,
+} from './utils/localHistory';
 
 export default function App() {
   const { t } = useTranslation();
@@ -46,9 +61,13 @@ export default function App() {
   const [wakeRetryStatus, setWakeRetryStatus] = useState(null);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [banksData, setBanksData] = useState([]);
-  const [historyData, setHistoryData] = useState([]);
+  const [historyData, setHistoryData] = useState(() => loadLocalHistory());
+  const [authUser, setAuthUser] = useState(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const serverHistoryRef = React.useRef([]);
+  const cloudHistoryRef = React.useRef([]);
+  const authUserRef = React.useRef(null);
   const [stats, setStats] = useState({
     total_scans: 0,
     phishing_detected: 0,
@@ -59,6 +78,13 @@ export default function App() {
   const [selectedScanUrl, setSelectedScanUrl] = useState(null);
   const [selectedScanSms, setSelectedScanSms] = useState(null);
   const [networkDiagnostics, setNetworkDiagnostics] = useState(null);
+
+  const rebuildMergedHistory = React.useCallback((overrideLocal) => {
+    const localRecords = Array.isArray(overrideLocal) ? overrideLocal : loadLocalHistory();
+    setHistoryData(
+      mergeHistoryRecords(serverHistoryRef.current, cloudHistoryRef.current, localRecords)
+    );
+  }, []);
 
   const fetchSecondaryData = async () => {
     const [banksRes, statsRes] = await Promise.all([
@@ -73,17 +99,29 @@ export default function App() {
     }
   };
 
-  const fetchHistory = async () => {
+  const fetchHistory = React.useCallback(async (targetUser) => {
+    const activeUser = targetUser !== undefined ? targetUser : authUserRef.current;
     setIsLoadingHistory(true);
     try {
-      const records = await apiService.getHistory(100);
-      setHistoryData(Array.isArray(records) ? records : []);
+      const tasks = [apiService.getHistory(100)];
+      if (activeUser?.uid) {
+        tasks.push(getUserScanHistory(activeUser.uid, 100));
+      }
+      const [serverRecords, cloudRecords] = await Promise.all(tasks);
+      serverHistoryRef.current = Array.isArray(serverRecords) ? serverRecords : [];
+      if (activeUser?.uid) {
+        cloudHistoryRef.current = Array.isArray(cloudRecords) ? cloudRecords : [];
+      } else {
+        cloudHistoryRef.current = [];
+      }
+      rebuildMergedHistory();
     } catch (err) {
       console.error('History fetch error:', err);
+      rebuildMergedHistory();
     } finally {
       setIsLoadingHistory(false);
     }
-  };
+  }, [rebuildMergedHistory]);
 
   const fetchHealthAndData = async ({ background = false } = {}) => {
     setIsCheckingHealth(true);
@@ -152,10 +190,95 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+
+    const unsubscribe = subscribeToAuth(async (firebaseUser) => {
+      authUserRef.current = firebaseUser;
+      setAuthUser(firebaseUser);
+
+      if (!firebaseUser) {
+        cloudHistoryRef.current = [];
+        rebuildMergedHistory();
+        return;
+      }
+
+      // Warm payment unlock status silently alongside cloud history merge on sign-in
+      if (typeof firebaseUser.getIdToken === 'function') {
+        firebaseUser
+          .getIdToken()
+          .then((token) => (token ? apiService.getPaymentStatus(token) : null))
+          .catch((err) => {
+            if (err?.response?.status === 401) {
+              return firebaseUser
+                .getIdToken(true)
+                .then((fresh) => (fresh ? apiService.getPaymentStatus(fresh) : null))
+                .catch(() => null);
+            }
+            return null;
+          });
+      }
+
+      const localRecords = loadLocalHistory();
+      const cloudRecords = await getUserScanHistory(firebaseUser.uid, 100);
+      if (!active) return;
+      cloudHistoryRef.current = Array.isArray(cloudRecords) ? cloudRecords : [];
+      rebuildMergedHistory(localRecords);
+
+      // Best-effort sync of unsynced local URL/SMS scans into Firestore
+      const unsynced = localRecords.filter((item) => item && !item.synced);
+      if (unsynced.length > 0) {
+        const syncedIds = await syncScanHistoryToFirestore(firebaseUser.uid, unsynced);
+        if (syncedIds.length > 0) {
+          markLocalEntriesSynced(syncedIds);
+          if (active) {
+            const refreshedCloud = await getUserScanHistory(firebaseUser.uid, 100);
+            if (active) {
+              cloudHistoryRef.current = Array.isArray(refreshedCloud) ? refreshedCloud : [];
+              rebuildMergedHistory();
+            }
+          }
+        }
+      }
+
+      if (active) {
+        fetchHistory(firebaseUser);
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [fetchHistory, rebuildMergedHistory]);
+
+  useEffect(() => {
     if (activeTab === 'history') {
       fetchHistory();
     }
-  }, [activeTab]);
+  }, [activeTab, fetchHistory]);
+
+  const handleRecordLocalScan = React.useCallback((entry) => {
+    if (!entry) return;
+    const updatedLocal = saveLocalHistoryEntry(entry);
+    rebuildMergedHistory(updatedLocal);
+
+    const activeUser = authUserRef.current;
+    if (activeUser?.uid) {
+      syncScanHistoryToFirestore(activeUser.uid, [entry]).then((syncedIds) => {
+        if (syncedIds.length > 0) {
+          markLocalEntriesSynced(syncedIds);
+        }
+      });
+    }
+  }, [rebuildMergedHistory]);
+
+  const handleSignInForSync = async () => {
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      console.error('Google sign-in for history sync failed:', err);
+    }
+  };
 
   const handleQuickScan = (url) => {
     setSelectedScanUrl(url);
@@ -278,7 +401,9 @@ export default function App() {
               {activeTab === 'url_scan' && (
                 <UrlScanner
                   initialUrl={selectedScanUrl}
-                  onScanComplete={() => {
+                  onScanComplete={(data, submittedUrl) => {
+                    const entry = normalizeUrlScanRecord(data, submittedUrl);
+                    handleRecordLocalScan(entry);
                     fetchHealthAndData({ background: true });
                     fetchHistory();
                   }}
@@ -288,7 +413,9 @@ export default function App() {
               {activeTab === 'sms_scan' && (
                 <SmsScanner
                   initialMessage={selectedScanSms}
-                  onScanComplete={() => {
+                  onScanComplete={(data, submittedMessage) => {
+                    const entry = normalizeSmsScanRecord(data, submittedMessage);
+                    handleRecordLocalScan(entry);
                     fetchHealthAndData({ background: true });
                     fetchHistory();
                   }}
@@ -308,10 +435,13 @@ export default function App() {
                 <ScanHistoryView
                   history={historyData}
                   isLoading={isLoadingHistory}
-                  onRefresh={fetchHistory}
+                  onRefresh={() => fetchHistory()}
                   onSelectUrlForScan={handleQuickScan}
                   onSelectSmsForScan={handleQuickScanSms}
                   onSelectScreenshotForScan={() => setActiveTab('screenshot')}
+                  authUser={authUser}
+                  isCloudSyncEnabled={isFirebaseConfigured}
+                  onSignInForSync={handleSignInForSync}
                 />
               )}
 

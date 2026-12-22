@@ -8,9 +8,14 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore,
+  collection,
   doc,
   getDoc,
+  getDocs,
   getDocFromServer,
+  query,
+  orderBy,
+  limit,
   setDoc,
   serverTimestamp,
 } from 'firebase/firestore';
@@ -153,5 +158,74 @@ export async function getOrCreateUserAccess(user) {
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+export async function getUserScanHistory(uid, maxRecords = 100) {
+  if (!db || !uid) return [];
+  const safeLimit = Math.min(Math.max(Number(maxRecords) || 50, 1), 100);
+  try {
+    const colRef = collection(db, 'users', uid, 'scan_history');
+    const q = query(colRef, orderBy('created_at', 'desc'), limit(safeLimit));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({
+      id: d.id,
+      ...d.data(),
+      source: 'cloud',
+      synced: true,
+    }));
+  } catch (err) {
+    // Fail gracefully if Firestore rules do not yet enable scan_history or client is offline.
+    console.warn('Cloud scan history unavailable; keeping local & server history:', err?.message || err);
+    return [];
+  }
+}
+
+export async function syncScanHistoryToFirestore(uid, records = []) {
+  if (!db || !uid || !Array.isArray(records) || records.length === 0) {
+    return [];
+  }
+
+  const syncedIds = [];
+  const batch = records.slice(0, 20);
+
+  for (const item of batch) {
+    if (!item || !item.target_input) continue;
+    const rawId = String(item.id || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120);
+    if (!rawId) continue;
+
+    try {
+      const ref = doc(db, 'users', uid, 'scan_history', rawId);
+      await setDoc(
+        ref,
+        {
+          id: rawId,
+          scan_type: String(item.scan_type || 'url').toLowerCase().slice(0, 20),
+          target_input: String(item.target_input || '').slice(0, 2000),
+          target_brand: String(item.target_brand || '').slice(0, 120),
+          is_brand_impersonation: Boolean(item.is_brand_impersonation),
+          impersonation_technique: String(item.impersonation_technique || '').slice(0, 80),
+          risk_score: typeof item.risk_score === 'number' ? item.risk_score : null,
+          risk_level: String(item.risk_level || 'SAFE').slice(0, 32),
+          is_phishing: Boolean(item.is_phishing),
+          created_at: String(item.created_at || new Date().toISOString()).slice(0, 64),
+          reasons: Array.isArray(item.reasons)
+            ? item.reasons.slice(0, 10).map((r) => String(r).slice(0, 500))
+            : [],
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+      syncedIds.push(item.id);
+    } catch (err) {
+      // Stop early on permission denial so we don't spam failed writes
+      if (err?.code === 'permission-denied') {
+        console.warn('Cloud scan history sync skipped (rules do not allow scan_history writes).');
+        break;
+      }
+      console.warn('Failed to sync scan record to Firestore:', err?.message || err);
+    }
+  }
+
+  return syncedIds;
 }
 
