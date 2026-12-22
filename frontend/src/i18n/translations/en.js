@@ -183,13 +183,13 @@ export default {
   // Screenshot / OCR Scanner
   screenshotScan: {
     title: 'Screenshot Threat Scanner',
-    subtitle: 'Computer Vision, EasyOCR Text Extraction & Visual Impersonation Defense',
+    subtitle: 'Browser-Side OCR Text Extraction & Visual Impersonation Defense',
     dragDrop: 'Drag and drop banking screenshot here, or click to browse',
     formatsAllowed: 'Supports PNG, JPEG, JPG, WEBP (Max 5.0 MB)',
     processing: 'Processing image...',
     extractingOcr: 'Extracting visual text via OCR...',
     analyzingThreats: 'Analyzing cybersecurity indicators...',
-    ocrNotice: 'OCR Engine: EasyOCR runs on English text models. The selected language applies to interface verdicts, threat analysis, and safety directives.',
+    ocrNotice: 'OCR Engine: Tesseract.js runs locally in your browser on English text. The selected language applies to interface verdicts, threat analysis, and safety directives.',
     ocrSummary: 'OCR Text Summary',
     noTextDetected: 'No legible text detected in uploaded screenshot.',
     extractedUrls: 'Extracted URLs from Screenshot',
