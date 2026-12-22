@@ -14,7 +14,7 @@ logger = logging.getLogger("phishshield.payments")
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
 
-DEFAULT_SCREENSHOT_PRICE_INR = 250
+DEFAULT_PAYMENT_AMOUNT_PAISE = 25000  # ₹250.00
 DEFAULT_FIRESTORE_DATABASE_ID = "ai-studio-phising-f6dd2ad0-0ead-40de-bcea-b36cdf114768"
 UID_PATTERN = re.compile(r"^[a-zA-Z0-9_\-]{1,128}$")
 ID_PATTERN = re.compile(r"^[a-zA-Z0-9_\-]{4,128}$")
@@ -241,25 +241,41 @@ def _verify_optional_bearer_uid(authorization: Optional[str], expected_uid: str)
         )
 
 
-def _get_live_screenshot_price_inr(db) -> int:
+def _get_configured_amount_paise() -> int:
+    raw = (os.getenv("RAZORPAY_AMOUNT_PAISE") or "").strip()
+    if not raw:
+        return DEFAULT_PAYMENT_AMOUNT_PAISE
     try:
-        doc = db.collection("config").document("pricing").get()
-        if doc.exists:
-            data = doc.to_dict() or {}
-            raw_price = data.get("screenshot_price_inr")
-            if isinstance(raw_price, bool):
-                return DEFAULT_SCREENSHOT_PRICE_INR
-            price = int(round(float(raw_price)))
-            if 1 <= price <= 100000:
-                return price
-    except Exception as exc:
-        logger.warning("Could not read config/pricing from Firestore; using default INR %d: %s", DEFAULT_SCREENSHOT_PRICE_INR, exc)
-    return DEFAULT_SCREENSHOT_PRICE_INR
+        amount = int(raw)
+        if 100 <= amount <= 10000000:
+            return amount
+        logger.warning(
+            "RAZORPAY_AMOUNT_PAISE=%r out of allowed range [100, 10000000]; using default %d.",
+            raw,
+            DEFAULT_PAYMENT_AMOUNT_PAISE,
+        )
+    except ValueError:
+        logger.warning(
+            "Invalid RAZORPAY_AMOUNT_PAISE=%r; using default %d.",
+            raw,
+            DEFAULT_PAYMENT_AMOUNT_PAISE,
+        )
+    return DEFAULT_PAYMENT_AMOUNT_PAISE
 
 
 def _compute_razorpay_signature(order_id: str, payment_id: str, key_secret: str) -> str:
     payload = f"{order_id}|{payment_id}".encode("utf-8")
     return hmac.new(key_secret.encode("utf-8"), payload, hashlib.sha256).hexdigest()
+
+
+@router.get("/config")
+def get_payment_config():
+    amount_paise = _get_configured_amount_paise()
+    return {
+        "amount_paise": amount_paise,
+        "amount_inr": amount_paise // 100,
+        "currency": "INR",
+    }
 
 
 @router.post("/create-order", response_model=CreateOrderResponse)
@@ -278,14 +294,7 @@ def create_order(
 
     rzp_client, key_id, _ = _get_razorpay_client()
 
-    price_inr = DEFAULT_SCREENSHOT_PRICE_INR
-    try:
-        _, db = _init_firebase_admin()
-        price_inr = _get_live_screenshot_price_inr(db)
-    except HTTPException:
-        logger.warning("Firebase Admin unavailable during create-order; falling back to default price INR %d.", DEFAULT_SCREENSHOT_PRICE_INR)
-
-    amount_paise = price_inr * 100
+    amount_paise = _get_configured_amount_paise()
     receipt = f"ps_{uid[:18]}_{int(time.time())}"[:40]
     email = (payload.email or "").strip()[:254]
 

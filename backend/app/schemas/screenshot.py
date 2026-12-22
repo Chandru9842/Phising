@@ -32,7 +32,7 @@ class ScreenshotOCRResponse(BaseModel):
     success: bool = True
     filename: str
     processing_status: str = "ocr_completed"
-    ocr_engine: str = "EasyOCR"
+    ocr_engine: str = "Tesseract.js (Client-Side)"
     language: str = "en"
     extracted_text: str = ""
     text_blocks: List[TextBlockItem] = []
@@ -105,3 +105,18 @@ class ScreenshotThreatAnalysisResponse(BaseModel):
     ocr_engine_language: Optional[str] = "en"
 
 
+class ScreenshotTextBlockInput(BaseModel):
+    text: str = Field(..., max_length=4000)
+    confidence: float = Field(default=0.85, ge=0.0, le=1.0)
+    bounding_box: List[List[int]] = Field(default_factory=list, max_length=8)
+
+
+class ScreenshotTextAnalysisRequest(BaseModel):
+    filename: str = Field(default="screenshot.png", max_length=255)
+    extracted_text: str = Field(default="", max_length=50000)
+    text_blocks: List[ScreenshotTextBlockInput] = Field(default_factory=list, max_length=500)
+    detected_format: Optional[str] = Field(default=None, max_length=16)
+    image_width: Optional[int] = Field(default=None, ge=1, le=16384)
+    image_height: Optional[int] = Field(default=None, ge=1, le=16384)
+    ocr_engine: str = Field(default="Tesseract.js (Client-Side)", max_length=64)
+    ocr_processing_time_ms: Optional[float] = Field(default=None, ge=0.0, le=600000.0)

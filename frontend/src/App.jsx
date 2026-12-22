@@ -254,7 +254,7 @@ export default function App() {
               <ThreatMapPreview
                 history={historyData}
                 stats={stats}
-                onTrySampleScan={() => handleQuickScan('http://onlinesbi.co-verify.in/login.php')}
+                onTrySampleScan={() => handleQuickScan('http://pnb-kyc-verify-portal.in/login.php')}
               />
 
               <RecentActivityTable

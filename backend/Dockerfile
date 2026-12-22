@@ -1,6 +1,6 @@
 # ==============================================================================
 # PhishShield Production Backend Dockerfile
-# Python 3.12-slim with CPU PyTorch, EasyOCR & OpenCV dependencies
+# Python 3.12-slim with FastAPI, ML classifiers & OpenCV (OCR runs client-side)
 # Non-root execution (UID 1000 for Hugging Face Spaces & standard Linux compatibility)
 # Multi-port support (7860 for Hugging Face Spaces, 8000 for Docker Compose)
 # ==============================================================================
@@ -12,11 +12,9 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    EASYOCR_MODULE_PATH=/app/models/easyocr \
-    TORCH_HOME=/app/models/torch \
     PORT=7860
 
-# Install system dependencies required by OpenCV and EasyOCR
+# Install system dependencies required by OpenCV and scientific wheels
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
@@ -31,13 +29,13 @@ RUN groupadd -g 1000 phishshield && \
 WORKDIR /app
 
 # Create persistent storage directories with appropriate ownership
-RUN mkdir -p /app/data /app/models/easyocr /app/models/torch /tmp/cache && \
+RUN mkdir -p /app/data /tmp/cache && \
     chown -R phishshield:phishshield /app /tmp/cache
 
 # Copy dependency definition
 COPY requirements.txt .
 
-# Install dependencies (CPU mode for PyTorch and EasyOCR)
+# Install dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application source code

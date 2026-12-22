@@ -14,10 +14,11 @@ from app.models.scan import ScanRecord
 from app.schemas.screenshot import (
     ScreenshotUploadResponse,
     ScreenshotOCRResponse,
-    ScreenshotThreatAnalysisResponse
+    ScreenshotThreatAnalysisResponse,
+    ScreenshotTextAnalysisRequest,
 )
-from app.core.ocr_engine import extract_text_from_image
-from app.core.screenshot_threat_service import analyze_screenshot_threats
+from app.core.ocr_engine import CLIENT_SIDE_OCR_MESSAGE
+from app.core.screenshot_threat_service import analyze_screenshot_text
 from app.core.ocr_queue import ocr_controller, JobStatus
 from app.core.localization import normalize_language_code
 from app.core.screenshot_processor import (
@@ -118,224 +119,58 @@ async def upload_screenshot(
 
 
 @router.post(
-    "/ocr",
-    response_model=ScreenshotOCRResponse,
-    status_code=status.HTTP_200_OK,
-    summary="Extract Text from Banking Screenshot via EasyOCR"
-)
-async def ocr_screenshot(
-    file: UploadFile = File(..., description="Screenshot image file (PNG, JPEG, WEBP, max 5MB)")
-):
-    """
-    Accepts screenshot image files (PNG, JPEG/JPG, WEBP) up to 5MB.
-    Safely validates file signature (magic bytes), dimensions, decompression bomb risks,
-    and extracts visible text and bounding boxes using EasyOCR without disk persistence.
-    """
-    if not file.filename:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No filename provided in upload payload."
-        )
-
-    # 1. Check file extension
-    ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported file extension '{ext}'. Only PNG, JPEG/JPG, and WEBP are accepted."
-        )
-
-    # 2. Check client declared content-type if provided
-    if file.content_type and file.content_type.lower() not in ALLOWED_MIME_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported MIME type '{file.content_type}'. Must be image/png, image/jpeg, or image/webp."
-        )
-
-    # 3. Read bytes with streaming chunk protection
-    try:
-        contents = bytearray()
-        chunk_size = 64 * 1024  # 64 KB
-        while True:
-            chunk = await file.read(chunk_size)
-            if not chunk:
-                break
-            contents.extend(chunk)
-            if len(contents) > MAX_FILE_SIZE_BYTES:
-                raise HTTPException(
-                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                    detail=f"File exceeds maximum upload limit of 5.0 MB ({MAX_FILE_SIZE_BYTES} bytes)."
-                )
-
-        raw_bytes = bytes(contents)
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Error reading uploaded file: {str(e)}"
-        )
-    finally:
-        await file.close()
-
-    # 4. Validate magic bytes and decode image in-memory
-    try:
-        detected_format = validate_magic_bytes(raw_bytes)
-        np_arr = np.frombuffer(raw_bytes, dtype=np.uint8)
-        decoded_image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-
-        if decoded_image is None or decoded_image.size == 0:
-            raise ValueError("Corrupted image data or unsupported pixel encoding.")
-
-        h, w = decoded_image.shape[:2]
-        if w > MAX_IMAGE_WIDTH or h > MAX_IMAGE_HEIGHT:
-            raise ValueError(
-                f"Image dimensions {w}x{h} exceed maximum allowable limits ({MAX_IMAGE_WIDTH}x{MAX_IMAGE_HEIGHT} px)."
-            )
-
-        if (w * h) > MAX_PIXELS:
-            raise ValueError(
-                f"Image pixel count ({w*h:,}) exceeds maximum safety limit ({MAX_PIXELS:,} pixels)."
-            )
-
-        # 5. Modular OCR extraction via EasyOCR
-        ocr_result = extract_text_from_image(
-            image=decoded_image,
-            filename=file.filename,
-            detected_format=detected_format
-        )
-        return ScreenshotOCRResponse(**ocr_result)
-    except ValueError as ve:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(ve)
-        )
-    except RuntimeError as re:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(re)
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"OCR processing failed: {str(e)}"
-        )
-
-
-@router.post(
-    "/analyze",
+    "/analyze-text",
     response_model=ScreenshotThreatAnalysisResponse,
     status_code=status.HTTP_200_OK,
-    summary="Comprehensive Screenshot Phishing Threat Intelligence Analysis"
+    summary="Analyze Client-Side OCR Text for Phishing Threats"
 )
-async def analyze_screenshot_endpoint(
-    file: UploadFile = File(..., description="Screenshot image file (PNG, JPEG, WEBP, max 5MB)"),
+async def analyze_screenshot_text_endpoint(
+    payload: ScreenshotTextAnalysisRequest,
     accept_language: Optional[str] = Header(None, alias="Accept-Language"),
     db: Session = Depends(get_db)
 ):
     """
-    Executes the complete Phase 5C Screenshot Threat Intelligence Pipeline:
-    1. Validates magic bytes, file format, and decompression bomb safety thresholds.
-    2. Runs EasyOCR to extract typography, text blocks, and coordinates in-memory.
-    3. Normalizes and extracts URL candidates without outbound network resolution.
-    4. Evaluates extracted URLs using Random Forest, SHAP explainability, and brand engines.
-    5. Detects Indian banking brand names in text and flags domain mismatches.
-    6. Identifies social engineering coercion, OTP interception, and credential harvesting signals.
-    7. Synthesizes a calibrated, explainable multi-factor risk assessment.
-    8. Records audit entry to database.
+    Lightweight threat intelligence endpoint for text extracted client-side
+    via Tesseract.js in the user's browser. Avoids loading EasyOCR/PyTorch
+    on the server so Render Free Tier (512 MB RAM) never OOM-restarts.
     """
-    if not file.filename:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No filename provided in upload payload."
-        )
+    safe_filename = os.path.basename((payload.filename or "screenshot.png").strip()) or "screenshot.png"
+    safe_filename = safe_filename[:255]
 
-    # 1. Check file extension
-    ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported file extension '{ext}'. Only PNG, JPEG/JPG, and WEBP are accepted."
-        )
+    blocks = [
+        {
+            "text": block.text,
+            "confidence": float(block.confidence),
+            "bounding_box": block.bounding_box,
+        }
+        for block in (payload.text_blocks or [])
+        if block.text and block.text.strip()
+    ]
 
-    # 2. Check client declared content-type if provided
-    if file.content_type and file.content_type.lower() not in ALLOWED_MIME_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported MIME type '{file.content_type}'. Must be image/png, image/jpeg, or image/webp."
-        )
-
-    # 3. Read bytes with streaming chunk protection
     try:
-        contents = bytearray()
-        chunk_size = 64 * 1024  # 64 KB
-        while True:
-            chunk = await file.read(chunk_size)
-            if not chunk:
-                break
-            contents.extend(chunk)
-            if len(contents) > MAX_FILE_SIZE_BYTES:
-                raise HTTPException(
-                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                    detail=f"File exceeds maximum upload limit of 5.0 MB ({MAX_FILE_SIZE_BYTES} bytes)."
-                )
-
-        raw_bytes = bytes(contents)
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Error reading uploaded file: {str(e)}"
+        threat_report = analyze_screenshot_text(
+            extracted_text=payload.extracted_text or "",
+            text_blocks=blocks,
+            filename=safe_filename,
+            detected_format=payload.detected_format,
+            image_width=payload.image_width,
+            image_height=payload.image_height,
+            ocr_engine=payload.ocr_engine or "Tesseract.js (Client-Side)",
+            language="en",
+            ocr_processing_time_ms=payload.ocr_processing_time_ms,
         )
-    finally:
-        await file.close()
 
-    # 4. In-memory validation and decoding
-    try:
-        detected_format = validate_magic_bytes(raw_bytes)
-        np_arr = np.frombuffer(raw_bytes, dtype=np.uint8)
-        decoded_image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-
-        if decoded_image is None or decoded_image.size == 0:
-            raise ValueError("Corrupted image data or unsupported pixel encoding.")
-
-        h, w = decoded_image.shape[:2]
-        if w > MAX_IMAGE_WIDTH or h > MAX_IMAGE_HEIGHT:
-            raise ValueError(
-                f"Image dimensions {w}x{h} exceed maximum allowable limits ({MAX_IMAGE_WIDTH}x{MAX_IMAGE_HEIGHT} px)."
-            )
-
-        if (w * h) > MAX_PIXELS:
-            raise ValueError(
-                f"Image pixel count ({w*h:,}) exceeds maximum safety limit ({MAX_PIXELS:,} pixels)."
-            )
-
-        # 5. Full Threat Intelligence Pipeline Execution (Bounded Concurrency & Threadpool Delegation)
-        def _sync_worker(img):
-            return analyze_screenshot_threats(
-                image=img,
-                filename=file.filename,
-                detected_format=detected_format
-            )
-
-        try:
-            threat_report = await ocr_controller.run_bounded(_sync_worker, decoded_image)
-        finally:
-            del decoded_image
-
-        # 6. Persist audit record to SQLite database
+        # Persist audit record to SQLite database (non-blocking best effort)
         try:
             assessment = threat_report.get("screenshot_assessment", {})
             r_score = assessment.get("risk_score")
             r_level = assessment.get("risk_level", "SAFE")
             is_phish = bool(r_level in ["CRITICAL", "HIGH", "DANGEROUS"])
-            
+
             brands = threat_report.get("bank_brand_evidence", [])
             has_mismatch = any(b.get("domain_mismatch_detected") for b in brands)
             primary_brand = brands[0].get("brand_name") if brands else None
 
-            # Get top SHAP contributors from highest risk URL candidate if available
             top_shap = []
             for u in threat_report.get("extracted_urls", []):
                 u_res = u.get("url_scan_result") or {}
@@ -349,7 +184,7 @@ async def analyze_screenshot_endpoint(
 
             record = ScanRecord(
                 scan_type="screenshot",
-                target_input=file.filename,
+                target_input=safe_filename,
                 risk_score=float(r_score) if r_score is not None else None,
                 risk_level=r_level,
                 is_phishing=is_phish,
@@ -365,31 +200,54 @@ async def analyze_screenshot_endpoint(
             logger.warning(f"Failed to persist screenshot scan record to database: {db_err}")
             db.rollback()
 
-        # Set localization metadata
         lang = normalize_language_code(accept_language)
         threat_report["language"] = lang
-        threat_report["ocr_engine_language"] = "en"  # EasyOCR runs on English text models
+        threat_report["ocr_engine_language"] = "en"
 
         return ScreenshotThreatAnalysisResponse(**threat_report)
-
-    except HTTPException:
-        raise
     except ValueError as ve:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(ve)
         )
-    except RuntimeError as re:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(re)
-        )
     except Exception as e:
-        logger.error(f"Screenshot threat analysis failed: {e}", exc_info=True)
+        logger.error(f"Screenshot text threat analysis failed: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Threat intelligence analysis failed: {str(e)}"
+            detail="Threat intelligence analysis failed. Please try again."
         )
+
+
+@router.post(
+    "/ocr",
+    response_model=ScreenshotOCRResponse,
+    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    summary="[Retired] Server-Side OCR (Use Client-Side Tesseract.js)"
+)
+async def ocr_screenshot(
+    file: UploadFile = File(..., description="Screenshot image file (PNG, JPEG, WEBP, max 5MB)")
+):
+    await file.close()
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail=CLIENT_SIDE_OCR_MESSAGE,
+    )
+
+
+@router.post(
+    "/analyze",
+    response_model=ScreenshotThreatAnalysisResponse,
+    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    summary="[Retired] Server-Side EasyOCR Analysis (Use /analyze-text with Tesseract.js)"
+)
+async def analyze_screenshot_endpoint(
+    file: UploadFile = File(..., description="Screenshot image file (PNG, JPEG, WEBP, max 5MB)"),
+):
+    await file.close()
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail=CLIENT_SIDE_OCR_MESSAGE,
+    )
 
 
 @router.get(

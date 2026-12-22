@@ -306,7 +306,7 @@ export const apiService = {
     return response.data;
   },
 
-  // Screenshot Full Threat Intelligence Analysis (Phase 5C)
+  // Screenshot Full Threat Intelligence Analysis (Phase 5C - legacy image upload)
   analyzeScreenshotThreats: async (file, onUploadProgress) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -320,13 +320,39 @@ export const apiService = {
           onUploadProgress(percent);
         }
       },
-      // Pipeline executes OCR + URL extraction + RF + SHAP + Brand + Indicators
       timeout: 90000,
     });
     return response.data;
   },
 
+  // Lightweight Screenshot Threat Analysis from client-side Tesseract.js OCR text
+  analyzeScreenshotText: async (payload, { retries = 2 } = {}) => {
+    const path = '/api/v1/screenshot/analyze-text';
+    const maxAttempts = Math.max(1, retries + 1);
+    const delays = [1200, 2500];
+    let lastError;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const response = await apiClient.post(path, payload, { timeout: 60000 });
+        return response.data;
+      } catch (error) {
+        lastError = error;
+        const diag = diagnoseApiError(error, path);
+        if (attempt >= maxAttempts || !isTransientColdStartError(diag)) {
+          throw error;
+        }
+        await sleep(delays[Math.min(attempt - 1, delays.length - 1)]);
+      }
+    }
+    throw lastError;
+  },
+
   // Razorpay Payments (server-verified)
+  getPaymentConfig: async () => {
+    const response = await apiClient.get('/api/payments/config', { timeout: 15000 });
+    return response.data;
+  },
+
   createPaymentOrder: async ({ uid, email }, idToken) => {
     const headers = idToken ? { Authorization: `Bearer ${idToken}` } : {};
     const response = await apiClient.post(

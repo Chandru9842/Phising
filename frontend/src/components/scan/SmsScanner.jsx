@@ -52,11 +52,11 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
 
   const sampleMessages = [
     {
-      label: 'Fake SBI YONO KYC Block',
+      label: 'Fake Bank KYC Block Alert',
       category: 'Banking scam',
       categoryColor: 'text-[#991B1B]',
-      text: 'Dear SBI User, your YONO account is blocked today due to pending KYC. Click http://onlinesbi-pan-kyc-verification.com/login.php to update immediately.',
-      desc: 'Impersonates SBI with an urgent KYC block warning and phishing link.',
+      text: 'Dear Customer, your bank account is blocked today due to pending KYC. Click http://pnb-kyc-verify-portal.in/login.php to update immediately.',
+      desc: 'Impersonates a bank with an urgent KYC block warning and phishing link.',
     },
     {
       label: 'Electricity Power Cut Threat',
@@ -73,17 +73,17 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
       desc: 'Cash reward lure pointing to a lookalike HDFC domain.',
     },
     {
-      label: 'Official SBI NEFT Credit Alert',
+      label: 'Official ICICI NEFT Credit Alert',
       category: 'Official',
       categoryColor: 'text-[#065F46]',
-      text: 'Dear SBI Customer, your A/C ending 4589 is credited with Rs 45,000.00 on 15-Nov-26 by NEFT. Available Bal: Rs 68,450.00. Official portal: https://retail.onlinesbi.sbi -State Bank of India',
-      desc: 'Legitimate transaction alert referencing the official .sbi domain.',
+      text: 'Dear ICICI Bank Customer, your A/C ending 4589 is credited with Rs 45,000.00 on 15-Nov-26 by NEFT. Available Bal: Rs 68,450.00. Official portal: https://www.icicibank.com -ICICI Bank',
+      desc: 'Legitimate transaction alert referencing an official banking domain.',
     },
     {
       label: 'Legitimate Bank OTP (No Link)',
       category: 'Official',
       categoryColor: 'text-[#065F46]',
-      text: '349812 is your OTP for login to SBI NetBanking. Do not share this OTP with anyone, including bank staff. Valid for 10 minutes. -State Bank of India',
+      text: '349812 is your OTP for login to NetBanking. Do not share this OTP with anyone, including bank staff. Valid for 10 minutes. -Bank Security',
       desc: 'Standard OTP message with security advisory and no external links.',
     },
     {
@@ -201,7 +201,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
           <div className="relative">
             <textarea
               rows={4}
-              placeholder={t('smsScan.inputPlaceholder', {}, "Paste suspicious SMS message text here (e.g. 'Dear SBI user, your YONO account is blocked today due to pending KYC. Click http://...')...")}
+              placeholder={t('smsScan.inputPlaceholder', {}, "Paste suspicious SMS message text here (e.g. 'Dear Customer, your bank account is blocked due to pending KYC. Click http://...')...")}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="w-full p-4 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 resize-y transition-all"

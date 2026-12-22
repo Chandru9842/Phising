@@ -370,45 +370,53 @@ def calculate_screenshot_assessment(
     return assessment, evidence, recommendations
 
 
-def analyze_screenshot_threats(
-    image: np.ndarray,
+def analyze_screenshot_text(
+    extracted_text: str,
+    text_blocks: Optional[List[Dict[str, Any]]] = None,
     filename: str = "screenshot.png",
-    detected_format: str = "PNG"
+    detected_format: Optional[str] = None,
+    image_width: Optional[int] = None,
+    image_height: Optional[int] = None,
+    ocr_engine: str = "Tesseract.js (Client-Side)",
+    language: str = "en",
+    ocr_processing_time_ms: Optional[float] = None,
 ) -> Dict[str, Any]:
     """
-    Executes the comprehensive Phase 5C Screenshot Threat Intelligence Pipeline:
-    1. Extracts OCR text & bounding boxes via EasyOCR.
-    2. Extracts URL candidates & normalizes optical misrecognitions.
-    3. Runs existing Random Forest model & SHAP explainability on each unique URL.
-    4. Evaluates Indian banking brand typography and detects domain mismatches.
-    5. Analyzes social engineering and credential harvesting indicators.
-    6. Formulates multi-factor explainable threat assessment.
+    Runs the full Screenshot Threat Intelligence Pipeline on text already extracted
+    client-side (e.g., via Tesseract.js in the browser):
+    1. Extracts URL candidates & normalizes optical misrecognitions.
+    2. Runs Random Forest model & SHAP explainability on each unique URL.
+    3. Evaluates Indian banking brand typography and detects domain mismatches.
+    4. Analyzes social engineering and credential harvesting indicators.
+    5. Formulates multi-factor explainable threat assessment.
     """
     start_time = time.perf_counter()
     upload_id = str(uuid.uuid4())
 
-    # 1. OCR Extraction (Reusing Modular EasyOCR Engine)
-    ocr_raw = extract_text_from_image(
-        image=image,
-        filename=filename,
-        detected_format=detected_format
-    )
+    full_text = (extracted_text or "").strip()
+    blocks: List[Dict[str, Any]] = list(text_blocks or [])
+    if blocks:
+        text_block_count = len(blocks)
+    elif full_text:
+        non_empty_lines = [line.strip() for line in full_text.splitlines() if line.strip()]
+        text_block_count = len(non_empty_lines)
+        blocks = [
+            {"text": line, "confidence": 0.85, "bounding_box": []}
+            for line in non_empty_lines
+        ]
+    else:
+        text_block_count = 0
 
-    full_text = ocr_raw.get("extracted_text", "")
-    text_blocks = ocr_raw.get("text_blocks", [])
-    text_block_count = ocr_raw.get("text_block_count", 0)
-
-    # 2. Extract & Normalize URL Candidates
+    # 1. Extract & Normalize URL Candidates
     url_candidates = extract_urls_from_ocr(
         full_text=full_text,
-        text_blocks=text_blocks
+        text_blocks=blocks
     )
 
-    # 3. Evaluate each URL candidate using existing Random Forest URL Engine
+    # 2. Evaluate each URL candidate using existing Random Forest URL Engine
     for cand in url_candidates:
         norm_url = cand["normalized_url"]
         try:
-            # Reuses existing scan_url_full (Feature Extraction + RF Model + SHAP + Brand Engine)
             scan_result = scan_url_full(norm_url)
             cand["scan_status"] = "completed"
             cand["url_scan_result"] = scan_result
@@ -418,13 +426,13 @@ def analyze_screenshot_threats(
             cand["scan_status"] = "failed"
             cand["scan_error"] = str(scan_err)
 
-    # 4. Extract Social Engineering & Banking Indicators
+    # 3. Extract Social Engineering & Banking Indicators
     social_indicators = analyze_social_engineering_indicators(
         ocr_text=full_text,
-        text_blocks=text_blocks
+        text_blocks=blocks
     )
 
-    # 5. Detect Bank Brands in OCR Text
+    # 4. Detect Bank Brands in OCR Text
     brand_evidence_raw = match_bank_brands_in_text(full_text)
 
     # Cross-reference brand evidence with extracted URLs and indicators to spot brand/domain mismatches
@@ -436,11 +444,11 @@ def analyze_screenshot_threats(
 
     # Calculate average OCR confidence
     avg_conf = (
-        sum(b.get("confidence", 0.0) for b in text_blocks) / len(text_blocks)
-        if text_blocks else 0.0
+        sum(float(b.get("confidence", 0.0)) for b in blocks) / len(blocks)
+        if blocks else 0.0
     )
 
-    # 6. Formulate Explainable Screenshot Risk Assessment
+    # 5. Formulate Explainable Screenshot Risk Assessment
     assessment, evidence, recommendations = calculate_screenshot_assessment(
         text_block_count=text_block_count,
         extracted_text=full_text,
@@ -450,22 +458,26 @@ def analyze_screenshot_threats(
         ocr_confidence_avg=avg_conf
     )
 
-    total_latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    backend_latency_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    total_latency_ms = round(
+        backend_latency_ms + (float(ocr_processing_time_ms) if ocr_processing_time_ms else 0.0),
+        2
+    )
 
     return {
         "success": True,
         "analysis_status": "completed",
-        "filename": filename,
+        "filename": filename or "screenshot.png",
         "upload_id": upload_id,
         "screenshot_assessment": assessment,
         "ocr_summary": {
             "text_block_count": text_block_count,
             "extracted_text": full_text,
-            "ocr_engine": ocr_raw.get("ocr_engine", "EasyOCR"),
-            "language": ocr_raw.get("language", "en"),
-            "image_width": ocr_raw.get("image_width"),
-            "image_height": ocr_raw.get("image_height"),
-            "detected_format": detected_format
+            "ocr_engine": ocr_engine or "Tesseract.js (Client-Side)",
+            "language": language or "en",
+            "image_width": image_width,
+            "image_height": image_height,
+            "detected_format": detected_format,
         },
         "extracted_urls": url_candidates,
         "bank_brand_evidence": brand_evidence,
@@ -475,3 +487,32 @@ def analyze_screenshot_threats(
         "processing_time_ms": total_latency_ms,
         "analyzed_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
     }
+
+
+def analyze_screenshot_threats(
+    image: np.ndarray,
+    filename: str = "screenshot.png",
+    detected_format: str = "PNG"
+) -> Dict[str, Any]:
+    """
+    Legacy image-based entrypoint kept for module compatibility.
+    Server-side EasyOCR is disabled; callers should run Tesseract.js in the
+    browser and invoke analyze_screenshot_text() via POST /api/v1/screenshot/analyze-text.
+    """
+    ocr_raw = extract_text_from_image(
+        image=image,
+        filename=filename,
+        detected_format=detected_format
+    )
+    return analyze_screenshot_text(
+        extracted_text=ocr_raw.get("extracted_text", ""),
+        text_blocks=ocr_raw.get("text_blocks", []),
+        filename=filename,
+        detected_format=detected_format,
+        image_width=ocr_raw.get("image_width"),
+        image_height=ocr_raw.get("image_height"),
+        ocr_engine=ocr_raw.get("ocr_engine", "Tesseract.js (Client-Side)"),
+        language=ocr_raw.get("language", "en"),
+        ocr_processing_time_ms=ocr_raw.get("processing_time_ms"),
+    )
+

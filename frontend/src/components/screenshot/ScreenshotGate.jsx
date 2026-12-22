@@ -24,7 +24,7 @@ import ScreenshotUploader from './ScreenshotUploader';
 const PLACEHOLDER_KEY_PATTERN = /^(rzp_test_x+|your_.*|placeholder.*)$/i;
 
 function getDisplayPriceInr() {
-  const raw = Number(import.meta.env.VITE_SCREENSHOT_PRICE_INR);
+  const raw = Number(import.meta.env.VITE_PAYMENT_AMOUNT_INR);
   return Number.isFinite(raw) && raw >= 1 ? Math.round(raw) : 250;
 }
 
@@ -73,6 +73,32 @@ export default function ScreenshotGate({ onScanComplete }) {
   const [paymentStatusText, setPaymentStatusText] = useState('');
   const [authError, setAuthError] = useState(null);
   const [payError, setPayError] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    apiService
+      .getPaymentConfig()
+      .then((cfg) => {
+        if (!active) return;
+        const apiInr = Number(cfg?.amount_inr);
+        const paise = Number(cfg?.amount_paise);
+        const resolved =
+          Number.isFinite(apiInr) && apiInr >= 1
+            ? Math.floor(apiInr)
+            : Number.isFinite(paise) && paise >= 100
+              ? Math.floor(paise / 100)
+              : null;
+        if (resolved !== null) {
+          setDisplayPriceInr(resolved);
+        }
+      })
+      .catch(() => {
+        // Fallback cleanly to default price while backend wakes up or is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const unsubscribe = subscribeToAuth(async (firebaseUser) => {

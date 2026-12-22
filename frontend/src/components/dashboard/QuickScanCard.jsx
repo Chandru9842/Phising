@@ -10,9 +10,9 @@ export default function QuickScanCard({ onNavigateToScanner }) {
 
   const sampleTargets = [
     {
-      label: t('dashboard.fakeSbiTitle', {}, 'Fake SBI KYC Update'),
-      url: 'http://onlinesbi.co-verify.in/login.php',
-      brand: 'SBI',
+      label: t('dashboard.fakeKycTitle', {}, 'Fake Bank KYC Update'),
+      url: 'http://pnb-kyc-verify-portal.in/login.php',
+      brand: 'PNB',
     },
     {
       label: t('dashboard.fakeHdfcTitle', {}, 'Fake HDFC Points Claim'),

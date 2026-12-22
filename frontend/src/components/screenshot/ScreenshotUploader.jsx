@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { apiService } from '../../services/api';
+import { extractTextInBrowser } from '../../utils/clientOcr';
 import { useTranslation } from '../../i18n/LanguageContext';
 import {
   UploadCloud,
@@ -283,7 +284,21 @@ export default function ScreenshotUploader({ onScanComplete }) {
     }
   };
 
-  // Phase 5B: EasyOCR Text Extraction Only
+  const formatOcrProgressStatus = ({ status, progress }) => {
+    const pct = Math.round(Math.max(0, Math.min(1, progress || 0)) * 100);
+    if (status === 'recognizing text') {
+      return `Reading text locally in your browser... ${pct}%`;
+    }
+    if (status === 'loading language traineddata') {
+      return `Loading English OCR language data... ${pct}%`;
+    }
+    if (status === 'loading tesseract core') {
+      return 'Preparing local OCR engine...';
+    }
+    return 'Reading text locally in your browser...';
+  };
+
+  // Phase 5B: Client-Side Tesseract.js Text Extraction Only (keeps image in browser memory)
   const handleExtractOcr = async () => {
     if (!selectedFile) {
       setError('Please select an image file to extract text from.');
@@ -292,29 +307,30 @@ export default function ScreenshotUploader({ onScanComplete }) {
 
     setIsExtractingOcr(true);
     setOcrError(null);
-    setUploadProgress(20);
-    setProcessingStatusText('Executing EasyOCR neural character recognition on CPU...');
+    setUploadProgress(10);
+    setProcessingStatusText('Preparing local OCR engine in your browser...');
 
     try {
-      const ocrData = await apiService.extractScreenshotText(selectedFile, (percent) => {
-        setUploadProgress(percent);
+      const ocrData = await extractTextInBrowser(selectedFile, {
+        imageDimensions,
+        onProgress: (info) => {
+          const pct = Math.round(Math.max(0, Math.min(1, info.progress || 0)) * 100);
+          setUploadProgress(Math.max(10, pct));
+          setProcessingStatusText(formatOcrProgressStatus(info));
+        },
       });
       setOcrResult(ocrData);
-      setToastMessage(`OCR complete: ${ocrData.text_block_count || 0} typography blocks detected.`);
+      setToastMessage(`Text extraction complete: ${ocrData.text_block_count || 0} text blocks found.`);
     } catch (err) {
-      console.error('OCR extraction error:', err);
-      if (err.response && err.response.data && err.response.data.detail) {
-        setOcrError(err.response.data.detail);
-      } else {
-        setOcrError(err.message || 'OCR text extraction failed. Please check backend logs.');
-      }
+      console.error('Client OCR extraction error:', err);
+      setOcrError(err?.message || 'Could not extract text from this screenshot in your browser.');
     } finally {
       setIsExtractingOcr(false);
       setProcessingStatusText('');
     }
   };
 
-  // Phase 5C & 5E: Full Multimodal Threat Intelligence Analysis
+  // Phase 5C & 5E: Client-Side OCR + Lightweight Backend Threat Intelligence Analysis
   const handleAnalyzeThreats = async () => {
     if (!selectedFile) {
       setThreatError('Please select a screenshot image to analyze.');
@@ -323,20 +339,43 @@ export default function ScreenshotUploader({ onScanComplete }) {
 
     setIsAnalyzingThreats(true);
     setThreatError(null);
-    setUploadProgress(15);
-    setProcessingStatusText('Executing Multimodal Threat Intelligence Pipeline...');
+    setUploadProgress(5);
+    setProcessingStatusText('Reading text locally in your browser...');
 
     try {
-      const report = await apiService.analyzeScreenshotThreats(selectedFile, (percent) => {
-        setUploadProgress(percent);
+      const ocrData = await extractTextInBrowser(selectedFile, {
+        imageDimensions,
+        onProgress: (info) => {
+          const scaled = info.status === 'recognizing text'
+            ? 20 + Math.round((info.progress || 0) * 55)
+            : 5 + Math.round((info.progress || 0) * 15);
+          setUploadProgress(Math.min(75, scaled));
+          setProcessingStatusText(formatOcrProgressStatus(info));
+        },
       });
+
+      setUploadProgress(85);
+      setProcessingStatusText('Analyzing extracted text against phishing rules and 127 RBI-listed banks...');
+
+      const report = await apiService.analyzeScreenshotText({
+        filename: selectedFile.name || 'screenshot.png',
+        extracted_text: ocrData.extracted_text,
+        text_blocks: ocrData.text_blocks,
+        detected_format: ocrData.detected_format,
+        image_width: ocrData.image_width,
+        image_height: ocrData.image_height,
+        ocr_engine: ocrData.ocr_engine,
+        ocr_processing_time_ms: ocrData.processing_time_ms,
+      });
+
+      setUploadProgress(100);
       setThreatReport(report);
       setActiveTab('threats');
       if (report.ocr_summary) {
         setOcrResult({
           ...report.ocr_summary,
-          text_blocks: [],
-          processing_time_ms: report.processing_time_ms
+          text_blocks: ocrData.text_blocks || [],
+          processing_time_ms: report.processing_time_ms,
         });
       }
       setToastMessage(`Analysis finished in ${(report.processing_time_ms / 1000).toFixed(2)}s.`);
@@ -502,27 +541,27 @@ IMPORTANT STATIC LIMITATIONS:
     ctx.fillStyle = '#0a0e17';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    if (scenarioType === 'SBI_PHISHING_CLONE') {
+    if (scenarioType === 'BANK_KYC_SCAM') {
       // Top browser bar with OCR-corrupted phishing scheme
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(0, 0, canvas.width, 45);
       ctx.fillStyle = '#f87171';
       ctx.font = '14px monospace';
-      ctx.fillText('https:IIonlinesbi-kyc-verification.top/login.htm', 40, 28);
+      ctx.fillText('https:IIaxisbank-kyc-verification.top/login.htm', 40, 28);
 
       // Top brand header
       ctx.fillStyle = '#0369a1';
       ctx.fillRect(0, 45, canvas.width, 75);
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 26px sans-serif';
-      ctx.fillText('STATE BANK OF INDIA - CUSTOMER NETBANKING PORTAL', 40, 92);
+      ctx.fillText('BANK KYC VERIFICATION - CUSTOMER NETBANKING PORTAL', 40, 92);
 
       // Urgent phishing banner
       ctx.fillStyle = '#7f1d1d';
       ctx.fillRect(80, 150, 1040, 70);
       ctx.fillStyle = '#fecaca';
       ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('URGENT: Your SBI Account will be blocked within 24 hours due to pending KYC verification!', 110, 192);
+      ctx.fillText('URGENT: Your Axis Bank Account will be blocked within 24 hours due to pending KYC verification!', 110, 192);
 
       // Mock Form Card
       ctx.fillStyle = '#131926';
@@ -564,24 +603,24 @@ IMPORTANT STATIC LIMITATIONS:
       ctx.fillText('PhishShield Sample Phishing Simulation', 40, 720);
 
       canvas.toBlob((blob) => {
-        const file = new File([blob], 'sbi_phishing_clone_simulation.png', { type: 'image/png' });
+        const file = new File([blob], 'bank_kyc_scam_simulation.png', { type: 'image/png' });
         handleFileSelect(file);
       }, 'image/png');
 
-    } else if (scenarioType === 'GENUINE_SBI_PORTAL') {
+    } else if (scenarioType === 'VERIFIED_BANK_PORTAL') {
       // Top browser bar with authenticated official domain
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(0, 0, canvas.width, 45);
       ctx.fillStyle = '#4ade80';
       ctx.font = '14px monospace';
-      ctx.fillText('https://retail.onlinesbi.sbi/personal/login.htm', 40, 28);
+      ctx.fillText('https://netbanking.hdfcbank.com/netbanking/', 40, 28);
 
       // Official brand header
       ctx.fillStyle = '#0369a1';
       ctx.fillRect(0, 45, canvas.width, 75);
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 26px sans-serif';
-      ctx.fillText('State Bank of India - Official NetBanking Portal', 40, 92);
+      ctx.fillText('HDFC Bank - Official NetBanking Portal', 40, 92);
 
       // Legitimate safety advisory box
       ctx.fillStyle = '#064e3b';
@@ -628,7 +667,7 @@ IMPORTANT STATIC LIMITATIONS:
       ctx.fillText('Authorized and regulated by the Reserve Bank of India.', 460, 620);
 
       canvas.toBlob((blob) => {
-        const file = new File([blob], 'genuine_sbi_portal_simulation.png', { type: 'image/png' });
+        const file = new File([blob], 'verified_bank_portal_simulation.png', { type: 'image/png' });
         handleFileSelect(file);
       }, 'image/png');
 
@@ -893,12 +932,12 @@ IMPORTANT STATIC LIMITATIONS:
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => handleGenerateSyntheticTest('SBI_PHISHING_CLONE')}
+                  onClick={() => handleGenerateSyntheticTest('BANK_KYC_SCAM')}
                   className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#FCA5A5] hover:bg-[#FEF2F2]/60 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                 >
                   <span className="text-xs font-semibold text-[#991B1B] flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
-                    <span>Fake SBI KYC screen</span>
+                    <span>Fake bank KYC screen</span>
                   </span>
                   <span className="text-xs text-[#64748B] mt-1 block">
                     Lookalike .top link with urgent OTP prompt
@@ -907,15 +946,15 @@ IMPORTANT STATIC LIMITATIONS:
 
                 <button
                   type="button"
-                  onClick={() => handleGenerateSyntheticTest('GENUINE_SBI_PORTAL')}
+                  onClick={() => handleGenerateSyntheticTest('VERIFIED_BANK_PORTAL')}
                   className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#6EE7B7] hover:bg-[#ECFDF5]/60 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                 >
                   <span className="text-xs font-semibold text-[#065F46] flex items-center gap-1.5">
                     <CheckCircle className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-                    <span>Official SBI login screen</span>
+                    <span>Official bank login screen</span>
                   </span>
                   <span className="text-xs text-[#64748B] mt-1 block">
-                    Verified onlinesbi.sbi domain with safety notice
+                    Verified banking domain with safety notice
                   </span>
                 </button>
 
@@ -1104,21 +1143,24 @@ IMPORTANT STATIC LIMITATIONS:
 
             <div className="space-y-1.5">
               <div className="w-full bg-[#F1F5F9] h-1.5 rounded-full overflow-hidden">
-                <div className="h-full bg-[#1D4ED8] rounded-full w-2/3 animate-pulse" />
+                <div
+                  className="h-full bg-[#1D4ED8] rounded-full transition-all duration-300"
+                  style={{ width: `${Math.max(8, Math.min(100, uploadProgress))}%` }}
+                />
               </div>
               <p className="text-xs text-[#475569]">
-                {processingStatusText || 'Inspecting text, links, and banking brand cues...'}
+                {processingStatusText || 'Reading text locally and checking phishing signals...'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1 text-xs">
               <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
                 <span className="text-[#0F172A] font-medium block">1. Image check</span>
-                <span className="text-[#64748B]">In-memory format validation</span>
+                <span className="text-[#64748B]">Stays in browser memory</span>
               </div>
               <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
                 <span className="text-[#0F172A] font-medium block">2. Text extraction</span>
-                <span className="text-[#64748B]">Reading visible copy and URLs</span>
+                <span className="text-[#64748B]">Local browser OCR</span>
               </div>
               <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
                 <span className="text-[#0F172A] font-medium block">3. Bank registry</span>
