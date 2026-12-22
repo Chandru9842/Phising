@@ -14,13 +14,51 @@ import {
   setDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
+const firebaseConfig = {
+  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || '').trim(),
+  authDomain: (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '').trim(),
+  projectId: (import.meta.env.VITE_FIREBASE_PROJECT_ID || '').trim(),
+  storageBucket: (import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '').trim(),
+  messagingSenderId: (import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '').trim(),
+  appId: (import.meta.env.VITE_FIREBASE_APP_ID || '').trim(),
+};
+
+const REQUIRED_ENV_MAP = [
+  ['VITE_FIREBASE_API_KEY', firebaseConfig.apiKey],
+  ['VITE_FIREBASE_AUTH_DOMAIN', firebaseConfig.authDomain],
+  ['VITE_FIREBASE_PROJECT_ID', firebaseConfig.projectId],
+  ['VITE_FIREBASE_STORAGE_BUCKET', firebaseConfig.storageBucket],
+  ['VITE_FIREBASE_MESSAGING_SENDER_ID', firebaseConfig.messagingSenderId],
+  ['VITE_FIREBASE_APP_ID', firebaseConfig.appId],
+];
+
+export const missingFirebaseEnvVars = REQUIRED_ENV_MAP.filter(([, value]) => !value).map(
+  ([name]) => name
+);
+
+export const isFirebaseConfigured = missingFirebaseEnvVars.length === 0;
+
+const firestoreDatabaseId = (import.meta.env.VITE_FIREBASE_DATABASE_ID || '').trim();
+
+let app = null;
+export let db = null;
+export let auth = null;
+export let googleProvider = null;
+
+if (isFirebaseConfigured) {
+  app = initializeApp(firebaseConfig);
+  db = firestoreDatabaseId ? getFirestore(app, firestoreDatabaseId) : getFirestore(app);
+  auth = getAuth(app);
+  googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: 'select_account' });
+} else {
+  console.error(
+    `Firebase is not configured. Missing required Vite environment variables: ${missingFirebaseEnvVars.join(
+      ', '
+    )}`
+  );
+}
 
 export const OperationType = {
   CREATE: 'create',
@@ -35,13 +73,13 @@ export function handleFirestoreError(error, operationType, path) {
   const errInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: auth?.currentUser?.uid,
+      email: auth?.currentUser?.email,
+      emailVerified: auth?.currentUser?.emailVerified,
+      isAnonymous: auth?.currentUser?.isAnonymous,
+      tenantId: auth?.currentUser?.tenantId,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
+        auth?.currentUser?.providerData?.map((provider) => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],
@@ -55,6 +93,7 @@ export function handleFirestoreError(error, operationType, path) {
 
 // Startup connection check (non-blocking)
 async function testConnection() {
+  if (!db) return;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
@@ -66,19 +105,29 @@ async function testConnection() {
 testConnection();
 
 export async function signInWithGoogle() {
+  if (!isFirebaseConfigured || !auth || !googleProvider) {
+    throw new Error(
+      `Firebase sign-in is not configured. Missing: ${missingFirebaseEnvVars.join(', ')}`
+    );
+  }
   return signInWithPopup(auth, googleProvider);
 }
 
 export async function signOutUser() {
+  if (!auth) return;
   return signOut(auth);
 }
 
 export function subscribeToAuth(callback) {
+  if (!auth) {
+    callback(null);
+    return () => {};
+  }
   return onAuthStateChanged(auth, callback);
 }
 
 export async function getOrCreateUserAccess(user) {
-  if (!user?.uid || !user?.email) return null;
+  if (!db || !user?.uid || !user?.email) return null;
   const path = `users/${user.uid}`;
   const ref = doc(db, 'users', user.uid);
 

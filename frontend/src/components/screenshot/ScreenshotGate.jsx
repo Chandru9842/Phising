@@ -15,6 +15,8 @@ import {
   signInWithGoogle,
   signOutUser,
   getOrCreateUserAccess,
+  isFirebaseConfigured,
+  missingFirebaseEnvVars,
 } from '../../firebase';
 import { apiService } from '../../services/api';
 import ScreenshotUploader from './ScreenshotUploader';
@@ -153,30 +155,24 @@ export default function ScreenshotGate({ onScanComplete }) {
     setIsPaying(true);
     setPaymentStatusText('Creating secure order...');
 
-    const getFreshIdToken = async (forceRefresh = true) => {
-      if (typeof user.getIdToken !== 'function') return '';
-      try {
-        return await user.getIdToken(forceRefresh);
-      } catch (tokenErr) {
-        console.warn('Could not force-refresh Firebase ID token:', tokenErr);
-        if (forceRefresh) {
-          try {
-            return await user.getIdToken(false);
-          } catch (fallbackErr) {
-            console.warn('Could not read cached Firebase ID token:', fallbackErr);
-          }
-        }
-        return '';
+    const getFreshIdToken = async () => {
+      if (typeof user.getIdToken !== 'function') {
+        throw new Error('Sign-in token is unavailable. Please sign out and sign back in.');
       }
+      const token = await user.getIdToken(true);
+      if (!token) {
+        throw new Error('Could not refresh your sign-in session. Please sign in again.');
+      }
+      return token;
     };
 
     const callWithTokenRetry = async (requestFn) => {
-      const token = await getFreshIdToken(true);
+      const token = await getFreshIdToken();
       try {
         return await requestFn(token);
       } catch (err) {
         if (err?.response?.status === 401) {
-          const refreshedToken = await getFreshIdToken(true);
+          const refreshedToken = await getFreshIdToken();
           if (refreshedToken && refreshedToken !== token) {
             return await requestFn(refreshedToken);
           }
@@ -358,6 +354,19 @@ export default function ScreenshotGate({ onScanComplete }) {
           </p>
         </div>
 
+        {!isFirebaseConfigured && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex items-start space-x-2.5 text-xs text-[#92400E]"
+          >
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" />
+            <p className="leading-relaxed">
+              <strong>Sign-in not configured:</strong> Missing environment variables:{' '}
+              <code className="font-mono">{missingFirebaseEnvVars.join(', ')}</code>.
+            </p>
+          </div>
+        )}
+
         {authError && (
           <div
             role="alert"
@@ -371,7 +380,7 @@ export default function ScreenshotGate({ onScanComplete }) {
         <button
           type="button"
           onClick={handleGoogleSignIn}
-          disabled={isSigningIn}
+          disabled={isSigningIn || !isFirebaseConfigured}
           className="w-full py-3 px-4 rounded-lg bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-semibold text-sm flex items-center justify-center space-x-3 shadow-sm transition-colors disabled:opacity-60"
         >
           {isSigningIn ? (
