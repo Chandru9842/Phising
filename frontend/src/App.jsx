@@ -30,13 +30,6 @@ function TabLoadingFallback() {
 
 import { apiService } from './services/api';
 import {
-  subscribeToAuth,
-  signInWithGoogle,
-  getUserScanHistory,
-  syncScanHistoryToFirestore,
-  isFirebaseConfigured,
-} from './firebase';
-import {
   loadLocalHistory,
   saveLocalHistoryEntry,
   normalizeUrlScanRecord,
@@ -44,6 +37,15 @@ import {
   mergeHistoryRecords,
   markLocalEntriesSynced,
 } from './utils/localHistory';
+
+const HAS_FIREBASE_ENV = [
+  import.meta.env.VITE_FIREBASE_API_KEY,
+  import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  import.meta.env.VITE_FIREBASE_APP_ID,
+].every((v) => Boolean(String(v || '').trim()));
 
 export default function App() {
   const { t } = useTranslation();
@@ -68,6 +70,7 @@ export default function App() {
   const serverHistoryRef = React.useRef([]);
   const cloudHistoryRef = React.useRef([]);
   const authUserRef = React.useRef(null);
+  const firebaseModuleRef = React.useRef(null);
   const [stats, setStats] = useState({
     total_scans: 0,
     phishing_detected: 0,
@@ -101,15 +104,16 @@ export default function App() {
 
   const fetchHistory = React.useCallback(async (targetUser) => {
     const activeUser = targetUser !== undefined ? targetUser : authUserRef.current;
+    const fb = firebaseModuleRef.current;
     setIsLoadingHistory(true);
     try {
       const tasks = [apiService.getHistory(100)];
-      if (activeUser?.uid) {
-        tasks.push(getUserScanHistory(activeUser.uid, 100));
+      if (activeUser?.uid && fb?.getUserScanHistory) {
+        tasks.push(fb.getUserScanHistory(activeUser.uid, 100));
       }
       const [serverRecords, cloudRecords] = await Promise.all(tasks);
       serverHistoryRef.current = Array.isArray(serverRecords) ? serverRecords : [];
-      if (activeUser?.uid) {
+      if (activeUser?.uid && fb?.getUserScanHistory) {
         cloudHistoryRef.current = Array.isArray(cloudRecords) ? cloudRecords : [];
       } else {
         cloudHistoryRef.current = [];
@@ -190,64 +194,74 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!HAS_FIREBASE_ENV) return undefined;
     let active = true;
+    let unsubscribe = null;
 
-    const unsubscribe = subscribeToAuth(async (firebaseUser) => {
-      authUserRef.current = firebaseUser;
-      setAuthUser(firebaseUser);
+    import('./firebase')
+      .then((fb) => {
+        if (!active || !fb?.isFirebaseConfigured) return;
+        firebaseModuleRef.current = fb;
+        unsubscribe = fb.subscribeToAuth(async (firebaseUser) => {
+          authUserRef.current = firebaseUser;
+          setAuthUser(firebaseUser);
 
-      if (!firebaseUser) {
-        cloudHistoryRef.current = [];
-        rebuildMergedHistory();
-        return;
-      }
+          if (!firebaseUser) {
+            cloudHistoryRef.current = [];
+            rebuildMergedHistory();
+            return;
+          }
 
-      // Warm payment unlock status silently alongside cloud history merge on sign-in
-      if (typeof firebaseUser.getIdToken === 'function') {
-        firebaseUser
-          .getIdToken()
-          .then((token) => (token ? apiService.getPaymentStatus(token) : null))
-          .catch((err) => {
-            if (err?.response?.status === 401) {
-              return firebaseUser
-                .getIdToken(true)
-                .then((fresh) => (fresh ? apiService.getPaymentStatus(fresh) : null))
-                .catch(() => null);
-            }
-            return null;
-          });
-      }
+          // Warm payment unlock status silently alongside cloud history merge on sign-in
+          if (typeof firebaseUser.getIdToken === 'function') {
+            firebaseUser
+              .getIdToken()
+              .then((token) => (token ? apiService.getPaymentStatus(token) : null))
+              .catch((err) => {
+                if (err?.response?.status === 401) {
+                  return firebaseUser
+                    .getIdToken(true)
+                    .then((fresh) => (fresh ? apiService.getPaymentStatus(fresh) : null))
+                    .catch(() => null);
+                }
+                return null;
+              });
+          }
 
-      const localRecords = loadLocalHistory();
-      const cloudRecords = await getUserScanHistory(firebaseUser.uid, 100);
-      if (!active) return;
-      cloudHistoryRef.current = Array.isArray(cloudRecords) ? cloudRecords : [];
-      rebuildMergedHistory(localRecords);
+          const localRecords = loadLocalHistory();
+          const cloudRecords = await fb.getUserScanHistory(firebaseUser.uid, 100);
+          if (!active) return;
+          cloudHistoryRef.current = Array.isArray(cloudRecords) ? cloudRecords : [];
+          rebuildMergedHistory(localRecords);
 
-      // Best-effort sync of unsynced local URL/SMS scans into Firestore
-      const unsynced = localRecords.filter((item) => item && !item.synced);
-      if (unsynced.length > 0) {
-        const syncedIds = await syncScanHistoryToFirestore(firebaseUser.uid, unsynced);
-        if (syncedIds.length > 0) {
-          markLocalEntriesSynced(syncedIds);
-          if (active) {
-            const refreshedCloud = await getUserScanHistory(firebaseUser.uid, 100);
-            if (active) {
-              cloudHistoryRef.current = Array.isArray(refreshedCloud) ? refreshedCloud : [];
-              rebuildMergedHistory();
+          // Best-effort sync of unsynced local URL/SMS scans into Firestore
+          const unsynced = localRecords.filter((item) => item && !item.synced);
+          if (unsynced.length > 0) {
+            const syncedIds = await fb.syncScanHistoryToFirestore(firebaseUser.uid, unsynced);
+            if (syncedIds.length > 0) {
+              markLocalEntriesSynced(syncedIds);
+              if (active) {
+                const refreshedCloud = await fb.getUserScanHistory(firebaseUser.uid, 100);
+                if (active) {
+                  cloudHistoryRef.current = Array.isArray(refreshedCloud) ? refreshedCloud : [];
+                  rebuildMergedHistory();
+                }
+              }
             }
           }
-        }
-      }
 
-      if (active) {
-        fetchHistory(firebaseUser);
-      }
-    });
+          if (active) {
+            fetchHistory(firebaseUser);
+          }
+        });
+      })
+      .catch((err) => {
+        console.warn('Unable to initialize optional cloud sync:', err?.message || err);
+      });
 
     return () => {
       active = false;
-      unsubscribe();
+      if (typeof unsubscribe === 'function') unsubscribe();
     };
   }, [fetchHistory, rebuildMergedHistory]);
 
@@ -263,8 +277,9 @@ export default function App() {
     rebuildMergedHistory(updatedLocal);
 
     const activeUser = authUserRef.current;
-    if (activeUser?.uid) {
-      syncScanHistoryToFirestore(activeUser.uid, [entry]).then((syncedIds) => {
+    const fb = firebaseModuleRef.current;
+    if (activeUser?.uid && fb?.syncScanHistoryToFirestore) {
+      fb.syncScanHistoryToFirestore(activeUser.uid, [entry]).then((syncedIds) => {
         if (syncedIds.length > 0) {
           markLocalEntriesSynced(syncedIds);
         }
@@ -273,8 +288,11 @@ export default function App() {
   }, [rebuildMergedHistory]);
 
   const handleSignInForSync = async () => {
+    if (!HAS_FIREBASE_ENV) return;
     try {
-      await signInWithGoogle();
+      const fb = firebaseModuleRef.current || (await import('./firebase'));
+      firebaseModuleRef.current = fb;
+      await fb.signInWithGoogle();
     } catch (err) {
       console.error('Google sign-in for history sync failed:', err);
     }
@@ -440,7 +458,7 @@ export default function App() {
                   onSelectSmsForScan={handleQuickScanSms}
                   onSelectScreenshotForScan={() => setActiveTab('screenshot')}
                   authUser={authUser}
-                  isCloudSyncEnabled={isFirebaseConfigured}
+                  isCloudSyncEnabled={HAS_FIREBASE_ENV}
                   onSignInForSync={handleSignInForSync}
                 />
               )}

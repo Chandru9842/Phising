@@ -58,10 +58,10 @@ if (isFirebaseConfigured) {
   googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: 'select_account' });
 } else {
-  console.error(
+  console.warn(
     `Firebase is not configured. Missing required Vite environment variables: ${missingFirebaseEnvVars.join(
       ', '
-    )}`
+    )}. Anonymous URL/SMS scanning and local Scan History remain available.`
   );
 }
 

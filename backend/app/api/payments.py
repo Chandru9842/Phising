@@ -15,7 +15,7 @@ logger = logging.getLogger("phishshield.payments")
 router = APIRouter(prefix="/payments", tags=["Payments"])
 
 DEFAULT_PAYMENT_AMOUNT_PAISE = 25000  # ₹250.00
-DEFAULT_FIRESTORE_DATABASE_ID = "ai-studio-phising-f6dd2ad0-0ead-40de-bcea-b36cdf114768"
+DEFAULT_FIRESTORE_DATABASE_ID = "(default)"
 UID_PATTERN = re.compile(r"^[a-zA-Z0-9_\-]{1,128}$")
 ID_PATTERN = re.compile(r"^[a-zA-Z0-9_\-]{4,128}$")
 SIGNATURE_PATTERN = re.compile(r"^[a-fA-F0-9]{64}$")
@@ -53,6 +53,7 @@ class VerifyPaymentResponse(BaseModel):
 
 
 class PaymentStatusResponse(BaseModel):
+    is_paid: bool
     unlocked: bool
 
 
@@ -333,16 +334,15 @@ def get_payment_status(
 
     _, db = _init_firebase_admin()
     try:
-        from firebase_admin import firestore
-
+        # 1. Primary lookup: Firestore (default) -> users/{firebase_uid}
         user_ref = db.collection("users").document(uid)
         snap = user_ref.get()
         if snap.exists:
             data = snap.to_dict() or {}
-            if _is_record_unlocked(data):
-                return PaymentStatusResponse(unlocked=True)
+            if data.get("is_paid") is True or data.get("unlocked") is True:
+                return PaymentStatusResponse(is_paid=True, unlocked=True)
 
-        # Fallback: match existing paid records by verified email so prior payments stay linked.
+        # 2. Read-only fallback: match existing paid records by verified email without altering schema.
         if normalized_email and email_verified:
             emails_to_check = [normalized_email]
             if raw_email and raw_email != normalized_email:
@@ -351,39 +351,8 @@ def get_payment_status(
             for email_candidate in emails_to_check:
                 for doc_snap in _query_users_by_email(db, email_candidate):
                     doc_data = doc_snap.to_dict() or {}
-                    if _is_record_unlocked(doc_data):
-                        payment_id = (
-                            doc_data.get("payment_id")
-                            or doc_data.get("razorpay_payment_id")
-                            or ""
-                        )
-                        order_id = (
-                            doc_data.get("order_id")
-                            or doc_data.get("razorpay_order_id")
-                            or ""
-                        )
-                        backfill = {
-                            "uid": uid,
-                            "email": normalized_email,
-                            "unlocked": True,
-                            "is_paid": True,
-                            "updatedAt": firestore.SERVER_TIMESTAMP,
-                        }
-                        if payment_id:
-                            backfill["payment_id"] = payment_id
-                            backfill["razorpay_payment_id"] = payment_id
-                        if order_id:
-                            backfill["order_id"] = order_id
-                            backfill["razorpay_order_id"] = order_id
-                        try:
-                            user_ref.set(backfill, merge=True)
-                        except Exception as backfill_exc:
-                            logger.warning(
-                                "Could not backfill unlock record for uid=%s: %s",
-                                uid,
-                                backfill_exc,
-                            )
-                        return PaymentStatusResponse(unlocked=True)
+                    if doc_data.get("is_paid") is True or doc_data.get("unlocked") is True:
+                        return PaymentStatusResponse(is_paid=True, unlocked=True)
     except HTTPException:
         raise
     except Exception as exc:
@@ -393,7 +362,7 @@ def get_payment_status(
             detail="Unable to verify your Screenshot Scanner access right now. Please try again.",
         )
 
-    return PaymentStatusResponse(unlocked=False)
+    return PaymentStatusResponse(is_paid=False, unlocked=False)
 
 
 @router.post("/create-order", response_model=CreateOrderResponse)

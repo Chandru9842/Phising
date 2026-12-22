@@ -144,7 +144,7 @@ export default function ScreenshotGate({ onScanComplete }) {
         }
       }
 
-      const unlocked = statusRes?.unlocked === true;
+      const unlocked = statusRes?.is_paid === true || statusRes?.unlocked === true;
       writeUnlockCache(firebaseUser.uid, unlocked);
 
       if (isActive()) {
