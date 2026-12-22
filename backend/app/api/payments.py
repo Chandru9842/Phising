@@ -102,6 +102,10 @@ def _init_firebase_admin():
         try:
             if sa_json:
                 cred_dict = json.loads(sa_json)
+                if not isinstance(cred_dict, dict):
+                    raise ValueError("FIREBASE_SERVICE_ACCOUNT_JSON must be a JSON object.")
+                if isinstance(cred_dict.get("private_key"), str):
+                    cred_dict["private_key"] = cred_dict["private_key"].replace("\\n", "\n")
                 cred = credentials.Certificate(cred_dict)
                 _firebase_app = firebase_admin.initialize_app(cred, options)
             elif cred_path:
@@ -136,6 +140,14 @@ def _init_firebase_admin():
     return _firebase_app, _firestore_client
 
 
+def _verify_id_token_with_skew(fb_auth, token: str, app_instance):
+    try:
+        return fb_auth.verify_id_token(token, app=app_instance, clock_skew_seconds=60)
+    except TypeError:
+        # Older firebase-admin versions do not accept clock_skew_seconds.
+        return fb_auth.verify_id_token(token, app=app_instance)
+
+
 def _verify_optional_bearer_uid(authorization: Optional[str], expected_uid: str) -> None:
     if not authorization:
         return
@@ -151,16 +163,77 @@ def _verify_optional_bearer_uid(authorization: Optional[str], expected_uid: str)
             detail="Missing Firebase ID token.",
         )
     app_instance, _ = _init_firebase_admin()
+    project_id = getattr(app_instance, "project_id", None) or "unknown"
     try:
         from firebase_admin import auth as fb_auth
+    except ImportError as exc:
+        logger.error("firebase_admin.auth is unavailable: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication verification service is unavailable on the server.",
+        )
 
-        decoded = fb_auth.verify_id_token(token, app=app_instance)
-    except Exception as exc:
-        logger.warning("Firebase ID token verification failed: %s", exc)
+    expired_err = getattr(fb_auth, "ExpiredIdTokenError", ())
+    revoked_err = getattr(fb_auth, "RevokedIdTokenError", ())
+    cert_err = getattr(fb_auth, "CertificateFetchError", ())
+    invalid_err = getattr(fb_auth, "InvalidIdTokenError", ())
+
+    try:
+        decoded = _verify_id_token_with_skew(fb_auth, token, app_instance)
+    except expired_err as exc:
+        logger.warning("Firebase ID token expired (project=%s): %s", project_id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Your sign-in session expired. Please try again or sign out and sign back in.",
+        )
+    except revoked_err as exc:
+        logger.warning("Firebase ID token revoked (project=%s): %s", project_id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Your sign-in session was revoked. Please sign out and sign back in.",
+        )
+    except cert_err as exc:
+        logger.error("Firebase public certificate fetch failed (project=%s): %s", project_id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to verify sign-in session right now. Please try again shortly.",
+        )
+    except invalid_err as exc:
+        msg = str(exc)
+        msg_lower = msg.lower()
+        logger.warning("Firebase ID token invalid (project=%s): %s", project_id, msg)
+        if any(marker in msg_lower for marker in ("aud", "audience", "iss", "issuer", "project")):
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Account verification failed: backend Firebase project configuration does not match the sign-in project.",
+            )
+        if "used too early" in msg_lower:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Server clock skew rejected your sign-in token. Please try again in a moment.",
+            )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired sign-in session. Please sign in again.",
         )
+    except ValueError as exc:
+        logger.error("Firebase Admin auth misconfiguration (project=%s): %s", project_id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Firebase Admin credentials or project ID are not properly configured on the server.",
+        )
+    except Exception as exc:
+        logger.error(
+            "Unexpected error verifying Firebase ID token (project=%s, type=%s): %s",
+            project_id,
+            type(exc).__name__,
+            exc,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unable to verify sign-in session right now. Please try again shortly.",
+        )
+
     if decoded.get("uid") != expected_uid:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

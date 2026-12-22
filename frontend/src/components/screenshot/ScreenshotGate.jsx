@@ -153,18 +153,45 @@ export default function ScreenshotGate({ onScanComplete }) {
     setIsPaying(true);
     setPaymentStatusText('Creating secure order...');
 
-    let idToken = '';
-    try {
-      idToken = typeof user.getIdToken === 'function' ? await user.getIdToken() : '';
-    } catch (tokenErr) {
-      console.warn('Could not fetch Firebase ID token:', tokenErr);
-    }
+    const getFreshIdToken = async (forceRefresh = true) => {
+      if (typeof user.getIdToken !== 'function') return '';
+      try {
+        return await user.getIdToken(forceRefresh);
+      } catch (tokenErr) {
+        console.warn('Could not force-refresh Firebase ID token:', tokenErr);
+        if (forceRefresh) {
+          try {
+            return await user.getIdToken(false);
+          } catch (fallbackErr) {
+            console.warn('Could not read cached Firebase ID token:', fallbackErr);
+          }
+        }
+        return '';
+      }
+    };
+
+    const callWithTokenRetry = async (requestFn) => {
+      const token = await getFreshIdToken(true);
+      try {
+        return await requestFn(token);
+      } catch (err) {
+        if (err?.response?.status === 401) {
+          const refreshedToken = await getFreshIdToken(true);
+          if (refreshedToken && refreshedToken !== token) {
+            return await requestFn(refreshedToken);
+          }
+        }
+        throw err;
+      }
+    };
 
     let order;
     try {
-      order = await apiService.createPaymentOrder(
-        { uid: user.uid, email: user.email || '' },
-        idToken
+      order = await callWithTokenRetry((token) =>
+        apiService.createPaymentOrder(
+          { uid: user.uid, email: user.email || '' },
+          token
+        )
       );
     } catch (err) {
       console.error('Failed to create Razorpay order:', err);
@@ -226,14 +253,16 @@ export default function ScreenshotGate({ onScanComplete }) {
           setIsPaying(true);
           setPaymentStatusText('Verifying payment...');
           try {
-            const verification = await apiService.verifyPayment(
-              {
-                uid: user.uid,
-                razorpay_order_id: razorpayOrderId,
-                razorpay_payment_id: razorpayPaymentId,
-                razorpay_signature: razorpaySignature,
-              },
-              idToken
+            const verification = await callWithTokenRetry((token) =>
+              apiService.verifyPayment(
+                {
+                  uid: user.uid,
+                  razorpay_order_id: razorpayOrderId,
+                  razorpay_payment_id: razorpayPaymentId,
+                  razorpay_signature: razorpaySignature,
+                },
+                token
+              )
             );
 
             if (verification?.is_paid === true) {
