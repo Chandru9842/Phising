@@ -16,13 +16,13 @@ export default function ThreatMapPreview({ history = [], stats = null, onTrySamp
       if (stats && stats.total_scans > 0) {
         const fallback = [];
         if (stats.phishing_detected > 0) {
-          fallback.push({ name: 'Phishing threats', count: stats.phishing_detected, fill: '#DC2626' });
+          fallback.push({ name: 'Phishing threats', count: stats.phishing_detected, fill: 'var(--danger)' });
         }
         if (stats.brand_impersonations > 0) {
-          fallback.push({ name: 'Brand impersonation', count: stats.brand_impersonations, fill: '#991B1B' });
+          fallback.push({ name: 'Brand impersonation', count: stats.brand_impersonations, fill: 'var(--danger-text)' });
         }
         if (stats.safe_scans > 0) {
-          fallback.push({ name: 'Safe verified', count: stats.safe_scans, fill: '#059669' });
+          fallback.push({ name: 'Safe verified', count: stats.safe_scans, fill: 'var(--safe)' });
         }
         return fallback;
       }
@@ -60,25 +60,25 @@ export default function ThreatMapPreview({ history = [], stats = null, onTrySamp
 
     const breakdown = [];
     if (impersonationCount > 0) {
-      breakdown.push({ name: 'Brand impersonation', count: impersonationCount, fill: '#991B1B' });
+      breakdown.push({ name: 'Brand impersonation', count: impersonationCount, fill: 'var(--danger-text)' });
     }
     if (screenshotPhishCount > 0) {
-      breakdown.push({ name: 'Screenshot threats', count: screenshotPhishCount, fill: '#D97706' });
+      breakdown.push({ name: 'Screenshot threats', count: screenshotPhishCount, fill: 'var(--warn)' });
     }
     if (smishingCount > 0) {
-      breakdown.push({ name: 'SMS scam lures', count: smishingCount, fill: '#1D4ED8' });
+      breakdown.push({ name: 'SMS scam lures', count: smishingCount, fill: 'var(--accent)' });
     }
     if (urlPhishingCount > 0) {
-      breakdown.push({ name: 'Phishing links', count: urlPhishingCount, fill: '#DC2626' });
+      breakdown.push({ name: 'Phishing links', count: urlPhishingCount, fill: 'var(--danger)' });
     }
     if (suspiciousCount > 0) {
-      breakdown.push({ name: 'Suspicious links', count: suspiciousCount, fill: '#D97706' });
+      breakdown.push({ name: 'Suspicious links', count: suspiciousCount, fill: 'var(--warn)' });
     }
     if (unconfirmedCount > 0) {
-      breakdown.push({ name: 'Unconfirmed', count: unconfirmedCount, fill: '#64748B' });
+      breakdown.push({ name: 'Unconfirmed', count: unconfirmedCount, fill: 'var(--text-muted)' });
     }
     if (safeCount > 0) {
-      breakdown.push({ name: 'Safe verified', count: safeCount, fill: '#059669' });
+      breakdown.push({ name: 'Safe verified', count: safeCount, fill: 'var(--safe)' });
     }
 
     return breakdown;
@@ -87,17 +87,17 @@ export default function ThreatMapPreview({ history = [], stats = null, onTrySamp
   const totalCalculated = threatData.reduce((acc, curr) => acc + curr.count, 0);
 
   return (
-    <div className="p-6 rounded-lg bg-white border border-[#E2E8F0] flex flex-col justify-between">
+    <div className="p-6 rounded-lg bg-surface border border-line flex flex-col justify-between">
       <div>
         <div className="flex items-baseline justify-between gap-4 mb-1">
-          <h2 className="text-base font-heading font-semibold text-[#0F172A]">
+          <h2 className="text-base font-heading font-semibold text-ink-primary">
             Scan Breakdown
           </h2>
-          <span className="text-xs text-[#64748B] tabular-nums shrink-0">
+          <span className="text-xs font-mono text-ink-muted tabular-nums shrink-0">
             {totalCalculated > 0 ? `${totalCalculated} analyzed` : 'No scans recorded'}
           </span>
         </div>
-        <p className="text-sm text-[#475569] mb-4">
+        <p className="text-sm text-ink-secondary mb-4">
           Distribution of links, SMS messages, and screenshots checked in PhishShield.
         </p>
 
@@ -111,28 +111,28 @@ export default function ThreatMapPreview({ history = [], stats = null, onTrySamp
               >
                 <XAxis
                   type="number"
-                  stroke="#94A3B8"
-                  fontSize={12}
+                  stroke="var(--text-muted)"
+                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
                   allowDecimals={false}
                 />
                 <YAxis
                   dataKey="name"
                   type="category"
-                  stroke="#475569"
-                  fontSize={12}
+                  stroke="var(--text-secondary)"
+                  tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
                   width={136}
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: 'rgba(15, 23, 42, 0.04)' }}
+                  cursor={{ fill: 'var(--bg-surface-muted)' }}
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
                       const data = payload[0].payload;
                       const percentage = totalCalculated > 0 ? ((data.count / totalCalculated) * 100).toFixed(1) : 0;
                       return (
-                        <div className="p-3 rounded-md bg-white border border-[#E2E8F0] shadow-md text-xs space-y-1">
-                          <p className="text-[#0F172A] font-semibold">{data.name}</p>
-                          <p className="text-[#475569] tabular-nums">
+                        <div className="p-3 rounded-md bg-surface border border-line-strong text-xs space-y-1">
+                          <p className="text-ink-primary font-semibold">{data.name}</p>
+                          <p className="text-ink-secondary font-mono tabular-nums">
                             {data.count} scans ({percentage}%)
                           </p>
                         </div>
@@ -150,10 +150,10 @@ export default function ThreatMapPreview({ history = [], stats = null, onTrySamp
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className="py-10 px-4 flex flex-col items-center justify-center rounded-lg bg-[#F8FAFC] text-center space-y-3">
+          <div className="py-10 px-4 flex flex-col items-center justify-center rounded-md bg-surface-subtle border border-line text-center space-y-3">
             <div className="space-y-1">
-              <p className="text-sm font-medium text-[#0F172A]">No scan activity yet</p>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-sm font-medium text-ink-primary">No scan activity yet</p>
+              <p className="text-xs text-ink-muted">
                 Run a link, SMS, or screenshot check to populate your summary.
               </p>
             </div>

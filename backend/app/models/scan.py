@@ -6,6 +6,7 @@ class ScanRecord(Base):
     __tablename__ = "scan_records"
 
     id = Column(Integer, primary_key=True, index=True)
+    owner_uid = Column(String(128), nullable=True, index=True) # Authenticated Firebase UID or admin:<id>
     scan_type = Column(String(50), nullable=False, index=True) # "url", "sms", "screenshot"
     target_input = Column(Text, nullable=False) # The URL or SMS text
     risk_score = Column(Float, nullable=True) # 0.0 to 100.0 or None when insufficient evidence

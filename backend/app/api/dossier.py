@@ -3,6 +3,7 @@ Threat Dossier Export Endpoints (PDF & Structured JSON)
 Protected by RBAC: Requires Analyst or Administrator role.
 """
 
+import logging
 from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,8 @@ from app.models.user import User, UserRole
 from app.core.auth import require_role
 from app.services.dossier_export import generate_threat_dossier_json, generate_threat_dossier_pdf
 from app.services.audit_service import record_audit_event
+
+logger = logging.getLogger("phishshield.api.dossier")
 
 router = APIRouter(prefix="/dossier", tags=["Threat Dossier Export"])
 
@@ -64,9 +67,10 @@ def export_dossier_pdf(
     try:
         pdf_bytes = generate_threat_dossier_pdf(scan)
     except Exception as exc:
+        logger.error(f"Failed to generate threat dossier PDF for scan_id={scan_id}: {exc}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate threat dossier PDF: {exc}"
+            detail="Failed to generate threat dossier PDF. Please try again."
         )
 
     client_ip = request.client.host if request.client else "127.0.0.1"

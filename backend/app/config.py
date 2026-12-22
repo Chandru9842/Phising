@@ -1,7 +1,8 @@
 import os
+import secrets
 from typing import List, Union, Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 
 DEFAULT_CORS_ORIGINS = [
     "https://phising-two-chi.vercel.app",
@@ -60,9 +61,10 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
         "http://localhost:3000",
     ]
-    SECRET_KEY: str = "phishshield-default-dev-secret-key"
+    SECRET_KEY: str = ""
     GEMINI_API_KEY: str = ""
     ADMIN_INITIAL_PASSWORD: Optional[str] = None
+    ADMIN_SETUP_TOKEN: Optional[str] = None
     PBKDF2_ITERATIONS: int = 600000
     LOGIN_RATE_LIMIT_MAX_ATTEMPTS: int = 5
     LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = 60
@@ -76,6 +78,13 @@ class Settings(BaseSettings):
     @field_validator("CORS_ORIGINS", mode="before")
     def assemble_cors_origins(cls, v):
         return _normalize_origin_list(v)
+
+    @model_validator(mode="after")
+    def ensure_dev_secret_key(self):
+        if not (self.SECRET_KEY or "").strip():
+            if (self.ENVIRONMENT or "").lower() != "production":
+                self.SECRET_KEY = secrets.token_hex(32)
+        return self
 
     model_config = SettingsConfigDict(
         case_sensitive=True,

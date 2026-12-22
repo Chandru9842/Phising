@@ -8,30 +8,30 @@ export default function MetricCard({
   trend
 }) {
   const colorStyles = {
-    charcoal: 'text-[#0F172A]',
-    blue: 'text-[#0F172A]',
-    cyan: 'text-[#0F172A]',
-    emerald: 'text-[#065F46]',
-    rose: 'text-[#991B1B]',
-    amber: 'text-[#0F172A]',
-    indigo: 'text-[#0F172A]',
+    charcoal: 'text-ink-primary',
+    blue: 'text-ink-primary',
+    cyan: 'text-ink-primary',
+    emerald: 'text-verdict-safeText',
+    rose: 'text-verdict-dangerText',
+    amber: 'text-verdict-warnText',
+    indigo: 'text-ink-primary',
   };
 
   const valueColor = colorStyles[color] || colorStyles.charcoal;
 
   return (
-    <div className="p-5 rounded-lg bg-white border border-[#E2E8F0] transition-colors">
+    <div className="p-5 rounded-lg bg-surface border border-line transition-colors">
       <div className="min-w-0">
-        <p className="text-[13px] font-medium text-[#475569] mb-2 truncate">
+        <p className="text-[13px] font-medium text-ink-secondary mb-2 truncate">
           {title}
         </p>
         <p className={`text-[28px] leading-tight font-heading font-bold tracking-tight tabular-nums ${valueColor}`}>
           {value}
         </p>
         {subtext && (
-          <p className="text-xs text-[#64748B] mt-2 flex items-center gap-1.5 truncate">
+          <p className="text-xs text-ink-muted mt-2 flex items-center gap-1.5 truncate">
             {trend && (
-              <span className="text-xs font-semibold text-[#065F46] tabular-nums shrink-0">
+              <span className="text-xs font-semibold text-verdict-safeText tabular-nums shrink-0">
                 {trend}
               </span>
             )}

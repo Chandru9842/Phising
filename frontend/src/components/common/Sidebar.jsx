@@ -87,7 +87,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 h-screen md:sticky md:top-14 md:h-[calc(100vh-3.5rem)] z-40 w-60 bg-white border-r border-[#E2E8F0] flex flex-col justify-between py-5 px-3 shrink-0 overflow-y-auto transition-transform duration-150 ease-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 h-screen md:sticky md:top-14 md:h-[calc(100vh-3.5rem)] z-40 w-60 bg-surface border-r border-line flex flex-col justify-between py-5 px-3 shrink-0 overflow-y-auto transition-transform duration-150 ease-out md:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
@@ -101,15 +101,15 @@ export default function Sidebar({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors text-left ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isActive
-                    ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
-                    : 'text-[#475569] font-medium hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                    ? 'bg-accent-subtle text-accent font-semibold'
+                    : 'text-ink-secondary font-medium hover:text-ink-primary hover:bg-surface-muted'
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    isActive ? 'text-[#1D4ED8]' : 'text-[#64748B]'
+                    isActive ? 'text-accent' : 'text-ink-muted'
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -118,7 +118,7 @@ export default function Sidebar({
           })}
         </nav>
 
-        <div className="space-y-3 pt-4 border-t border-[#E2E8F0] shrink-0">
+        <div className="space-y-3 pt-4 border-t border-line shrink-0">
           <div className="space-y-0.5">
             {legalLinks.map((link) => {
               const Icon = link.icon;
@@ -128,10 +128,10 @@ export default function Sidebar({
                   key={link.id}
                   type="button"
                   onClick={() => handleLegalSelect(link.id)}
-                  className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-colors text-left ${
+                  className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     isActive
-                      ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
-                      : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                      ? 'bg-accent-subtle text-accent font-semibold'
+                      : 'text-ink-muted hover:text-ink-primary hover:bg-surface-muted'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -141,7 +141,7 @@ export default function Sidebar({
             })}
           </div>
 
-          <p className="px-3 text-xs text-[#64748B] leading-snug">
+          <p className="px-3 text-xs text-ink-muted leading-snug">
             {`${bankCount} RBI-listed banks covered`}
           </p>
         </div>

@@ -2,9 +2,11 @@
 Authentication Endpoints & Session Management
 """
 
+import os
+import hmac
 import datetime
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi import APIRouter, Depends, HTTPException, status, Request, Header
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -165,11 +167,35 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
 
 
 @router.post("/setup-admin", summary="Bootstrap initial Administrator if system has 0 admins")
-def setup_initial_admin(payload: SetupAdminRequest, request: Request, db: Session = Depends(get_db)):
+def setup_initial_admin(
+    payload: SetupAdminRequest,
+    request: Request,
+    x_setup_token: Optional[str] = Header(default=None, alias="X-Setup-Token"),
+    db: Session = Depends(get_db),
+):
     """
     Allows bootstrapping the first Administrator if no admin accounts exist.
+    In production, requires an X-Setup-Token header matching ADMIN_SETUP_TOKEN (fail-closed if unset).
     Enforces minimum 12 characters in production, 8 in development.
     """
+    is_prod = getattr(settings, "ENVIRONMENT", "").lower() == "production"
+    if is_prod:
+        expected_setup_token = (
+            os.getenv("ADMIN_SETUP_TOKEN")
+            or getattr(settings, "ADMIN_SETUP_TOKEN", None)
+            or ""
+        ).strip()
+        provided_token = (x_setup_token or "").strip()
+        if (
+            not expected_setup_token
+            or not provided_token
+            or not hmac.compare_digest(expected_setup_token, provided_token)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Admin setup is disabled in production without a valid setup token.",
+            )
+
     client_ip = request.client.host if request.client else "127.0.0.1"
     admin_count = db.query(User).filter(User.role == UserRole.ADMINISTRATOR).count()
     if admin_count > 0:
@@ -178,7 +204,6 @@ def setup_initial_admin(payload: SetupAdminRequest, request: Request, db: Sessio
             detail="Administrator account already exists. Contact existing administrator for access."
         )
 
-    is_prod = getattr(settings, "ENVIRONMENT", "").lower() == "production"
     min_len = 12 if is_prod else 8
     if len(payload.password) < min_len:
         raise HTTPException(

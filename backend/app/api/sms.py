@@ -12,9 +12,9 @@ from app.models.scan import ScanRecord
 from app.ml.sms.predict_sms import (
     scan_sms_comprehensive,
     get_sms_classifier,
-    DEFAULT_SMS_MODEL_PATH
 )
 from app.schemas.sms_scan import SMSScanRequest, SMSScanResponse
+from app.api.urls import _resolve_optional_owner_uid
 from app.core.localization import (
     normalize_language_code,
     get_localized_directive,
@@ -31,6 +31,7 @@ router = APIRouter(prefix="/sms", tags=["SMS Smishing Scanner"])
 def scan_sms_endpoint(
     payload: SMSScanRequest,
     accept_language: Optional[str] = Header(None, alias="Accept-Language"),
+    authorization: Optional[str] = Header(None, alias="Authorization"),
     db: Session = Depends(get_db)
 ):
     """
@@ -49,16 +50,19 @@ def scan_sms_endpoint(
         result = scan_sms_comprehensive(raw_message)
     except FileNotFoundError as e:
         logger.error(f"SMS scanning failed due to missing model: {e}")
-        raise HTTPException(status_code=503, detail=str(e))
+        raise HTTPException(status_code=503, detail="SMS scanning model is temporarily unavailable.")
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         logger.error(f"Unexpected error during SMS scan: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Internal scan failure: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal scan failure. Please try again.")
+
+    owner_uid = _resolve_optional_owner_uid(authorization, db)
 
     # Persist audit record to SQLite database
     try:
         record = ScanRecord(
+            owner_uid=owner_uid,
             scan_type="sms",
             target_input=raw_message,
             risk_score=result["composite_risk_score"],
@@ -106,11 +110,11 @@ def get_sms_model_diagnostics():
         classifier = get_sms_classifier()
         return {
             "status": "ready",
-            "model_path": DEFAULT_SMS_MODEL_PATH,
             "metadata": classifier.metadata,
         }
     except FileNotFoundError as e:
+        logger.error(f"SMS model diagnostics unavailable: {e}")
         return {
             "status": "not_trained",
-            "message": str(e),
+            "message": "SMS scanning model is currently unavailable.",
         }

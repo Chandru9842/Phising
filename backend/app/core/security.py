@@ -26,22 +26,31 @@ _DUMMY_SALT = "00000000000000000000000000000000"
 _DUMMY_KEY = hashlib.pbkdf2_hmac("sha256", b"dummy_password_timing_pad", _DUMMY_SALT.encode("utf-8"), 50000).hex()
 
 
+WEAK_SECRET_BLOCKLIST = {
+    "phishshield-default-dev-secret-key",
+    "phishshield-production-secure-cluster-key-minimum-32chars",
+    "secret",
+    "changeme",
+    "admin",
+}
+
+
 def validate_production_secret() -> None:
     """
     Guards production deployment against default, weak, or missing JWT signing secrets.
     Raises RuntimeError if insecure configuration is detected in production mode.
     """
     if getattr(settings, "ENVIRONMENT", "").lower() == "production":
-        secret = getattr(settings, "SECRET_KEY", "")
+        secret = (getattr(settings, "SECRET_KEY", "") or "").strip()
         if (
             not secret
-            or secret in ("phishshield-default-dev-secret-key", "secret", "changeme", "admin")
+            or secret in WEAK_SECRET_BLOCKLIST
             or len(secret) < 32
         ):
             raise RuntimeError(
                 "CRITICAL SECURITY CONFIGURATION ERROR: In production environment, "
                 "SECRET_KEY must be a cryptographically secure value with at least 32 characters. "
-                "Default development secret keys are strictly prohibited."
+                "Default or previously leaked secret keys are strictly prohibited."
             )
 
 

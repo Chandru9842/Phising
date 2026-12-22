@@ -29,7 +29,7 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 600,
-    sourcemap: true,
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {

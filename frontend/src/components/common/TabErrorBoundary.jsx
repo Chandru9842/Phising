@@ -111,12 +111,12 @@ export default class TabErrorBoundary extends React.Component {
     if (this.state.isReloading) {
       return (
         <div className="cyber-card p-8 sm:p-10 flex flex-col items-center justify-center text-center space-y-3">
-          <Loader2 className="w-6 h-6 text-[#1D4ED8] animate-spin" />
+          <Loader2 className="w-6 h-6 text-accent animate-spin" />
           <div className="space-y-1">
-            <h3 className="text-sm font-semibold text-[#0F172A]">
+            <h3 className="text-sm font-semibold text-ink-primary">
               Updating PhishShield
             </h3>
-            <p className="text-xs text-[#475569]">
+            <p className="text-xs text-ink-secondary">
               A newer version was deployed. Refreshing automatically...
             </p>
           </div>
@@ -127,16 +127,16 @@ export default class TabErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="cyber-card p-6 sm:p-8 text-center space-y-4">
-          <div className="w-11 h-11 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] flex items-center justify-center mx-auto">
+          <div className="w-11 h-11 rounded-md bg-verdict-dangerBg border border-verdict-dangerBorder text-verdict-danger flex items-center justify-center mx-auto">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-[#0F172A]">
+            <h3 className="text-base font-bold text-ink-primary">
               {this.state.isChunkError
                 ? 'A newer version of this page is available'
                 : 'Something went wrong in this view'}
             </h3>
-            <p className="text-xs text-[#475569] font-mono break-all max-w-lg mx-auto">
+            <p className="text-xs text-ink-secondary font-mono break-all max-w-lg mx-auto">
               {this.state.isChunkError
                 ? 'Please reload the page to load the latest update.'
                 : this.state.errorMessage || 'Unexpected rendering error.'}

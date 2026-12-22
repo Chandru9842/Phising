@@ -19,9 +19,9 @@ const PrivacyDisclaimerView = React.lazy(() => import('./components/common/Priva
 function TabLoadingFallback() {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-center justify-center min-h-[320px] space-y-3 bg-white rounded-lg border border-[#E2E8F0] p-8">
-      <div className="w-6 h-6 border-2 border-[#E2E8F0] border-t-[#1D4ED8] rounded-full animate-spin" />
-      <span className="text-sm text-[#475569]">
+    <div className="flex flex-col items-center justify-center min-h-[320px] space-y-3 bg-surface rounded-lg border border-line p-8">
+      <div className="w-6 h-6 border-2 border-line border-t-accent rounded-full animate-spin" />
+      <span className="text-sm text-ink-secondary">
         {t('common.loading', {}, 'Loading...')}
       </span>
     </div>
@@ -107,17 +107,26 @@ export default function App() {
     const fb = firebaseModuleRef.current;
     setIsLoadingHistory(true);
     try {
-      const tasks = [apiService.getHistory(100)];
-      if (activeUser?.uid && fb?.getUserScanHistory) {
-        tasks.push(fb.getUserScanHistory(activeUser.uid, 100));
+      let idToken = null;
+      if (activeUser && typeof activeUser.getIdToken === 'function') {
+        try {
+          idToken = await activeUser.getIdToken();
+        } catch (tokenErr) {
+          console.warn('Unable to retrieve Firebase ID token for history:', tokenErr?.message || tokenErr);
+        }
       }
-      const [serverRecords, cloudRecords] = await Promise.all(tasks);
+
+      const serverPromise = idToken
+        ? apiService.getHistory(100, {}, idToken)
+        : Promise.resolve([]);
+      const cloudPromise =
+        activeUser?.uid && fb?.getUserScanHistory
+          ? fb.getUserScanHistory(activeUser.uid, 100)
+          : Promise.resolve([]);
+
+      const [serverRecords, cloudRecords] = await Promise.all([serverPromise, cloudPromise]);
       serverHistoryRef.current = Array.isArray(serverRecords) ? serverRecords : [];
-      if (activeUser?.uid && fb?.getUserScanHistory) {
-        cloudHistoryRef.current = Array.isArray(cloudRecords) ? cloudRecords : [];
-      } else {
-        cloudHistoryRef.current = [];
-      }
+      cloudHistoryRef.current = Array.isArray(cloudRecords) ? cloudRecords : [];
       rebuildMergedHistory();
     } catch (err) {
       console.error('History fetch error:', err);
@@ -319,7 +328,7 @@ export default function App() {
     (banksData.length > 0 ? banksData.length : 127);
 
   return (
-    <div className="min-h-screen bg-[#F6F8FA] text-[#0F172A] flex flex-col font-sans selection:bg-[#DBEAFE] selection:text-[#0F172A]">
+    <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans selection:bg-accent-subtle selection:text-ink-primary transition-colors">
       <Navbar
         health={health}
         isChecking={isCheckingHealth}
@@ -405,9 +414,9 @@ export default function App() {
                 onSelectUrlForScan={handleQuickScan}
               />
 
-              <div className="pt-2 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-[#475569]">
+              <div className="pt-2 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-ink-secondary">
                 <p>
-                  <strong className="text-[#0F172A] font-semibold">{`${resolvedBankCount} Indian banks`}</strong>{' '}
+                  <strong className="text-ink-primary font-semibold">{`${resolvedBankCount} Indian banks`}</strong>{' '}
                   {t('dashboard.protectedRegistryDesc', {}, 'cross-referenced against official RBI .bank.in and legacy domains.')}
                 </p>
               </div>
@@ -474,7 +483,7 @@ export default function App() {
         </main>
       </div>
 
-      <footer className="bg-white border-t border-[#E2E8F0] px-6 py-4 text-xs text-[#64748B]">
+      <footer className="bg-surface border-t border-line px-6 py-4 text-xs text-ink-muted transition-colors">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-center sm:text-left">
             © 2026 PhishShield · Independent fraud verification for Indian banking customers.
@@ -483,28 +492,28 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleOpenLegal('privacy')}
-              className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
+              className="hover:text-ink-primary transition-colors whitespace-nowrap"
             >
               Privacy &amp; Disclaimer
             </button>
             <button
               type="button"
               onClick={() => handleOpenLegal('terms')}
-              className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
+              className="hover:text-ink-primary transition-colors whitespace-nowrap"
             >
               Terms
             </button>
             <button
               type="button"
               onClick={() => handleOpenLegal('refund')}
-              className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
+              className="hover:text-ink-primary transition-colors whitespace-nowrap"
             >
               Refund Policy
             </button>
             <button
               type="button"
               onClick={() => handleOpenLegal('contact')}
-              className="hover:text-[#0F172A] transition-colors whitespace-nowrap"
+              className="hover:text-ink-primary transition-colors whitespace-nowrap"
             >
               Contact
             </button>

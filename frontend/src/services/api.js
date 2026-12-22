@@ -193,10 +193,13 @@ export const apiService = {
   },
 
   // Scan History & Metrics
-  getHistory: async (limit = 20, params = {}) => {
+  getHistory: async (limit = 20, params = {}, idToken = null) => {
     try {
       const queryParams = new URLSearchParams({ limit, ...params });
-      const response = await apiClient.get(`/api/v1/history?${queryParams.toString()}`);
+      const headers = idToken ? { Authorization: `Bearer ${idToken}` } : undefined;
+      const response = await apiClient.get(`/api/v1/history?${queryParams.toString()}`, {
+        headers,
+      });
       return response.data;
     } catch (error) {
       console.warn('Failed to fetch history:', error.message);
@@ -269,13 +272,15 @@ export const apiService = {
   },
 
   // Screenshot Upload & Processing (Phase 5A)
-  uploadScreenshot: async (file, onUploadProgress) => {
+  uploadScreenshot: async (file, onUploadProgress, idToken = null) => {
     const formData = new FormData();
     formData.append('file', file);
+    const headers = {
+      'Content-Type': 'multipart/form-data',
+      ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+    };
     const response = await apiClient.post('/api/v1/screenshot/upload', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      headers,
       onUploadProgress: (progressEvent) => {
         if (onUploadProgress && progressEvent.total) {
           const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -326,14 +331,15 @@ export const apiService = {
   },
 
   // Lightweight Screenshot Threat Analysis from client-side Tesseract.js OCR text
-  analyzeScreenshotText: async (payload, { retries = 2 } = {}) => {
+  analyzeScreenshotText: async (payload, { retries = 2, idToken = null } = {}) => {
     const path = '/api/v1/screenshot/analyze-text';
     const maxAttempts = Math.max(1, retries + 1);
     const delays = [1200, 2500];
+    const headers = idToken ? { Authorization: `Bearer ${idToken}` } : undefined;
     let lastError;
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       try {
-        const response = await apiClient.post(path, payload, { timeout: 60000 });
+        const response = await apiClient.post(path, payload, { headers, timeout: 60000 });
         return response.data;
       } catch (error) {
         lastError = error;
@@ -391,24 +397,28 @@ export const apiService = {
   },
 
   // Asynchronous Screenshot Threat Analysis (Phase 6B)
-  analyzeScreenshotThreatsAsync: async (file) => {
+  analyzeScreenshotThreatsAsync: async (file, idToken = null) => {
     const formData = new FormData();
     formData.append('file', file);
+    const headers = {
+      'Content-Type': 'multipart/form-data',
+      ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+    };
     const response = await apiClient.post('/api/v1/screenshot/analyze/async', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
+      headers,
     });
     return response.data;
   },
 
-  getScreenshotJobStatus: async (jobId) => {
-    const response = await apiClient.get(`/api/v1/screenshot/jobs/${jobId}`);
+  getScreenshotJobStatus: async (jobId, idToken = null) => {
+    const headers = idToken ? { Authorization: `Bearer ${idToken}` } : undefined;
+    const response = await apiClient.get(`/api/v1/screenshot/jobs/${jobId}`, { headers });
     return response.data;
   },
 
-  getOcrQueueStatus: async () => {
-    const response = await apiClient.get('/api/v1/screenshot/queue/status');
+  getOcrQueueStatus: async (idToken = null) => {
+    const headers = idToken ? { Authorization: `Bearer ${idToken}` } : undefined;
+    const response = await apiClient.get('/api/v1/screenshot/queue/status', { headers });
     return response.data;
   },
 

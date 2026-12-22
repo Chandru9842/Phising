@@ -102,18 +102,21 @@ def bootstrap_initial_admin():
     try:
         admin_count = db.query(User).filter(User.role == UserRole.ADMINISTRATOR).count()
         if admin_count == 0:
-            is_prod = getattr(settings, "ENVIRONMENT", "").lower() == "production"
-            env_pass = os.environ.get("ADMIN_INITIAL_PASSWORD") or getattr(settings, "ADMIN_INITIAL_PASSWORD", None)
+            env_pass = (
+                os.environ.get("ADMIN_INITIAL_PASSWORD")
+                or getattr(settings, "ADMIN_INITIAL_PASSWORD", None)
+                or ""
+            ).strip()
 
-            if is_prod and not env_pass:
+            if not env_pass:
                 logger.warning(
-                    "SECURITY NOTICE: Production environment detected with 0 administrators and no "
-                    "ADMIN_INITIAL_PASSWORD configured. Skipping automatic administrator bootstrap. "
-                    "Initial administrator must be provisioned via /api/v1/auth/setup-admin or ADMIN_INITIAL_PASSWORD."
+                    "SECURITY NOTICE: 0 administrators found and ADMIN_INITIAL_PASSWORD is not configured. "
+                    "Skipping automatic administrator bootstrap (fail-closed). "
+                    "Set ADMIN_INITIAL_PASSWORD or use a protected setup token to provision an admin."
                 )
                 return
 
-            initial_password = env_pass or "PhishShieldAdmin#2026"
+            initial_password = env_pass
             logger.info("No Administrator account found. Bootstrapping initial Administrator account...")
             initial_admin = User(
                 username="admin",

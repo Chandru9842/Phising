@@ -103,42 +103,42 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
     {
       label: 'Fake Bank KYC Scam',
       category: 'Phishing',
-      categoryColor: 'text-[#991B1B]',
+      categoryColor: 'text-verdict-dangerText',
       url: 'http://axisbank-pan-kyc-verification.com/login.php',
       desc: 'Lookalike domain impersonating Axis Bank with an urgent KYC lure.',
     },
     {
       label: 'Typosquatted Bank Domain',
       category: 'Lookalike',
-      categoryColor: 'text-[#92400E]',
+      categoryColor: 'text-verdict-warnText',
       url: 'http://hdfcb4nk-login.in/secure',
       desc: 'Character-substitution spoof mimicking an Indian banking login portal.',
     },
     {
       label: 'Official ICICI NetBanking',
       category: 'Official',
-      categoryColor: 'text-[#065F46]',
+      categoryColor: 'text-verdict-safeText',
       url: 'https://infinity.icicibank.com/corp/AuthenticationController',
       desc: 'Verified ICICI Bank corporate and retail login domain.',
     },
     {
       label: 'Official HDFC NetBanking',
       category: 'Official',
-      categoryColor: 'text-[#065F46]',
+      categoryColor: 'text-verdict-safeText',
       url: 'https://netbanking.hdfcbank.com/netbanking/',
       desc: 'Verified HDFC Bank portal on its official banking domain.',
     },
     {
       label: 'Reward Points Expiry Scam',
       category: 'Phishing',
-      categoryColor: 'text-[#991B1B]',
+      categoryColor: 'text-verdict-dangerText',
       url: 'http://kotak-rewardpoint-redeem.in/claim',
       desc: 'Reward redemption lure using Kotak branding on an unofficial domain.',
     },
     {
       label: 'Direct IP Address Link',
       category: 'Suspicious',
-      categoryColor: 'text-[#92400E]',
+      categoryColor: 'text-verdict-warnText',
       url: 'http://192.168.1.105:8080/secure-update/login',
       desc: 'Uses a raw IP address and non-standard port instead of a bank domain.',
     },
@@ -280,11 +280,11 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
     <div className="space-y-6">
       {/* 1. SCANNER INPUT CONSOLE */}
       <div className="cyber-card p-6 space-y-5">
-        <div className="border-b border-[#E2E8F0] pb-4 space-y-1">
-          <h1 className="text-lg font-heading font-bold text-[#0F172A]">
+        <div className="border-b border-line pb-4 space-y-1">
+          <h1 className="text-lg font-heading font-bold text-ink-primary">
             URL Scanner
           </h1>
-          <p className="text-sm text-[#475569]">
+          <p className="text-sm text-ink-secondary">
             Paste any suspicious banking link to check if it&apos;s real or a scam in 1 second.
           </p>
         </div>
@@ -293,15 +293,15 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
         <div className="space-y-2.5">
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2 text-[#475569]">
-                <Globe className="w-4 h-4 text-[#64748B]" />
+              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2 text-ink-secondary">
+                <Globe className="w-4 h-4 text-ink-muted" />
                 {protocolDetails && (
                   <span
                     className={`text-xs font-mono font-medium ${protocolDetails.secure
-                      ? 'text-[#065F46]'
+                      ? 'text-verdict-safeText'
                       : protocolDetails.protocol === 'http'
-                        ? 'text-[#991B1B]'
-                        : 'text-[#64748B]'
+                        ? 'text-verdict-dangerText'
+                        : 'text-ink-muted'
                       }`}
                   >
                     {protocolDetails.protocol === 'none' ? '' : protocolDetails.protocol.toUpperCase()}
@@ -315,14 +315,14 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && executeScan()}
-                className={`w-full h-11 pr-10 rounded-lg bg-white border border-[#CBD5E1] text-sm font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 transition-colors ${protocolDetails && protocolDetails.protocol !== 'none' ? 'pl-24' : 'pl-10'}`}
+                className={`w-full h-11 pr-10 rounded-lg bg-surface border border-line-strong text-sm font-mono text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors ${protocolDetails && protocolDetails.protocol !== 'none' ? 'pl-24' : 'pl-10'}`}
               />
 
               {url && (
                 <button
                   type="button"
                   onClick={() => setUrl('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-primary p-1"
                   title="Clear input"
                 >
                   <XCircle className="w-4 h-4" />
@@ -363,9 +363,9 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-[#64748B] px-1">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted px-1">
             <span className="flex items-center space-x-1">
-              <Lock className="w-3 h-3 text-[#065F46]" />
+              <Lock className="w-3 h-3 text-verdict-safeText" />
               <span>{t('nav.sandboxNotice', {}, 'Safe Sandbox: URLs are never connected, fetched, or executed over HTTP.')}</span>
             </span>
           </div>
@@ -384,10 +384,10 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               isRetrying={isScanning}
             />
           ) : (
-            <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#7F1D1D] flex items-start space-x-3 shadow-sm">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-[#DC2626] mt-0.5" />
+            <div className="p-4 rounded-lg bg-verdict-dangerBg border border-verdict-dangerBorder text-xs text-verdict-dangerText flex items-start space-x-3 ">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-verdict-danger mt-0.5" />
               <div className="flex-1 space-y-1">
-                <span className="font-semibold block font-mono text-[11px] uppercase text-[#991B1B]">Security Engine Error:</span>
+                <span className="font-semibold block font-mono text-[11px] uppercase text-verdict-dangerText">Security Engine Error:</span>
                 <span className="opacity-95 leading-relaxed">{error}</span>
               </div>
             </div>
@@ -395,12 +395,12 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
         )}
 
         {/* Sample Links */}
-        <div className="pt-4 border-t border-[#E2E8F0]">
+        <div className="pt-4 border-t border-line">
           <div className="flex items-baseline justify-between mb-3">
-            <p className="text-xs font-medium text-[#64748B]">
+            <p className="text-xs font-medium text-ink-muted">
               Sample banking links
             </p>
-            <span className="text-xs text-[#64748B]">Select any link to run a check</span>
+            <span className="text-xs text-ink-muted">Select any link to run a check</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -412,20 +412,20 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                   setUrl(item.url);
                   executeScan(item.url);
                 }}
-                className="text-left p-3 rounded-lg bg-[#F8FAFC] border border-transparent hover:border-[#CBD5E1] transition-colors group"
+                className="text-left p-3 rounded-lg bg-surface-subtle border border-transparent hover:border-line-strong transition-colors group"
               >
                 <div className="flex items-baseline justify-between gap-2 mb-1">
-                  <span className="text-[13px] font-semibold text-[#0F172A] truncate">
+                  <span className="text-[13px] font-semibold text-ink-primary truncate">
                     {item.label}
                   </span>
                   <span className={`text-xs font-medium shrink-0 ${item.categoryColor}`}>
                     {item.category}
                   </span>
                 </div>
-                <p className="text-xs text-[#475569] line-clamp-1 mb-1.5">
+                <p className="text-xs text-ink-secondary line-clamp-1 mb-1.5">
                   {item.desc}
                 </p>
-                <div className="flex items-center justify-between text-xs font-mono text-[#64748B]">
+                <div className="flex items-center justify-between text-xs font-mono text-ink-muted">
                   <span className="truncate max-w-[210px]">{item.url}</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-1" />
                 </div>
@@ -444,10 +444,10 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
           {/* Hero Assessment Card */}
           <div className="cyber-card p-6 space-y-5">
             {/* Header info */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-line">
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                  <span className="font-medium text-[#475569]">Scanned link</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                  <span className="font-medium text-ink-secondary">Scanned link</span>
                   {scanResult.analyzed_at && (
                     <>
                       <span aria-hidden="true">·</span>
@@ -457,17 +457,17 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                 </div>
 
                 <div className="flex items-center gap-2 pt-0.5">
-                  <span className="text-sm font-mono font-semibold text-[#0F172A] break-all">
+                  <span className="text-sm font-mono font-semibold text-ink-primary break-all">
                     {scanResult.url}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(scanResult.url)}
-                    className="p-1.5 rounded-md hover:bg-[#F1F5F9] text-[#64748B] hover:text-[#0F172A] shrink-0"
+                    className="p-1.5 rounded-md hover:bg-surface-muted text-ink-muted hover:text-ink-primary shrink-0"
                     title="Copy URL"
                   >
                     {copiedUrl ? (
-                      <Check className="w-4 h-4 text-[#065F46]" />
+                      <Check className="w-4 h-4 text-verdict-safeText" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
@@ -483,28 +483,28 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
             {/* Actionable Recommendation Directive */}
             {riskAssessment && (
               <div
-                className={`p-4 rounded-xl border flex items-start space-x-3.5 shadow-sm ${riskAssessment.risk_level === 'CRITICAL' || riskAssessment.risk_level === 'HIGH'
-                  ? 'bg-[#FEF2F2] border-[#FECACA] text-[#7F1D1D]'
+                className={`p-4 rounded-lg border flex items-start space-x-3.5  ${riskAssessment.risk_level === 'CRITICAL' || riskAssessment.risk_level === 'HIGH'
+                  ? 'bg-verdict-dangerBg border-verdict-dangerBorder text-verdict-dangerText'
                   : riskAssessment.risk_level === 'MEDIUM' || riskAssessment.risk_level === 'SUSPICIOUS'
-                    ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#78350F]'
-                    : 'bg-[#ECFDF5] border-[#A7F3D0] text-[#064E3B]'
+                    ? 'bg-verdict-warnBg border-verdict-warnBorder text-verdict-warnText'
+                    : 'bg-verdict-safeBg border-verdict-safeBorder text-verdict-safeText'
                   }`}
               >
                 <div className="shrink-0 mt-0.5">
                   {riskAssessment.risk_level === 'CRITICAL' || riskAssessment.risk_level === 'HIGH' ? (
-                    <ShieldAlert className="w-5 h-5 text-[#DC2626]" />
+                    <ShieldAlert className="w-5 h-5 text-verdict-danger" />
                   ) : riskAssessment.risk_level === 'MEDIUM' || riskAssessment.risk_level === 'SUSPICIOUS' ? (
-                    <AlertTriangle className="w-5 h-5 text-[#D97706]" />
+                    <AlertTriangle className="w-5 h-5 text-verdict-warn" />
                   ) : (
-                    <ShieldCheck className="w-5 h-5 text-[#059669]" />
+                    <ShieldCheck className="w-5 h-5 text-verdict-safe" />
                   )}
                 </div>
                 <div className="flex-1 text-sm">
                   <p className={`font-semibold mb-1 ${riskAssessment.risk_level === 'CRITICAL' || riskAssessment.risk_level === 'HIGH'
-                    ? 'text-[#991B1B]'
+                    ? 'text-verdict-dangerText'
                     : riskAssessment.risk_level === 'MEDIUM' || riskAssessment.risk_level === 'SUSPICIOUS'
-                      ? 'text-[#92400E]'
-                      : 'text-[#065F46]'
+                      ? 'text-verdict-warnText'
+                      : 'text-verdict-safeText'
                     }`}>
                     {localizeDirective(riskAssessment.recommendation)}
                   </p>
@@ -517,7 +517,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                         href="https://cybercrime.gov.in"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#991B1B] hover:opacity-90 text-white text-xs font-semibold transition-colors"
                       >
                         <ShieldAlert className="w-3.5 h-3.5" />
                         <span>Report fraud (1930 / cybercrime.gov.in)</span>
@@ -528,7 +528,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#059669] hover:opacity-90 text-white text-xs font-semibold transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Share warning on WhatsApp</span>
@@ -540,39 +540,39 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
             )}
 
             {/* Core Risk Summary (Flat 3-Column Divider Grid) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-[#E2E8F0]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-line">
               {/* Column 1: Risk Score */}
               <div className="space-y-2.5">
-                <p className="text-xs font-medium text-[#64748B]">Risk score</p>
+                <p className="text-xs font-medium text-ink-muted">Risk score</p>
                 <div className="flex items-baseline gap-2">
                   <span
                     className={`text-3xl font-heading font-bold tabular-nums ${scanResult.risk_score >= 80
-                      ? 'text-[#991B1B]'
+                      ? 'text-verdict-dangerText'
                       : scanResult.risk_score >= 60
-                        ? 'text-[#B45309]'
+                        ? 'text-verdict-warnText'
                         : scanResult.risk_score >= 30
-                          ? 'text-[#92400E]'
-                          : 'text-[#065F46]'
+                          ? 'text-verdict-warnText'
+                          : 'text-verdict-safeText'
                       }`}
                   >
                     {scanResult.risk_score}%
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <div className="w-full bg-[#F1F5F9] h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-surface-muted h-1.5 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${scanResult.risk_score >= 80
-                        ? 'bg-[#DC2626]'
+                        ? 'bg-verdict-danger'
                         : scanResult.risk_score >= 60
-                          ? 'bg-[#D97706]'
+                          ? 'bg-verdict-warn'
                           : scanResult.risk_score >= 30
-                            ? 'bg-[#D97706]'
-                            : 'bg-[#059669]'
+                            ? 'bg-verdict-warn'
+                            : 'bg-verdict-safe'
                         }`}
                       style={{ width: `${Math.max(4, scanResult.risk_score)}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-[11px] text-[#64748B]">
+                  <div className="flex justify-between text-[11px] text-ink-muted">
                     <span>Safe</span>
                     <span>Suspicious</span>
                     <span>High risk</span>
@@ -581,8 +581,8 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               </div>
 
               {/* Column 2: Bank Verification */}
-              <div className="space-y-2 md:border-l md:border-[#E2E8F0] md:pl-6">
-                <div className="flex items-center justify-between text-xs text-[#64748B]">
+              <div className="space-y-2 md:border-l md:border-line md:pl-6">
+                <div className="flex items-center justify-between text-xs text-ink-muted">
                   <span className="font-medium">Bank verification</span>
                   <span>127-bank RBI list</span>
                 </div>
@@ -590,31 +590,31 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                 <div>
                   {brandData?.is_official_domain ? (
                     <div className="space-y-1">
-                      <p className="text-sm font-semibold text-[#065F46] flex items-center gap-1.5">
+                      <p className="text-sm font-semibold text-verdict-safeText flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>{brandData.detected_brand}</span>
                       </p>
-                      <p className="text-xs text-[#475569] font-mono truncate">
+                      <p className="text-xs text-ink-secondary font-mono truncate">
                         {brandData.official_domain}
                       </p>
                     </div>
                   ) : brandData?.impersonation_suspected ? (
                     <div className="space-y-1">
-                      <p className="text-sm font-semibold text-[#991B1B] flex items-center gap-1.5">
+                      <p className="text-sm font-semibold text-verdict-dangerText flex items-center gap-1.5">
                         <ShieldAlert className="w-4 h-4 shrink-0" />
                         <span>Impersonating {brandData.detected_brand}</span>
                       </p>
-                      <p className="text-xs text-[#475569] truncate">
+                      <p className="text-xs text-ink-secondary truncate">
                         {brandData.match_type.replace(/_/g, ' ')}
                         {brandData.edit_distance >= 0 && ` (distance: ${brandData.edit_distance})`}
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <p className="text-sm font-semibold text-[#0F172A]">
+                      <p className="text-sm font-semibold text-ink-primary">
                         No bank domain matched
                       </p>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-xs text-ink-muted">
                         Does not reference a registered Indian bank domain
                       </p>
                     </div>
@@ -623,24 +623,24 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               </div>
 
               {/* Column 3: Signal Breakdown */}
-              <div className="space-y-2 md:border-l md:border-[#E2E8F0] md:pl-6">
-                <p className="text-xs font-medium text-[#64748B]">Detection signals</p>
+              <div className="space-y-2 md:border-l md:border-line md:pl-6">
+                <p className="text-xs font-medium text-ink-muted">Detection signals</p>
                 <div className="space-y-1.5 text-sm">
                   <div className="flex justify-between items-center">
-                    <span className="text-[#475569]">Baseline risk</span>
-                    <span className="font-mono text-[#0F172A] tabular-nums">
+                    <span className="text-ink-secondary">Baseline risk</span>
+                    <span className="font-mono text-ink-primary tabular-nums">
                       {shapData ? (shapData.base_value * 100).toFixed(1) : '50.0'}%
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#475569]">Calculated risk</span>
-                    <span className="font-mono text-[#0F172A] font-semibold tabular-nums">
+                    <span className="text-ink-secondary">Calculated risk</span>
+                    <span className="font-mono text-ink-primary font-semibold tabular-nums">
                       {shapData ? `${(shapData.model_output * 100).toFixed(1)}%` : `${scanResult.risk_score}%`}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-[#475569]">Attributes checked</span>
-                    <span className="font-mono text-[#0F172A] tabular-nums">
+                    <span className="text-ink-secondary">Attributes checked</span>
+                    <span className="font-mono text-ink-primary tabular-nums">
                       {Object.keys(scanResult.features || {}).length || 26}
                     </span>
                   </div>
@@ -652,19 +652,19 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
           {/* 3. BANK DOMAIN COMPARISON */}
           {brandData && (
             <div className="cyber-card p-6 space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
-                <h3 className="text-base font-heading font-semibold text-[#0F172A]">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
+                <h3 className="text-base font-heading font-semibold text-ink-primary">
                   Bank Domain Verification
                 </h3>
-                <span className="text-xs text-[#64748B]">
+                <span className="text-xs text-ink-muted">
                   Cross-checked against official RBI registry
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-[#64748B]">Submitted domain</p>
-                  <div className="font-mono text-sm font-semibold text-[#0F172A] break-all flex flex-wrap items-center gap-2">
+                  <p className="text-xs font-medium text-ink-muted">Submitted domain</p>
+                  <div className="font-mono text-sm font-semibold text-ink-primary break-all flex flex-wrap items-center gap-2">
                     <span>{brandData.submitted_domain}</span>
                     {brandData.is_official_domain ? (
                       <span className="cyber-badge cyber-badge-safe">Official</span>
@@ -676,13 +676,13 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 md:border-l md:border-[#E2E8F0] md:pl-6">
-                  <p className="text-xs font-medium text-[#64748B]">Matched official domain</p>
-                  <div className="font-mono text-sm font-semibold text-[#065F46] break-all">
+                <div className="space-y-1.5 md:border-l md:border-line md:pl-6">
+                  <p className="text-xs font-medium text-ink-muted">Matched official domain</p>
+                  <div className="font-mono text-sm font-semibold text-verdict-safeText break-all">
                     {brandData.official_domain || 'No bank match'}
                   </div>
-                  <p className="text-xs text-[#475569] tabular-nums">
-                    Similarity: <span className="font-medium text-[#0F172A]">{(brandData.similarity_score * 100).toFixed(1)}%</span>
+                  <p className="text-xs text-ink-secondary tabular-nums">
+                    Similarity: <span className="font-medium text-ink-primary">{(brandData.similarity_score * 100).toFixed(1)}%</span>
                     {brandData.edit_distance >= 0 && (
                       <span className="ml-2">
                         · Edit distance: {brandData.edit_distance}
@@ -694,14 +694,14 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
 
               {/* Reasons if any */}
               {brandData.reasons && brandData.reasons.length > 0 && (
-                <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
-                  <span className="text-[10px] font-mono uppercase text-[#475569] font-semibold block">
+                <div className="p-3 rounded-lg bg-surface-subtle border border-line space-y-1.5">
+                  <span className="text-[10px] font-mono uppercase text-ink-secondary font-semibold block">
                     Brand Analysis Findings:
                   </span>
                   <ul className="space-y-1">
                     {brandData.reasons.map((r, i) => (
-                      <li key={i} className="text-xs text-[#334155] flex items-start space-x-2">
-                        <span className="text-[#0F172A] font-mono font-bold">•</span>
+                      <li key={i} className="text-xs text-ink-secondary flex items-start space-x-2">
+                        <span className="text-ink-primary font-mono font-bold">•</span>
                         <span>{r}</span>
                       </li>
                     ))}
@@ -714,17 +714,17 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
           {/* 4. RISK FACTORS BREAKDOWN */}
           {shapData && chartData.length > 0 && (
             <div className="cyber-card p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
-                <h3 className="text-base font-heading font-semibold text-[#0F172A]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
+                <h3 className="text-base font-heading font-semibold text-ink-primary">
                   Key Risk Contributors
                 </h3>
                 <div className="flex items-center gap-4 text-xs">
-                  <span className="text-[#991B1B] font-medium">Increases risk</span>
-                  <span className="text-[#065F46] font-medium">Reduces risk</span>
+                  <span className="text-verdict-dangerText font-medium">Increases risk</span>
+                  <span className="text-verdict-safeText font-medium">Reduces risk</span>
                 </div>
               </div>
 
-              <p className="text-sm text-[#334155] leading-relaxed">
+              <p className="text-sm text-ink-secondary leading-relaxed">
                 {shapData.summary}
               </p>
 
@@ -739,13 +739,13 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                     <XAxis
                       type="number"
                       domain={['auto', 'auto']}
-                      tick={{ fill: '#64748B', fontSize: 11, fontFamily: 'monospace' }}
+                      tick={{ fill: 'var(--text-muted)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}
                       tickFormatter={(val) => `${val > 0 ? '+' : ''}${val.toFixed(2)}`}
                     />
                     <YAxis
                       type="category"
                       dataKey="name"
-                      tick={{ fill: '#334155', fontSize: 11, fontFamily: 'monospace' }}
+                      tick={{ fill: 'var(--text-secondary)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}
                       width={130}
                     />
                     <Tooltip
@@ -753,25 +753,25 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload;
                           return (
-                            <div className="p-3 bg-white border border-[#CBD5E1] rounded-lg shadow-sm text-xs space-y-1.5 max-w-sm">
-                              <p className="font-mono font-bold text-[#0F172A] uppercase text-[11px] border-b border-[#E2E8F0] pb-1">
+                            <div className="p-3 bg-surface border border-line-strong rounded-lg text-xs space-y-1.5 max-w-sm">
+                              <p className="font-mono font-bold text-ink-primary uppercase text-[11px] border-b border-line pb-1">
                                 {data.name}
                               </p>
-                              <div className="flex justify-between text-[#334155] font-mono text-[11px]">
+                              <div className="flex justify-between text-ink-secondary font-mono text-[11px]">
                                 <span>Feature Value:</span>
-                                <span className="font-bold text-[#0F172A]">{String(data.value)}</span>
+                                <span className="font-bold text-ink-primary">{String(data.value)}</span>
                               </div>
                               <div className="flex justify-between font-mono text-[11px]">
                                 <span>SHAP Attribution:</span>
                                 <span
-                                  className={`font-bold ${data.shap > 0 ? 'text-[#991B1B]' : 'text-[#065F46]'
+                                  className={`font-bold ${data.shap > 0 ? 'text-verdict-dangerText' : 'text-verdict-safeText'
                                     }`}
                                 >
                                   {data.shap > 0 ? '+' : ''}
                                   {data.shap.toFixed(4)}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-[#475569] pt-1 border-t border-[#E2E8F0]/50 leading-relaxed">
+                              <p className="text-[11px] text-ink-secondary pt-1 border-t border-line leading-relaxed">
                                 {data.desc}
                               </p>
                             </div>
@@ -780,12 +780,12 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                         return null;
                       }}
                     />
-                    <ReferenceLine x={0} stroke="#334155" strokeDasharray="3 3" />
+                    <ReferenceLine x={0} stroke="var(--text-muted)" strokeDasharray="3 3" />
                     <Bar dataKey="shap" radius={[3, 3, 3, 3]}>
                       {chartData.map((entry, index) => (
                         <Cell
                           key={`cell-${index}`}
-                          fill={entry.shap >= 0 ? '#ef4444' : '#10b981'}
+                          fill={entry.shap >= 0 ? 'var(--danger)' : 'var(--safe)'}
                         />
                       ))}
                     </Bar>
@@ -793,7 +793,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                 </ResponsiveContainer>
               </div>
 
-              <p className="text-xs text-[#64748B] pt-2 border-t border-[#E2E8F0]">
+              <p className="text-xs text-ink-muted pt-2 border-t border-line">
                 Shows which URL characteristics moved the risk assessment higher or lower.
               </p>
             </div>
@@ -801,8 +801,8 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
 
           {/* 5. URL ATTRIBUTES BREAKDOWN */}
           <div className="cyber-card p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
-              <h3 className="text-base font-heading font-semibold text-[#0F172A]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
+              <h3 className="text-base font-heading font-semibold text-ink-primary">
                 Inspected Link Attributes ({Object.keys(scanResult.features || {}).length})
               </h3>
               <button
@@ -818,15 +818,15 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
               <div className="space-y-3">
                 {/* Search & Category Filter Toolbar */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-                  <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-[#F8FAFC]">
+                  <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-surface-subtle">
                     {['ALL', 'Domain & Host', 'Lexical & Path', 'Obfuscation', 'Brand & Security'].map((cat) => (
                       <button
                         key={cat}
                         type="button"
                         onClick={() => setActiveCategory(cat)}
                         className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${activeCategory === cat
-                          ? 'bg-white text-[#0F172A] shadow-sm'
-                          : 'text-[#475569] hover:text-[#0F172A]'
+                          ? 'bg-surface text-ink-primary '
+                          : 'text-ink-secondary hover:text-ink-primary'
                           }`}
                       >
                         {cat === 'ALL' ? 'All' : cat}
@@ -835,13 +835,13 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                   </div>
 
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       placeholder="Filter features..."
                       value={featureSearch}
                       onChange={(e) => setFeatureSearch(e.target.value)}
-                      className="pl-8 pr-3 py-1 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]/15 w-full sm:w-44"
+                      className="pl-8 pr-3 py-1 rounded bg-surface-subtle border border-line text-xs font-mono text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/20 w-full sm:w-44"
                     />
                   </div>
                 </div>
@@ -863,22 +863,22 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                     return (
                       <div
                         key={key}
-                        className={`p-2.5 rounded-lg bg-[#F8FAFC] border transition-all ${isFlagged
-                          ? 'border-rose-500/40 bg-[#FEF2F2]'
-                          : 'border-[#E2E8F0] hover:border-[#CBD5E1]'
+                        className={`p-2.5 rounded-lg bg-surface-subtle border transition-all ${isFlagged
+                          ? 'border-verdict-dangerBorder bg-verdict-dangerBg'
+                          : 'border-line hover:border-line-strong'
                           }`}
                         title={meta.desc}
                       >
-                        <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B] mb-1">
+                        <div className="flex items-center justify-between text-[10px] font-mono text-ink-muted mb-1">
                           <span className="truncate" title={key}>
                             {key}
                           </span>
                           {isFlagged && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-verdict-danger shrink-0" />
                           )}
                         </div>
                         <div
-                          className={`text-xs font-mono font-bold truncate ${isFlagged ? 'text-[#991B1B]' : 'text-[#0F172A]'
+                          className={`text-xs font-mono font-bold truncate ${isFlagged ? 'text-verdict-dangerText' : 'text-ink-primary'
                             }`}
                         >
                           {typeof val === 'number'
@@ -887,7 +887,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                               : val.toFixed(3)
                             : String(val)}
                         </div>
-                        <span className="text-[9px] text-[#64748B] block truncate mt-1">
+                        <span className="text-[9px] text-ink-muted block truncate mt-1">
                           {meta.cat}
                         </span>
                       </div>
@@ -901,10 +901,10 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
           {/* 6. SUMMARY FINDINGS */}
           {riskAssessment && riskAssessment.reasons && riskAssessment.reasons.length > 0 && (
             <div className="cyber-card p-6 space-y-3">
-              <h4 className="text-base font-heading font-semibold text-[#0F172A] border-b border-[#E2E8F0] pb-2.5">
+              <h4 className="text-base font-heading font-semibold text-ink-primary border-b border-line pb-2.5">
                 Assessment Findings
               </h4>
-              <ul className="space-y-2 text-sm text-[#334155] list-disc list-inside">
+              <ul className="space-y-2 text-sm text-ink-secondary list-disc list-inside">
                 {riskAssessment.reasons.map((reason, idx) => (
                   <li key={idx} className="leading-relaxed">
                     {localizeReason(reason)}

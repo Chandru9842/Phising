@@ -71,8 +71,21 @@
     <noscript>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
     </noscript>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('phishshield_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F6F8FA] text-[#0F172A] antialiased selection:bg-[#DBEAFE] selection:text-[#0F172A]">
+  <body class="bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F8FAFC] antialiased selection:bg-[#DBEAFE] dark:selection:bg-[#1E3A8A] selection:text-[#0F172A] dark:selection:text-[#F8FAFC]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

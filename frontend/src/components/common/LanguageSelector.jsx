@@ -45,12 +45,12 @@ export default function LanguageSelector({ className = '' }) {
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label={`${currentLanguage.nativeName} - ${t('nav.selectLanguage', {}, 'Select Language')}`}
-        className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] hover:border-[#CBD5E1] transition-colors text-xs font-medium whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/20 focus-visible:border-[#1D4ED8]"
+        className="flex items-center space-x-1.5 px-2.5 h-8 rounded-md bg-surface hover:bg-surface-muted border border-line text-ink-primary hover:border-line-strong transition-colors text-xs font-medium whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <Globe className="w-3.5 h-3.5 text-[#475569] shrink-0" />
+        <Globe className="w-3.5 h-3.5 text-ink-secondary shrink-0" />
         <span className="font-sans font-medium">{currentLanguage.nativeName}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-[#64748B] transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+          className={`w-3.5 h-3.5 text-ink-muted transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -59,9 +59,9 @@ export default function LanguageSelector({ className = '' }) {
         <div
           role="listbox"
           aria-label={t('nav.selectLanguage', {}, 'Select Language')}
-          className="absolute right-0 mt-1.5 w-48 rounded-lg bg-white border border-[#E2E8F0] shadow-lg py-1 z-[100] animate-fadeIn focus:outline-none"
+          className="absolute right-0 mt-1.5 w-48 rounded-md bg-surface border border-line-strong shadow-sm py-1 z-[100] animate-fadeIn focus:outline-none"
         >
-          <div className="px-3 py-1.5 border-b border-[#F1F5F9] text-xs font-medium text-[#64748B]">
+          <div className="px-3 py-1.5 border-b border-line text-xs font-medium text-ink-muted">
             {t('nav.selectLanguage', {}, 'Language')}
           </div>
           {languages.map((lang) => {
@@ -75,15 +75,15 @@ export default function LanguageSelector({ className = '' }) {
                 onClick={() => handleSelect(lang.code)}
                 className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between transition-colors ${
                   isSelected
-                    ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold'
-                    : 'text-[#0F172A] hover:bg-[#F8FAFC]'
+                    ? 'bg-accent-subtle text-accent font-semibold'
+                    : 'text-ink-primary hover:bg-surface-muted'
                 }`}
               >
                 <div className="flex flex-col">
                   <span className="font-sans text-[13px]">{lang.nativeName}</span>
-                  <span className="text-[10px] text-[#64748B] font-mono">{lang.name}</span>
+                  <span className="text-[10px] text-ink-muted font-mono">{lang.name}</span>
                 </div>
-                {isSelected && <Check className="w-4 h-4 text-[#1D4ED8] shrink-0" />}
+                {isSelected && <Check className="w-4 h-4 text-accent shrink-0" />}
               </button>
             );
           })}

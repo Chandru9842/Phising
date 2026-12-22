@@ -20,6 +20,7 @@ from app.api.admin_webhooks import router as admin_webhooks_router
 from app.api.admin_audit import router as admin_audit_router
 from app.api.payments import router as payments_router
 from app.core.auth import bootstrap_initial_admin
+from app.core.security import validate_production_secret
 
 # Configure logging
 logging.basicConfig(
@@ -30,6 +31,9 @@ logger = logging.getLogger("phishshield")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Fail closed in production if SECRET_KEY is missing, short, or blocklisted
+    validate_production_secret()
+
     # Initialize DB tables
     logger.info("Initializing database tables...")
     Base.metadata.create_all(bind=engine)
@@ -42,9 +46,14 @@ async def lifespan(app: FastAPI):
                 conn.execute(text("ALTER TABLE audit_logs ADD COLUMN prev_hash VARCHAR(64)"))
             if cols and "entry_hash" not in cols:
                 conn.execute(text("ALTER TABLE audit_logs ADD COLUMN entry_hash VARCHAR(64)"))
+
+            scan_res = conn.execute(text("PRAGMA table_info(scan_records)")).fetchall()
+            scan_cols = [r[1] for r in scan_res]
+            if scan_cols and "owner_uid" not in scan_cols:
+                conn.execute(text("ALTER TABLE scan_records ADD COLUMN owner_uid VARCHAR(128)"))
             conn.commit()
     except Exception as mig_err:
-        logger.warning(f"Audit log table migration check: {mig_err}")
+        logger.warning(f"Database migration check: {mig_err}")
 
     logger.info("Bootstrapping initial Administrator account if needed...")
     bootstrap_initial_admin()
@@ -52,12 +61,15 @@ async def lifespan(app: FastAPI):
     yield
     logger.info("PhishShield Backend shutting down.")
 
+is_prod = getattr(settings, "ENVIRONMENT", "").lower() == "production"
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Brand-Aware, Explainable Phishing Protection Platform for Indian Banking Customers",
     version="0.1.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url=None if is_prod else "/docs",
+    redoc_url=None if is_prod else "/redoc",
+    openapi_url=None if is_prod else "/openapi.json",
     lifespan=lifespan
 )
 
@@ -96,7 +108,7 @@ async def global_exception_handler(request: Request, exc: Exception):
     logger.error(f"Global error on {request.url.path}: {exc}", exc_info=True)
     return JSONResponse(
         status_code=500,
-        content={"error": "InternalServerError", "message": str(exc)}
+        content={"error": "InternalServerError", "message": "An unexpected error occurred. Please try again."}
     )
 
 # Direct root & health endpoints

@@ -38,6 +38,12 @@ dist/
 !.env.example
 !backend/.env.example
 !frontend/.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+credentials*.json
+*.pem
+*.key
+*.p12
 
 # Local SQLite Databases & Transaction Logs
 *.db

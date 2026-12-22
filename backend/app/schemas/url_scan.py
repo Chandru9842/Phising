@@ -2,12 +2,12 @@
 Pydantic Schemas for PhishShield URL Scanning, Brand Analysis & SHAP Explainability
 """
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Dict, Any, List, Optional
 
 
 class URLScanRequest(BaseModel):
-    url: str
+    url: str = Field(..., max_length=2048)
 
 
 class BrandMatchItem(BaseModel):

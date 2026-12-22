@@ -35,9 +35,10 @@ class JobStatus(str, Enum):
 
 
 class OCRJob:
-    def __init__(self, job_id: str, filename: str):
+    def __init__(self, job_id: str, filename: str, owner_uid: Optional[str] = None):
         self.job_id = job_id
         self.filename = filename
+        self.owner_uid = owner_uid
         self.status = JobStatus.QUEUED
         self.created_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
         self.started_at: Optional[str] = None
@@ -179,13 +180,17 @@ class OCRConcurrencyController:
     # --------------------------------------------------------------------------
     # In-Memory Asynchronous Job Processing
     # --------------------------------------------------------------------------
-    def create_job(self, filename: str) -> OCRJob:
+    def create_job(self, filename: str, owner_uid: Optional[str] = None) -> OCRJob:
         self._prune_old_jobs()
         job_id = str(uuid.uuid4())
-        job = OCRJob(job_id=job_id, filename=filename)
+        job = OCRJob(job_id=job_id, filename=filename, owner_uid=owner_uid)
         self._jobs[job_id] = job
         self._job_order.append(job_id)
         return job
+
+    def get_job_owner(self, job_id: str) -> Optional[str]:
+        job = self._jobs.get(job_id)
+        return job.owner_uid if job else None
 
     def get_job(self, job_id: str) -> Optional[Dict[str, Any]]:
         job = self._jobs.get(job_id)
@@ -212,7 +217,8 @@ class OCRConcurrencyController:
         raw_bytes: bytes,
         filename: str,
         detected_format: str,
-        db_session_factory
+        db_session_factory,
+        owner_uid: Optional[str] = None,
     ):
         """
         Background task worker that executes OCR threat analysis for an async job,
@@ -281,6 +287,7 @@ class OCRConcurrencyController:
                             break
 
                     record = ScanRecord(
+                        owner_uid=owner_uid,
                         scan_type="screenshot",
                         target_input=filename,
                         risk_score=float(r_score) if r_score is not None else None,
@@ -304,7 +311,7 @@ class OCRConcurrencyController:
             job.status = JobStatus.FAILED
             job.completed_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
             job.duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
-            job.error_message = str(exc)
+            job.error_message = "Screenshot analysis failed. Please try again."
         finally:
             # Wipe raw byte reference from stack frame
             del raw_bytes

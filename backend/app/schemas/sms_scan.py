@@ -2,13 +2,13 @@
 Pydantic Schemas for PhishShield SMS Phishing & Multi-URL Scanning
 """
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Dict, Any, List, Optional
 from app.schemas.url_scan import URLScanResponse
 
 
 class SMSScanRequest(BaseModel):
-    message: str
+    message: str = Field(..., max_length=2000)
 
 
 class SMSTextAnalysisResponse(BaseModel):

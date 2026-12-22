@@ -22,7 +22,7 @@ const isProd = process.env.NODE_ENV === 'production';
 // Runtime secret for JWT HMAC signing (uses env var if set, ephemeral CSPRNG otherwise)
 const JWT_SECRET = process.env.SECRET_KEY || crypto.randomBytes(32).toString('hex');
 const PBKDF2_ITERATIONS = Number(process.env.PBKDF2_ITERATIONS || 100000);
-const INITIAL_ADMIN_PASSWORD = process.env.ADMIN_INITIAL_PASSWORD || 'PhishShieldAdmin#2026';
+const INITIAL_ADMIN_PASSWORD = (process.env.ADMIN_INITIAL_PASSWORD || '').trim();
 
 // In-memory state (AI Studio ephemeral runtime)
 let nextScanId = 1;
@@ -78,18 +78,26 @@ function verifyToken(token) {
   }
 }
 
-const users = [
-  {
-    id: nextUserId++,
-    username: 'admin',
-    email: 'admin@phishshield.internal',
-    password_hash: hashPassword(INITIAL_ADMIN_PASSWORD),
-    role: 'Administrator',
-    is_active: true,
-    created_at: new Date().toISOString(),
-    last_login: null,
-  },
-];
+const users = INITIAL_ADMIN_PASSWORD
+  ? [
+      {
+        id: nextUserId++,
+        username: 'admin',
+        email: 'admin@phishshield.internal',
+        password_hash: hashPassword(INITIAL_ADMIN_PASSWORD),
+        role: 'Administrator',
+        is_active: true,
+        created_at: new Date().toISOString(),
+        last_login: null,
+      },
+    ]
+  : [];
+
+if (!INITIAL_ADMIN_PASSWORD) {
+  console.warn(
+    '[SECURITY NOTICE] ADMIN_INITIAL_PASSWORD is not set. Skipping default administrator bootstrap in server.js.'
+  );
+}
 
 function getActiveRegistry() {
   return [...INDIAN_BANKING_REGISTRY, ...customBanks];
@@ -242,13 +250,16 @@ app.get('/api/v1/history/stats', (_req, res) => {
   });
 });
 
-app.get('/api/v1/history', (req, res) => {
+app.get('/api/v1/history', requireAuth, (req, res) => {
   const limit = Math.min(200, Math.max(1, Number(req.query.limit || 20)));
   const scanType = String(req.query.scan_type || '').toLowerCase();
   const riskLevel = String(req.query.risk_level || '').toUpperCase();
   const search = String(req.query.search || '').trim().toLowerCase();
+  const isAdmin = req.user.role === 'Administrator';
+  const callerUid = `admin:${req.user.id}`;
 
   let items = [...scanHistory].reverse();
+  if (!isAdmin) items = items.filter((s) => s.owner_uid === callerUid);
   if (scanType && scanType !== 'all') items = items.filter((s) => s.scan_type === scanType);
   if (riskLevel && riskLevel !== 'ALL') {
     if (riskLevel === 'PHISHING') items = items.filter((s) => s.is_phishing || ['CRITICAL', 'HIGH'].includes(s.risk_level));
@@ -266,8 +277,12 @@ app.get('/api/v1/history', (req, res) => {
   res.json(items.slice(0, limit));
 });
 
-app.get('/api/v1/history/:id', (req, res) => {
-  const record = scanHistory.find((s) => s.id === Number(req.params.id));
+app.get('/api/v1/history/:id', requireAuth, (req, res) => {
+  const isAdmin = req.user.role === 'Administrator';
+  const callerUid = `admin:${req.user.id}`;
+  const record = scanHistory.find(
+    (s) => s.id === Number(req.params.id) && (isAdmin || s.owner_uid === callerUid)
+  );
   if (!record) return res.status(404).json({ detail: `Scan record #${req.params.id} not found.` });
   res.json(record);
 });
@@ -740,7 +755,8 @@ app.use((err, _req, res, next) => {
     return res.status(413).json({ detail: 'File exceeds maximum upload limit of 5.0 MB.' });
   }
   if (err) {
-    return res.status(500).json({ detail: err.message || 'Internal Server Error' });
+    console.error('[server error]', err);
+    return res.status(500).json({ detail: 'Internal Server Error' });
   }
   next();
 });

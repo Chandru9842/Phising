@@ -356,7 +356,7 @@ export default function ScreenshotGate({ onScanComplete }) {
           email: user.email || '',
         },
         theme: {
-          color: '#1D4ED8',
+          color: '#0B57D0',
         },
         handler: async (response) => {
           const razorpayOrderId = response?.razorpay_order_id || order.order_id;
@@ -450,8 +450,8 @@ export default function ScreenshotGate({ onScanComplete }) {
   if (!authReady || loadingAccess) {
     return (
       <div className="cyber-card p-10 flex flex-col items-center justify-center space-y-3 text-center">
-        <Loader2 className="w-7 h-7 text-[#1D4ED8] animate-spin" />
-        <p className="text-sm font-medium text-[#334155]">
+        <Loader2 className="w-7 h-7 text-accent animate-spin" />
+        <p className="text-sm font-medium text-ink-secondary">
           Checking Screenshot Scanner access...
         </p>
       </div>
@@ -463,14 +463,14 @@ export default function ScreenshotGate({ onScanComplete }) {
     return (
       <div className="max-w-xl mx-auto cyber-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col items-center text-center space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8]">
+          <div className="w-12 h-12 rounded-lg bg-accent-subtle border border-[var(--accent-border)] flex items-center justify-center text-accent">
             <Camera className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-xl font-heading font-bold text-[#0F172A]">
+            <h2 className="text-xl font-heading font-bold text-ink-primary">
               Screenshot Threat Scanner
             </h2>
-            <p className="text-sm text-[#475569] leading-relaxed">
+            <p className="text-sm text-ink-secondary leading-relaxed">
               Sign in with Google to check or unlock Screenshot Threat Scanner
               access. Your access is tied to your Google account so you never
               lose it.
@@ -478,8 +478,8 @@ export default function ScreenshotGate({ onScanComplete }) {
           </div>
         </div>
 
-        <div className="p-4 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-start space-x-3 text-xs text-[#065F46]">
-          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#059669]" />
+        <div className="p-4 rounded-lg bg-verdict-safeBg border border-verdict-safeBorder flex items-start space-x-3 text-xs text-verdict-safeText">
+          <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-verdict-safe" />
           <p className="leading-relaxed">
             <strong>Always Free:</strong> Overview, URL Scanner, SMS Scanner,
             and Scan History are 100% free with no login required.
@@ -489,9 +489,9 @@ export default function ScreenshotGate({ onScanComplete }) {
         {!isFirebaseConfigured && (
           <div
             role="alert"
-            className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex items-start space-x-2.5 text-xs text-[#92400E]"
+            className="p-3.5 rounded-lg bg-verdict-warnBg border border-verdict-warnBorder flex items-start space-x-2.5 text-xs text-verdict-warnText"
           >
-            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" />
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-verdict-warn" />
             <p className="leading-relaxed">
               <strong>Sign-in not configured:</strong> Missing environment variables:{' '}
               <code className="font-mono">{missingFirebaseEnvVars.join(', ')}</code>.
@@ -502,9 +502,9 @@ export default function ScreenshotGate({ onScanComplete }) {
         {authError && (
           <div
             role="alert"
-            className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2 text-xs text-[#991B1B]"
+            className="p-3 rounded-lg bg-verdict-dangerBg border border-verdict-dangerBorder flex items-start space-x-2 text-xs text-verdict-dangerText"
           >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-verdict-danger" />
             <span>{authError}</span>
           </div>
         )}
@@ -513,11 +513,11 @@ export default function ScreenshotGate({ onScanComplete }) {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isSigningIn || !isFirebaseConfigured}
-          className="w-full py-3 px-4 rounded-lg bg-white hover:bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-semibold text-sm flex items-center justify-center space-x-3 shadow-sm transition-colors disabled:opacity-60"
+          className="w-full py-3 px-4 rounded-lg bg-surface hover:bg-surface-subtle border border-line-strong text-ink-primary font-semibold text-sm flex items-center justify-center space-x-3 transition-colors disabled:opacity-60"
         >
           {isSigningIn ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin text-[#1D4ED8]" />
+              <Loader2 className="w-4 h-4 animate-spin text-accent" />
               <span>Signing in...</span>
             </>
           ) : (
@@ -558,10 +558,10 @@ export default function ScreenshotGate({ onScanComplete }) {
   if (statusCheckError && !isUnlocked) {
     return (
       <div className="max-w-xl mx-auto cyber-card p-6 sm:p-8 space-y-5">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4 gap-3">
+        <div className="flex items-center justify-between border-b border-line pb-4 gap-3">
           <div className="min-w-0">
-            <p className="text-xs text-[#64748B]">Signed in as</p>
-            <p className="text-sm font-semibold text-[#0F172A] truncate">
+            <p className="text-xs text-ink-muted">Signed in as</p>
+            <p className="text-sm font-semibold text-ink-primary truncate">
               {user.email}
             </p>
           </div>
@@ -577,13 +577,13 @@ export default function ScreenshotGate({ onScanComplete }) {
 
         <div
           role="alert"
-          className="p-4 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2.5 text-xs text-[#991B1B]"
+          className="p-4 rounded-lg bg-verdict-dangerBg border border-verdict-dangerBorder flex items-start space-x-2.5 text-xs text-verdict-dangerText"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-verdict-danger" />
           <p className="leading-relaxed">{statusCheckError}</p>
         </div>
 
-        <p className="text-xs text-[#475569] leading-relaxed">
+        <p className="text-xs text-ink-secondary leading-relaxed">
           If you have already unlocked Screenshot Threat Scanner with this Google
           account, please retry so we can confirm your access from the server
           before showing checkout.
@@ -605,10 +605,10 @@ export default function ScreenshotGate({ onScanComplete }) {
   if (!isUnlocked) {
     return (
       <div className="max-w-xl mx-auto cyber-card p-6 sm:p-8 space-y-6">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4 gap-3">
+        <div className="flex items-center justify-between border-b border-line pb-4 gap-3">
           <div className="min-w-0">
-            <p className="text-xs text-[#64748B]">Signed in as</p>
-            <p className="text-sm font-semibold text-[#0F172A] truncate">
+            <p className="text-xs text-ink-muted">Signed in as</p>
+            <p className="text-sm font-semibold text-ink-primary truncate">
               {user.email}
             </p>
           </div>
@@ -623,46 +623,46 @@ export default function ScreenshotGate({ onScanComplete }) {
         </div>
 
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] mx-auto">
+          <div className="w-12 h-12 rounded-lg bg-accent-subtle border border-[var(--accent-border)] flex items-center justify-center text-accent mx-auto">
             <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-heading font-bold text-[#0F172A]">
+          <h2 className="text-xl font-heading font-bold text-ink-primary">
             Unlock Screenshot Threat Scanner
           </h2>
-          <p className="text-sm text-[#475569] leading-relaxed">
+          <p className="text-sm text-ink-secondary leading-relaxed">
             One-time payment saved permanently to your Google account. Scan
             suspicious banking screenshots safely anytime.
           </p>
         </div>
 
-        <div className="p-5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-lg bg-surface-subtle border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[#64748B]">
+            <p className="text-xs font-medium text-ink-muted">
               One-time unlock
             </p>
-            <p className="text-3xl font-heading font-bold text-[#0F172A] tabular-nums">
+            <p className="text-3xl font-heading font-bold text-ink-primary tabular-nums">
               ₹{displayPriceInr}
             </p>
           </div>
-          <ul className="list-none p-0 m-0 space-y-1.5 text-xs text-[#334155]">
+          <ul className="list-none p-0 m-0 space-y-1.5 text-xs text-ink-secondary">
             <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-verdict-safe shrink-0" />
               <span>Linked to {user.email}</span>
             </li>
             <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-verdict-safe shrink-0" />
               <span>In-memory safe image validation</span>
             </li>
             <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-verdict-safe shrink-0" />
               <span>No subscription or renewal fees</span>
             </li>
           </ul>
         </div>
 
         {!hasConfiguredEnvKey && (
-          <div className="p-3.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex items-start space-x-2.5 text-xs text-[#92400E]">
-            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" />
+          <div className="p-3.5 rounded-lg bg-verdict-warnBg border border-verdict-warnBorder flex items-start space-x-2.5 text-xs text-verdict-warnText">
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-verdict-warn" />
             <p className="leading-relaxed">
               <strong>Checkout unavailable:</strong> Configure{' '}
               <code className="font-mono">VITE_RAZORPAY_KEY_ID</code> on the
@@ -675,14 +675,14 @@ export default function ScreenshotGate({ onScanComplete }) {
         {(authError || payError) && (
           <div
             role="alert"
-            className="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2 text-xs text-[#991B1B]"
+            className="p-3 rounded-lg bg-verdict-dangerBg border border-verdict-dangerBorder flex items-start space-x-2 text-xs text-verdict-dangerText"
           >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-verdict-danger" />
             <span>{payError || authError}</span>
           </div>
         )}
 
-        <p className="text-xs text-center font-medium text-[#475569]">
+        <p className="text-xs text-center font-medium text-ink-secondary">
           {`One-time payment (₹${displayPriceInr}). Non-refundable once processed.`}
         </p>
 
@@ -705,7 +705,7 @@ export default function ScreenshotGate({ onScanComplete }) {
           )}
         </button>
 
-        <p className="text-[11px] text-center text-[#64748B]">
+        <p className="text-[11px] text-center text-ink-muted">
           Overview, URL Scanner, SMS Scanner, and Scan History remain 100% free
           for everyone.
         </p>
@@ -716,9 +716,9 @@ export default function ScreenshotGate({ onScanComplete }) {
   // STATE 3: Paid -> Unlock Screenshot Threat Scanner upload box
   return (
     <div className="space-y-4">
-      <div className="px-4 py-3 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-        <div className="flex items-center space-x-2 text-[#065F46] min-w-0">
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#059669]" />
+      <div className="px-4 py-3 rounded-lg bg-verdict-safeBg border border-verdict-safeBorder flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="flex items-center space-x-2 text-verdict-safeText min-w-0">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-verdict-safe" />
           <span className="truncate">
             <strong>Screenshot Scanner Unlocked</strong> for{' '}
             <span className="font-mono">{user.email}</span>
@@ -727,14 +727,14 @@ export default function ScreenshotGate({ onScanComplete }) {
         <button
           type="button"
           onClick={handleSignOut}
-          className="inline-flex items-center space-x-1.5 text-[#065F46] hover:text-[#0F172A] font-medium self-start sm:self-auto shrink-0"
+          className="inline-flex items-center space-x-1.5 text-verdict-safeText hover:text-ink-primary font-medium self-start sm:self-auto shrink-0"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign out</span>
         </button>
       </div>
 
-      <ScreenshotUploader onScanComplete={onScanComplete} />
+      <ScreenshotUploader onScanComplete={onScanComplete} user={user} />
     </div>
   );
 }

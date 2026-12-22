@@ -2,6 +2,7 @@
 Administrator Webhook Alert Governance Endpoints
 """
 
+import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, HttpUrl
@@ -14,6 +15,8 @@ from app.models.webhook import WebhookConfig
 from app.core.auth import require_role
 from app.services.webhook_service import validate_webhook_url_security, build_alert_payload
 from app.services.audit_service import record_audit_event
+
+logger = logging.getLogger("phishshield.api.admin_webhooks")
 
 router = APIRouter(prefix="/admin/webhooks", tags=["Administrator Alert Webhooks"])
 
@@ -129,10 +132,11 @@ async def test_webhook(
             db.commit()
             return {"status": "success", "http_code": resp.status_code, "detail": "Test alert payload accepted."}
     except Exception as e:
+        logger.warning(f"Webhook egress test failed for webhook_id={webhook_id}: {e}")
         hook.last_delivery_status = "TEST FAILED"
-        hook.last_error = str(e)
+        hook.last_error = "Egress request failed."
         db.commit()
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"Egress test failed: {e}")
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Webhook egress test failed. Verify destination URL and TLS configuration.")
 
 
 @router.delete("/{webhook_id}", summary="Delete webhook configuration")
