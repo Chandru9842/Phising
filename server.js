@@ -230,20 +230,43 @@ app.get('/api/v1/banks', (_req, res) => {
 });
 
 // --- History & Stats ---
-app.get('/api/v1/history/stats', (_req, res) => {
-  const total = scanHistory.length;
-  const phishing_detected = scanHistory.filter((s) => s.is_phishing || ['CRITICAL', 'HIGH'].includes(s.risk_level)).length;
-  const brand_impersonations = scanHistory.filter((s) => s.is_brand_impersonation).length;
-  const safe_scans = scanHistory.filter((s) => ['SAFE', 'LOW'].includes(s.risk_level) && !s.is_phishing).length;
-  res.json({
+app.get('/api/v1/history/stats', (req, res) => {
+  const authHeader = String(req.headers.authorization || '');
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const payload = token ? verifyToken(token) : null;
+  if (!payload || !payload.sub) {
+    return res.json({
+      total_scans: 0,
+      phishing_detected: 0,
+      brand_impersonations: 0,
+      safe_scans: 0,
+      scan_types: { url: 0, sms: 0, screenshot: 0 },
+      protection_status: 'Active',
+      system_version: '0.1.0',
+    });
+  }
+
+  const user = users.find((u) => u.username === payload.sub && u.is_active);
+  if (!user) {
+    return res.status(401).json({ detail: 'Authenticated user not found or deactivated.' });
+  }
+  const isAdmin = user.role === 'Administrator';
+  const callerUid = `admin:${user.id}`;
+  const scoped = isAdmin ? scanHistory : scanHistory.filter((s) => s.owner_uid === callerUid);
+
+  const total = scoped.length;
+  const phishing_detected = scoped.filter((s) => s.is_phishing || ['CRITICAL', 'HIGH'].includes(s.risk_level)).length;
+  const brand_impersonations = scoped.filter((s) => s.is_brand_impersonation).length;
+  const safe_scans = scoped.filter((s) => ['SAFE', 'LOW'].includes(s.risk_level) && !s.is_phishing).length;
+  return res.json({
     total_scans: total,
     phishing_detected,
     brand_impersonations,
     safe_scans,
     scan_types: {
-      url: scanHistory.filter((s) => s.scan_type === 'url').length,
-      sms: scanHistory.filter((s) => s.scan_type === 'sms').length,
-      screenshot: scanHistory.filter((s) => s.scan_type === 'screenshot').length,
+      url: scoped.filter((s) => s.scan_type === 'url').length,
+      sms: scoped.filter((s) => s.scan_type === 'sms').length,
+      screenshot: scoped.filter((s) => s.scan_type === 'screenshot').length,
     },
     protection_status: 'Active',
     system_version: '0.1.0',

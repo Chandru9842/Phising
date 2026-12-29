@@ -125,21 +125,44 @@ def get_scan_history(
 
 
 @router.get("/stats")
-def get_scan_stats(db: Session = Depends(get_db)):
-    """Public aggregate-only summary metrics for the dashboard (no raw URLs, SMS text, or filenames)."""
-    total = db.query(ScanRecord).count()
-    phishing_count = db.query(ScanRecord).filter(
+def get_scan_stats(
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    """
+    Summary metrics strictly scoped to the authenticated user.
+    - Administrators receive global aggregate counts.
+    - Signed-in users receive counts only for their own scans (owner_uid match).
+    - Anonymous callers receive zeroed counts so other users' activity is never exposed.
+    """
+    if not authorization or not authorization.startswith("Bearer "):
+        return {
+            "total_scans": 0,
+            "phishing_detected": 0,
+            "brand_impersonations": 0,
+            "safe_scans": 0,
+            "scan_types": {"url": 0, "sms": 0, "screenshot": 0},
+            "protection_status": "Active",
+            "system_version": "0.1.0",
+        }
+
+    principal = get_authenticated_principal(authorization=authorization, db=db)
+    base_query = db.query(ScanRecord)
+    if not principal.get("is_admin"):
+        base_query = base_query.filter(ScanRecord.owner_uid == principal["uid"])
+
+    total = base_query.count()
+    phishing_count = base_query.filter(
         (ScanRecord.is_phishing == True) | (ScanRecord.risk_level.in_(["CRITICAL", "HIGH"]))
     ).count()
-    brand_impersonations = db.query(ScanRecord).filter(ScanRecord.is_brand_impersonation == True).count()
-    safe_count = db.query(ScanRecord).filter(
+    brand_impersonations = base_query.filter(ScanRecord.is_brand_impersonation == True).count()
+    safe_count = base_query.filter(
         (ScanRecord.risk_level.in_(["SAFE", "LOW"])) & (ScanRecord.is_phishing == False)
     ).count()
 
-    # Empirical breakdown counts across all 3 scanning vectors
-    url_count = db.query(ScanRecord).filter(ScanRecord.scan_type == "url").count()
-    sms_count = db.query(ScanRecord).filter(ScanRecord.scan_type == "sms").count()
-    screenshot_count = db.query(ScanRecord).filter(ScanRecord.scan_type == "screenshot").count()
+    url_count = base_query.filter(ScanRecord.scan_type == "url").count()
+    sms_count = base_query.filter(ScanRecord.scan_type == "sms").count()
+    screenshot_count = base_query.filter(ScanRecord.scan_type == "screenshot").count()
 
     return {
         "total_scans": total,

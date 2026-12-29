@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { apiService, diagnoseApiError } from '../../services/api';
 import NetworkErrorCard from '../common/NetworkErrorCard';
 import { SkeletonScanDossier } from '../common/SkeletonLoader';
@@ -42,6 +42,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [expandedUrlFeatures, setExpandedUrlFeatures] = useState({});
+  const resultsRef = useRef(null);
 
   React.useEffect(() => {
     if (initialMessage && initialMessage !== message) {
@@ -105,6 +106,12 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
     setIsScanning(true);
     setError(null);
     setErrorDiagnostics(null);
+
+    if (typeof window !== 'undefined') {
+      requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
 
     try {
       const data = await apiService.scanSms(inputToScan);
@@ -278,55 +285,17 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
             </div>
           )
         )}
-
-        {/* Sample Messages */}
-        <div className="pt-4 border-t border-line">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
-            <p className="text-xs font-medium text-ink-muted">
-              Sample banking messages
-            </p>
-            <span className="text-xs text-ink-muted">Select any message to run a check</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {sampleMessages.map((item, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => {
-                  setMessage(item.text);
-                  handleScan(item.text);
-                }}
-                className="text-left p-3 rounded-lg bg-surface-subtle border border-transparent hover:border-line-strong transition-colors group"
-              >
-                <div className="flex items-baseline justify-between gap-2 mb-1">
-                  <span className="text-[13px] font-semibold text-ink-primary truncate">
-                    {item.label}
-                  </span>
-                  <span className={`text-xs font-medium shrink-0 ${item.categoryColor}`}>
-                    {item.category}
-                  </span>
-                </div>
-                <p className="text-xs text-ink-secondary line-clamp-2 mb-1.5 leading-relaxed">
-                  &ldquo;{item.text}&rdquo;
-                </p>
-                <div className="flex items-center justify-between gap-2 text-xs text-ink-muted min-w-0">
-                  <span className="truncate min-w-0 flex-1">{item.desc}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
-      {/* Loading Skeleton */}
-      {isScanning && <SkeletonScanDossier />}
+      {/* Results Anchor (always directly below the input bar) */}
+      <div ref={resultsRef} className="scroll-mt-20 space-y-6">
+        {/* Loading Skeleton */}
+        {isScanning && <SkeletonScanDossier />}
 
-      {/* 2. SCAN RESULTS VIEW */}
-      {scanResult && !isScanning && (
-        <div className="space-y-6">
-          <div className="cyber-card p-4 sm:p-6 space-y-5">
+        {/* 2. SCAN RESULTS VIEW */}
+        {scanResult && !isScanning && (
+          <div className="space-y-6">
+            <div className="cyber-card p-4 sm:p-6 space-y-5">
             {/* Header info */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-line">
               <div className="min-w-0 space-y-1">
@@ -723,7 +692,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
 
           {/* 6. FINDINGS SUMMARY */}
           {scanResult.reasons && scanResult.reasons.length > 0 && (
-            <div className="cyber-card p-6 space-y-3">
+            <div className="cyber-card p-4 sm:p-6 space-y-3">
               <h4 className="text-base font-heading font-semibold text-ink-primary border-b border-line pb-2.5">
                 Assessment Findings
               </h4>
@@ -738,6 +707,47 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
           )}
         </div>
       )}
+      </div>
+
+      {/* Sample Messages (directly below input initially, below results after scanning) */}
+      <div className="cyber-card p-4 sm:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
+          <p className="text-xs font-medium text-ink-muted">
+            Sample banking messages
+          </p>
+          <span className="text-xs text-ink-muted">Select any message to run a check</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {sampleMessages.map((item, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                setMessage(item.text);
+                handleScan(item.text);
+              }}
+              className="text-left p-3 rounded-lg bg-surface-subtle border border-transparent hover:border-line-strong transition-colors group"
+            >
+              <div className="flex items-baseline justify-between gap-2 mb-1">
+                <span className="text-[13px] font-semibold text-ink-primary truncate">
+                  {item.label}
+                </span>
+                <span className={`text-xs font-medium shrink-0 ${item.categoryColor}`}>
+                  {item.category}
+                </span>
+              </div>
+              <p className="text-xs text-ink-secondary line-clamp-2 mb-1.5 leading-relaxed">
+                &ldquo;{item.text}&rdquo;
+              </p>
+              <div className="flex items-center justify-between gap-2 text-xs text-ink-muted min-w-0">
+                <span className="truncate min-w-0 flex-1">{item.desc}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

@@ -108,16 +108,31 @@ export default function App() {
   const cloudHistoryRef = React.useRef([]);
   const authUserRef = React.useRef(null);
   const firebaseModuleRef = React.useRef(null);
-  const [stats, setStats] = useState({
-    total_scans: 0,
-    phishing_detected: 0,
-    brand_impersonations: 0,
-    safe_scans: 0,
-    protection_status: 'Active',
-  });
   const [selectedScanUrl, setSelectedScanUrl] = useState(null);
   const [selectedScanSms, setSelectedScanSms] = useState(null);
   const [networkDiagnostics, setNetworkDiagnostics] = useState(null);
+
+  const stats = React.useMemo(() => {
+    const records = Array.isArray(historyData) ? historyData : [];
+    const total_scans = records.length;
+    const phishing_detected = records.filter((item) => {
+      const level = String(item?.risk_level || '').toUpperCase();
+      return Boolean(item?.is_phishing) || level === 'CRITICAL' || level === 'HIGH' || level === 'PHISHING';
+    }).length;
+    const brand_impersonations = records.filter((item) => Boolean(item?.is_brand_impersonation)).length;
+    const safe_scans = records.filter((item) => {
+      const level = String(item?.risk_level || '').toUpperCase();
+      return (level === 'SAFE' || level === 'LOW') && !item?.is_phishing;
+    }).length;
+
+    return {
+      total_scans,
+      phishing_detected,
+      brand_impersonations,
+      safe_scans,
+      protection_status: 'Active',
+    };
+  }, [historyData]);
 
   const rebuildMergedHistory = React.useCallback((overrideLocal) => {
     const localRecords = Array.isArray(overrideLocal) ? overrideLocal : loadLocalHistory();
@@ -127,15 +142,9 @@ export default function App() {
   }, []);
 
   const fetchSecondaryData = async () => {
-    const [banksRes, statsRes] = await Promise.all([
-      apiService.getRegisteredBanks(),
-      apiService.getStats(),
-    ]);
+    const banksRes = await apiService.getRegisteredBanks();
     if (banksRes && banksRes.banks) {
       setBanksData(banksRes.banks);
-    }
-    if (statsRes) {
-      setStats(statsRes);
     }
   };
 
@@ -253,6 +262,7 @@ export default function App() {
           setAuthUser(firebaseUser);
 
           if (!firebaseUser) {
+            serverHistoryRef.current = [];
             cloudHistoryRef.current = [];
             rebuildMergedHistory();
             return;
