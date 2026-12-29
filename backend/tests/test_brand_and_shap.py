@@ -57,9 +57,9 @@ def test_token_boundary_prevents_false_positives():
 def test_official_banking_domains_verified():
     official_urls = [
         ("https://retail.onlinesbi.sbi/retail/login.htm", "State Bank of India"),
-        ("https://infinity.icicibank.com/corp/AuthenticationController", "ICICI Bank"),
-        ("https://netbanking.hdfcbank.com/netbanking/", "HDFC Bank"),
-        ("https://www.kotak.com/en/home.html", "Kotak Mahindra Bank"),
+        ("https://infinity.icicibank.com/corp/AuthenticationController", "ICICI Bank Ltd."),
+        ("https://netbanking.hdfcbank.com/netbanking/", "HDFC Bank Ltd"),
+        ("https://www.kotak.com/en/home.html", "Kotak Mahindra Bank Ltd"),
         ("https://pnbindia.in/personal.html", "Punjab National Bank"),
     ]
 
@@ -76,8 +76,8 @@ def test_official_banking_domains_verified():
 def test_typosquatting_detection():
     typos = [
         ("http://onlinesb1.sbi/login", "State Bank of India", 1),
-        ("http://hdfcbamk.com/login", "HDFC Bank", 1),
-        ("http://1cicibank.com/netbanking", "ICICI Bank", 1),
+        ("http://hdfcbamk.com/login", "HDFC Bank Ltd", 1),
+        ("http://1cicibank.com/netbanking", "ICICI Bank Ltd.", 1),
     ]
 
     for url, expected_brand, expected_dist in typos:

@@ -141,13 +141,18 @@ def test_smoke_diagnostic_endpoints():
     assert model_data.get("status") == "ready"
     assert "metadata" in model_data
 
-    # Banking whitelist registry
+    # Banking whitelist registry (.bank.in domains are primary; legacy domains remain in official_domains)
     res_banks = client.get("/api/v1/banks")
     assert res_banks.status_code == 200
     banks_data = res_banks.json()
     assert "banks" in banks_data
     assert len(banks_data["banks"]) >= 10
-    bank_domains = [b.get("primary_domain") for b in banks_data["banks"]]
+    bank_domains = set()
+    for b in banks_data["banks"]:
+        if b.get("primary_domain"):
+            bank_domains.add(b["primary_domain"])
+        for d in b.get("official_domains", []):
+            bank_domains.add(d)
     assert "onlinesbi.sbi" in bank_domains
     assert "hdfcbank.com" in bank_domains
 
