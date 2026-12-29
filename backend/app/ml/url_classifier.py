@@ -136,7 +136,25 @@ class URLPhishingClassifier:
         if not os.path.exists(filepath):
             raise FileNotFoundError(f"Model file does not exist at: {filepath}")
 
-        payload = joblib.load(filepath)
+        try:
+            payload = joblib.load(filepath)
+        except Exception as exc:
+            try:
+                import sklearn
+                sk_ver = getattr(sklearn, "__version__", "unknown")
+            except Exception:
+                sk_ver = "unavailable"
+            logger.error(
+                "Failed to load URL model from %s (sklearn=%s, numpy=%s, joblib=%s): %s",
+                filepath,
+                sk_ver,
+                getattr(np, "__version__", "unknown"),
+                getattr(joblib, "__version__", "unknown"),
+                exc,
+                exc_info=True,
+            )
+            raise
+
         if not isinstance(payload, dict) or "model" not in payload:
             raise ValueError(f"Corrupted or invalid model file: {filepath}")
 

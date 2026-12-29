@@ -125,3 +125,9 @@ def get_model_diagnostics():
             "status": "not_trained",
             "message": "URL scanning model is currently unavailable.",
         }
+    except Exception as e:
+        logger.error(f"Failed to load URL model for diagnostics: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=503,
+            detail="URL scanning model is temporarily unavailable.",
+        )
