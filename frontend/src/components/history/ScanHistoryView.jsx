@@ -276,7 +276,7 @@ export default function ScanHistoryView({
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="cyber-input w-full pl-9 pr-8 py-2 text-sm"
+                className="cyber-input w-full pl-9 pr-8 py-2 text-base sm:text-sm"
               />
               {searchQuery && (
                 <button
@@ -290,7 +290,7 @@ export default function ScanHistoryView({
             </div>
 
             {/* Type Selector */}
-            <div className="flex items-center space-x-1 p-1 bg-surface-muted rounded-lg shrink-0">
+            <div className="flex items-center space-x-1 p-1 bg-surface-muted rounded-lg shrink-0 overflow-x-auto">
               {[
                 { id: 'ALL', label: 'All' },
                 { id: 'url', label: 'URL' },
@@ -340,7 +340,7 @@ export default function ScanHistoryView({
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="cyber-input py-1.5 px-2.5 text-xs"
+                className="cyber-input py-1.5 px-2.5 text-base sm:text-xs"
               >
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
@@ -525,7 +525,7 @@ export default function ScanHistoryView({
                 <ChevronLeft className="w-4 h-4" />
               </button>
 
-              <div className="flex items-center space-x-1">
+              <div className="hidden sm:flex items-center flex-wrap gap-1">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                   <button
                     key={page}
@@ -575,8 +575,8 @@ export default function ScanHistoryView({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line border border-line rounded-lg bg-surface-subtle text-xs">
-            <div className="p-3.5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-line border border-line rounded-lg overflow-hidden text-xs">
+            <div className="p-3.5 bg-surface-subtle">
               <span className="text-ink-muted block">Type</span>
               <span className="text-ink-primary font-semibold mt-0.5 flex items-center gap-1.5 capitalize">
                 {selectedRecord.scan_type?.toLowerCase() === 'sms' ? (
@@ -590,7 +590,7 @@ export default function ScanHistoryView({
               </span>
             </div>
 
-            <div className="p-3.5">
+            <div className="p-3.5 bg-surface-subtle">
               <span className="text-ink-muted block">Risk score</span>
               <span
                 className={`font-heading font-semibold tabular-nums text-base mt-0.5 block ${selectedRecord.risk_score === null || selectedRecord.risk_level === 'INSUFFICIENT_EVIDENCE'
@@ -608,14 +608,14 @@ export default function ScanHistoryView({
               </span>
             </div>
 
-            <div className="p-3.5">
+            <div className="p-3.5 bg-surface-subtle">
               <span className="text-ink-muted block">Verdict</span>
               <div className="mt-1">
                 {getRiskBadge(selectedRecord)}
               </div>
             </div>
 
-            <div className="p-3.5">
+            <div className="p-3.5 bg-surface-subtle">
               <span className="text-ink-muted block">Scanned at</span>
               <span className="text-ink-secondary font-mono tabular-nums text-[11px] mt-0.5 block">
                 {formatDateTime(selectedRecord.created_at)}
@@ -751,7 +751,18 @@ export default function ScanHistoryView({
               {!isLocalOnlyRecord(selectedRecord) && (
                 <button
                   type="button"
-                  onClick={() => apiService.downloadDossierPdf(selectedRecord.id)}
+                  onClick={async () => {
+                    setExportError(null);
+                    try {
+                      await apiService.downloadDossierPdf(selectedRecord.id);
+                    } catch (e) {
+                      setExportError(
+                        e?.response?.status === 401 || e?.response?.status === 403
+                          ? 'PDF dossier export is available for analyst/admin accounts. Use Export JSON for local copies.'
+                          : `PDF export failed: ${e?.message || 'Unable to download dossier.'}`
+                      );
+                    }
+                  }}
                   className="cyber-btn-secondary text-xs flex items-center space-x-1.5"
                   title="Download PDF report"
                 >
@@ -768,10 +779,12 @@ export default function ScanHistoryView({
                       ? selectedRecord
                       : await apiService.getDossierJson(selectedRecord.id);
                     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
-                    a.href = URL.createObjectURL(blob);
+                    a.href = url;
                     a.download = `phishshield-threat-dossier-${selectedRecord.id}.json`;
                     a.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
                   } catch (e) {
                     setExportError(`Export failed: ${e.message}`);
                   }

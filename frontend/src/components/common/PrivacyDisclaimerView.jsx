@@ -21,7 +21,7 @@ export default function PrivacyDisclaimerView({ section = 'privacy', onChangeSec
 
   return (
     <div className="space-y-6">
-      <div className="p-6 rounded-lg bg-surface border border-line space-y-5">
+      <div className="p-4 sm:p-6 rounded-lg bg-surface border border-line space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-center space-x-2.5">
             <div className="p-2 rounded-md bg-accent-subtle text-accent border border-[var(--accent-border)]">
@@ -46,7 +46,7 @@ export default function PrivacyDisclaimerView({ section = 'privacy', onChangeSec
                   key={item.id}
                   type="button"
                   onClick={() => onChangeSection && onChangeSection(item.id)}
-                  className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+                  className={`inline-flex items-center space-x-1.5 px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border transition-colors ${
                     isActive
                       ? 'bg-accent-subtle text-accent border-[var(--accent-border)]'
                       : 'bg-surface text-ink-secondary border-line hover:bg-surface-muted hover:text-ink-primary'

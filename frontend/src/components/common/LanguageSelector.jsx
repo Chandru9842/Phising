@@ -45,7 +45,7 @@ export default function LanguageSelector({ className = '' }) {
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label={`${currentLanguage.nativeName} - ${t('nav.selectLanguage', {}, 'Select Language')}`}
-        className="flex items-center space-x-1.5 px-2.5 h-8 rounded-md bg-surface hover:bg-surface-muted border border-line text-ink-primary hover:border-line-strong transition-colors text-xs font-medium whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="flex items-center space-x-1.5 px-2.5 h-9 sm:h-8 rounded-md bg-surface hover:bg-surface-muted border border-line text-ink-primary hover:border-line-strong transition-colors text-xs font-medium whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Globe className="w-3.5 h-3.5 text-ink-secondary shrink-0" />
         <span className="font-sans font-medium">{currentLanguage.nativeName}</span>
@@ -59,7 +59,7 @@ export default function LanguageSelector({ className = '' }) {
         <div
           role="listbox"
           aria-label={t('nav.selectLanguage', {}, 'Select Language')}
-          className="absolute right-0 mt-1.5 w-48 rounded-md bg-surface border border-line-strong shadow-sm py-1 z-[100] animate-fadeIn focus:outline-none"
+          className="absolute right-0 mt-1.5 w-48 max-w-[calc(100vw-1.5rem)] rounded-md bg-surface border border-line-strong shadow-sm py-1 z-[100] animate-fadeIn focus:outline-none"
         >
           <div className="px-3 py-1.5 border-b border-line text-xs font-medium text-ink-muted">
             {t('nav.selectLanguage', {}, 'Language')}

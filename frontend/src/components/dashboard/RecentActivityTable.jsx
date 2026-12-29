@@ -93,7 +93,7 @@ export default function RecentActivityTable({
   };
 
   return (
-    <div className="p-6 rounded-lg bg-surface border border-line space-y-4">
+    <div className="p-4 sm:p-6 rounded-lg bg-surface border border-line space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-heading font-semibold text-ink-primary">
@@ -121,7 +121,7 @@ export default function RecentActivityTable({
           <SkeletonTableRows rows={4} />
         </div>
       ) : displayScans.length > 0 ? (
-        <div className="overflow-x-auto -mx-6 px-6">
+        <div className="overflow-x-auto -mx-4 px-4 sm:-mx-6 sm:px-6">
           <table className="w-full text-left text-sm border-collapse">
             <thead className="text-ink-muted text-xs border-b border-line">
               <tr>

@@ -87,7 +87,7 @@ export default function ThreatMapPreview({ history = [], stats = null, onTrySamp
   const totalCalculated = threatData.reduce((acc, curr) => acc + curr.count, 0);
 
   return (
-    <div className="p-6 rounded-lg bg-surface border border-line flex flex-col justify-between">
+    <div className="p-4 sm:p-6 rounded-lg bg-surface border border-line flex flex-col justify-between">
       <div>
         <div className="flex items-baseline justify-between gap-4 mb-1">
           <h2 className="text-base font-heading font-semibold text-ink-primary">
@@ -119,8 +119,8 @@ export default function ThreatMapPreview({ history = [], stats = null, onTrySamp
                   dataKey="name"
                   type="category"
                   stroke="var(--text-secondary)"
-                  tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
-                  width={136}
+                  tick={{ fill: 'var(--text-secondary)', fontSize: 11 }}
+                  width={114}
                   tickLine={false}
                 />
                 <Tooltip

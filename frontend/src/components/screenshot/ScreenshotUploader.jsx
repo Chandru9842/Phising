@@ -1300,10 +1300,12 @@ IMPORTANT STATIC LIMITATIONS:
                 type="button"
                 onClick={() => {
                   const blob = new Blob([JSON.stringify(threatReport, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
-                  a.href = URL.createObjectURL(blob);
+                  a.href = url;
                   a.download = `phishshield-threat-report-${threatReport.upload_id || 'scan'}.json`;
                   a.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
                 }}
                 className="cyber-btn-secondary text-xs px-2.5 py-1.5 flex items-center gap-1.5"
                 title="Download JSON report"
@@ -1315,29 +1317,29 @@ IMPORTANT STATIC LIMITATIONS:
           </div>
 
           {/* Core Metrics Row */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line border border-line rounded-lg bg-surface-subtle">
-            <div className="p-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-line border border-line rounded-lg overflow-hidden">
+            <div className="p-3.5 bg-surface-subtle">
               <span className="text-xs text-ink-muted block">Risk score</span>
               <span className="text-lg font-heading font-semibold tabular-nums mt-0.5 block text-ink-primary">
                 {formatRiskScore(threatReport.screenshot_assessment?.risk_score)}
               </span>
             </div>
 
-            <div className="p-3.5">
+            <div className="p-3.5 bg-surface-subtle">
               <span className="text-xs text-ink-muted block">Extracted URLs</span>
               <span className="text-ink-primary font-heading font-semibold tabular-nums text-lg mt-0.5 block">
                 {threatReport.extracted_urls?.length || 0}
               </span>
             </div>
 
-            <div className="p-3.5">
+            <div className="p-3.5 bg-surface-subtle">
               <span className="text-xs text-ink-muted block">Brand matches</span>
               <span className="text-verdict-warnText font-heading font-semibold tabular-nums text-lg mt-0.5 block">
                 {threatReport.bank_brand_evidence?.length || 0}
               </span>
             </div>
 
-            <div className="p-3.5">
+            <div className="p-3.5 bg-surface-subtle">
               <span className="text-xs text-ink-muted block">Warning signals</span>
               <span className="text-verdict-dangerText font-heading font-semibold tabular-nums text-lg mt-0.5 block">
                 {threatReport.social_engineering_indicators?.length || 0}

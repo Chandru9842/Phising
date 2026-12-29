@@ -44,7 +44,7 @@ export default function QuickScanCard({ onNavigateToScanner }) {
   };
 
   return (
-    <div className="p-6 sm:p-7 rounded-lg bg-surface border border-line">
+    <div className="p-4 sm:p-7 rounded-lg bg-surface border border-line">
       <div className="space-y-5">
         {/* Header */}
         <div className="space-y-1.5">
@@ -74,7 +74,7 @@ export default function QuickScanCard({ onNavigateToScanner }) {
                     handleAnalyze();
                   }
                 }}
-                className={`w-full h-11 pl-10 pr-9 rounded-md bg-surface text-sm text-ink-primary placeholder:text-ink-muted font-mono transition-colors focus:outline-none ${validationError
+                className={`w-full h-11 pl-10 pr-9 rounded-md bg-surface text-base sm:text-sm text-ink-primary placeholder:text-ink-muted font-mono transition-colors focus:outline-none ${validationError
                   ? 'border border-verdict-danger focus:border-verdict-danger'
                   : 'border border-line-strong focus:border-accent focus:ring-2 focus:ring-accent/20'
                   }`}

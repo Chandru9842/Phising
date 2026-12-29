@@ -174,7 +174,9 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
   };
 
   const handleCopy = (text) => {
-    navigator.clipboard.writeText(text);
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
     setCopiedUrl(true);
     setTimeout(() => setCopiedUrl(false), 2000);
   };
@@ -279,7 +281,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
   return (
     <div className="space-y-6">
       {/* 1. SCANNER INPUT CONSOLE */}
-      <div className="cyber-card p-6 space-y-5">
+      <div className="cyber-card p-4 sm:p-6 space-y-5">
         <div className="border-b border-line pb-4 space-y-1">
           <h1 className="text-lg font-heading font-bold text-ink-primary">
             URL Scanner
@@ -315,7 +317,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && executeScan()}
-                className={`w-full h-11 pr-10 rounded-lg bg-surface border border-line-strong text-sm font-mono text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors ${protocolDetails && protocolDetails.protocol !== 'none' ? 'pl-24' : 'pl-10'}`}
+                className={`w-full h-11 pr-10 rounded-lg bg-surface border border-line-strong text-base sm:text-sm font-mono text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors ${protocolDetails && protocolDetails.protocol !== 'none' ? 'pl-24' : 'pl-10'}`}
               />
 
               {url && (
@@ -396,7 +398,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
 
         {/* Sample Links */}
         <div className="pt-4 border-t border-line">
-          <div className="flex items-baseline justify-between mb-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
             <p className="text-xs font-medium text-ink-muted">
               Sample banking links
             </p>
@@ -425,9 +427,9 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                 <p className="text-xs text-ink-secondary line-clamp-1 mb-1.5">
                   {item.desc}
                 </p>
-                <div className="flex items-center justify-between text-xs font-mono text-ink-muted">
-                  <span className="truncate max-w-[210px]">{item.url}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-1" />
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-ink-muted min-w-0">
+                  <span className="truncate min-w-0 flex-1">{item.url}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </div>
               </button>
             ))}
@@ -442,7 +444,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
       {scanResult && !isScanning && (
         <div className="space-y-6">
           {/* Hero Assessment Card */}
-          <div className="cyber-card p-6 space-y-5">
+          <div className="cyber-card p-4 sm:p-6 space-y-5">
             {/* Header info */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-line">
               <div className="min-w-0 space-y-1">
@@ -651,7 +653,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
 
           {/* 3. BANK DOMAIN COMPARISON */}
           {brandData && (
-            <div className="cyber-card p-6 space-y-4">
+            <div className="cyber-card p-4 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
                 <h3 className="text-base font-heading font-semibold text-ink-primary">
                   Bank Domain Verification
@@ -713,7 +715,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
 
           {/* 4. RISK FACTORS BREAKDOWN */}
           {shapData && chartData.length > 0 && (
-            <div className="cyber-card p-6 space-y-4">
+            <div className="cyber-card p-4 sm:p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
                 <h3 className="text-base font-heading font-semibold text-ink-primary">
                   Key Risk Contributors
@@ -734,19 +736,19 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                   <BarChart
                     data={chartData}
                     layout="vertical"
-                    margin={{ top: 10, right: 30, left: 140, bottom: 5 }}
+                    margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
                   >
                     <XAxis
                       type="number"
                       domain={['auto', 'auto']}
-                      tick={{ fill: 'var(--text-muted)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}
+                      tick={{ fill: 'var(--text-muted)', fontSize: 10, fontFamily: 'JetBrains Mono, monospace' }}
                       tickFormatter={(val) => `${val > 0 ? '+' : ''}${val.toFixed(2)}`}
                     />
                     <YAxis
                       type="category"
                       dataKey="name"
-                      tick={{ fill: 'var(--text-secondary)', fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }}
-                      width={130}
+                      tick={{ fill: 'var(--text-secondary)', fontSize: 10, fontFamily: 'JetBrains Mono, monospace' }}
+                      width={112}
                     />
                     <Tooltip
                       content={({ active, payload }) => {
@@ -800,7 +802,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
           )}
 
           {/* 5. URL ATTRIBUTES BREAKDOWN */}
-          <div className="cyber-card p-6 space-y-4">
+          <div className="cyber-card p-4 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
               <h3 className="text-base font-heading font-semibold text-ink-primary">
                 Inspected Link Attributes ({Object.keys(scanResult.features || {}).length})
@@ -841,7 +843,7 @@ export default function UrlScanner({ initialUrl, onScanComplete }) {
                       placeholder="Filter features..."
                       value={featureSearch}
                       onChange={(e) => setFeatureSearch(e.target.value)}
-                      className="pl-8 pr-3 py-1 rounded bg-surface-subtle border border-line text-xs font-mono text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/20 w-full sm:w-44"
+                      className="pl-8 pr-3 py-1.5 sm:py-1 rounded bg-surface-subtle border border-line text-base sm:text-xs font-mono text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent/20 w-full sm:w-44"
                     />
                   </div>
                 </div>

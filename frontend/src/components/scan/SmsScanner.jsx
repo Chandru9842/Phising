@@ -132,13 +132,17 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
   };
 
   const handleCopyUrl = (text, idx) => {
-    navigator.clipboard.writeText(text);
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
     setCopiedIndex(idx);
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
   const handleCopyMessage = (text) => {
-    navigator.clipboard.writeText(text);
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
     setCopiedMessage(true);
     setTimeout(() => setCopiedMessage(false), 2000);
   };
@@ -186,7 +190,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
 
   return (
     <div className="space-y-6">
-      <div className="cyber-card p-6 space-y-5">
+      <div className="cyber-card p-4 sm:p-6 space-y-5">
         <div className="border-b border-line pb-4 space-y-1">
           <h1 className="text-lg font-heading font-bold text-ink-primary">
             SMS Scanner
@@ -204,20 +208,20 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
               placeholder={t('smsScan.inputPlaceholder', {}, "Paste suspicious SMS message text here (e.g. 'Dear Customer, your bank account is blocked due to pending KYC. Click http://...')...")}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full p-4 rounded-lg bg-surface-subtle border border-line text-xs font-mono text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-y transition-all"
+              className="w-full p-3.5 sm:p-4 pb-8 rounded-lg bg-surface-subtle border border-line text-base sm:text-xs font-mono text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-y transition-all"
             />
             <div className="absolute right-3 bottom-3 text-[10px] font-mono text-ink-muted bg-surface px-2 py-0.5 rounded border border-line">
               {message.length} characters
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
             <span className="text-[11px] text-ink-muted flex items-center space-x-1">
-              <Lock className="w-3 h-3 text-verdict-safeText" />
+              <Lock className="w-3 h-3 text-verdict-safeText shrink-0" />
               <span>{t('nav.sandboxNotice', {}, 'In-Memory Evaluation: URLs are extracted syntactically and analyzed without HTTP execution.')}</span>
             </span>
 
-            <div className="flex items-center space-x-2 shrink-0 self-end sm:self-auto">
+            <div className="flex items-center space-x-2 shrink-0 w-full sm:w-auto justify-end">
               {(message || scanResult) && (
                 <button
                   type="button"
@@ -234,7 +238,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
                 type="button"
                 onClick={() => handleScan()}
                 disabled={isScanning || !message.trim()}
-                className="cyber-btn-primary px-5 py-2.5 text-xs"
+                className="cyber-btn-primary px-5 py-2.5 text-xs flex-1 sm:flex-initial"
               >
                 {isScanning ? (
                   <>
@@ -277,7 +281,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
 
         {/* Sample Messages */}
         <div className="pt-4 border-t border-line">
-          <div className="flex items-baseline justify-between mb-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
             <p className="text-xs font-medium text-ink-muted">
               Sample banking messages
             </p>
@@ -306,9 +310,9 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
                 <p className="text-xs text-ink-secondary line-clamp-2 mb-1.5 leading-relaxed">
                   &ldquo;{item.text}&rdquo;
                 </p>
-                <div className="flex items-center justify-between text-xs text-ink-muted">
-                  <span className="truncate max-w-[210px]">{item.desc}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-1" />
+                <div className="flex items-center justify-between gap-2 text-xs text-ink-muted min-w-0">
+                  <span className="truncate min-w-0 flex-1">{item.desc}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </div>
               </button>
             ))}
@@ -322,7 +326,7 @@ export default function SmsScanner({ initialMessage, onScanComplete }) {
       {/* 2. SCAN RESULTS VIEW */}
       {scanResult && !isScanning && (
         <div className="space-y-6">
-          <div className="cyber-card p-6 space-y-5">
+          <div className="cyber-card p-4 sm:p-6 space-y-5">
             {/* Header info */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-line">
               <div className="min-w-0 space-y-1">

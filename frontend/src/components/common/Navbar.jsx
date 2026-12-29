@@ -40,7 +40,8 @@ export default function Navbar({
   wakeRetryStatus = null,
   activeTab = 'dashboard',
   isSidebarOpen,
-  onToggleSidebar
+  onToggleSidebar,
+  onNavigateHome
 }) {
   const { t } = useTranslation();
   const isHealthy = health?.status === 'ok' || health?.status === 'healthy';
@@ -58,27 +59,33 @@ export default function Navbar({
   }, [isDark]);
 
   return (
-    <header className="sticky top-0 z-50 bg-surface border-b border-line px-4 lg:px-6 h-14 flex items-center transition-colors">
-      <div className="flex items-center justify-between gap-6 w-full">
+    <header className="sticky top-0 z-50 bg-surface border-b border-line px-3 sm:px-4 lg:px-6 h-14 flex items-center transition-colors">
+      <div className="flex items-center justify-between gap-2 sm:gap-6 w-full min-w-0">
         {/* Brand & Active View Context */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={onToggleSidebar}
             aria-label="Toggle Navigation Sidebar"
-            className="md:hidden p-2 rounded-md text-ink-secondary hover:text-ink-primary hover:bg-surface-muted transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-expanded={isSidebarOpen}
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 -ml-1 rounded-md text-ink-secondary hover:text-ink-primary hover:bg-surface-muted transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            {isSidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {isSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onNavigateHome}
+            className="flex items-center gap-2 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label="PhishShield Home"
+          >
             <div className="w-7 h-7 rounded-md bg-accent flex items-center justify-center text-white shrink-0">
               <Shield className="w-4 h-4 stroke-[2.2]" />
             </div>
             <span className="text-[15px] font-heading font-bold tracking-tight text-ink-primary whitespace-nowrap">
               PhishShield
             </span>
-          </div>
+          </button>
 
           <span className="hidden lg:inline text-line-strong select-none" aria-hidden="true">
             /
@@ -114,7 +121,7 @@ export default function Navbar({
             onClick={() => setIsDark((prev) => !prev)}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-line bg-surface hover:bg-surface-muted text-ink-secondary hover:text-ink-primary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-md border border-line bg-surface hover:bg-surface-muted text-ink-secondary hover:text-ink-primary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {isDark ? (
               <Sun className="w-4 h-4 text-verdict-warn" />

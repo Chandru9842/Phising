@@ -47,10 +47,47 @@ const HAS_FIREBASE_ENV = [
   import.meta.env.VITE_FIREBASE_APP_ID,
 ].every((v) => Boolean(String(v || '').trim()));
 
+const ROUTE_CONFIG = {
+  '/': { tab: 'dashboard', legal: 'privacy', title: 'PhishShield – Indian Bank Phishing & Scam Detector' },
+  '/url-scanner': { tab: 'url_scan', legal: 'privacy', title: 'URL Scanner – PhishShield' },
+  '/sms-scanner': { tab: 'sms_scan', legal: 'privacy', title: 'SMS Scanner – PhishShield' },
+  '/screenshot-scanner': { tab: 'screenshot', legal: 'privacy', title: 'Screenshot Threat Scanner – PhishShield' },
+  '/history': { tab: 'history', legal: 'privacy', title: 'Scan History – PhishShield' },
+  '/privacy': { tab: 'privacy', legal: 'privacy', title: 'Privacy & Disclaimer – PhishShield' },
+  '/terms': { tab: 'privacy', legal: 'terms', title: 'Terms of Service – PhishShield' },
+  '/refund-policy': { tab: 'privacy', legal: 'refund', title: 'Refund Policy – PhishShield' },
+  '/contact': { tab: 'privacy', legal: 'contact', title: 'Contact & Support – PhishShield' },
+};
+
+function normalizePath(pathname) {
+  const cleaned = String(pathname || '/').replace(/\/+$/, '') || '/';
+  return cleaned.toLowerCase();
+}
+
+function resolveRouteFromLocation() {
+  if (typeof window === 'undefined') return ROUTE_CONFIG['/'];
+  return ROUTE_CONFIG[normalizePath(window.location.pathname)] || ROUTE_CONFIG['/'];
+}
+
+function getPathForView(tab, legal = 'privacy') {
+  if (tab === 'url_scan') return '/url-scanner';
+  if (tab === 'sms_scan') return '/sms-scanner';
+  if (tab === 'screenshot') return '/screenshot-scanner';
+  if (tab === 'history') return '/history';
+  if (tab === 'privacy') {
+    if (legal === 'terms') return '/terms';
+    if (legal === 'refund') return '/refund-policy';
+    if (legal === 'contact') return '/contact';
+    return '/privacy';
+  }
+  return '/';
+}
+
 export default function App() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState('dashboard');
-  const [legalSection, setLegalSection] = useState('privacy');
+  const initialRoute = resolveRouteFromLocation();
+  const [activeTab, setActiveTabState] = useState(initialRoute.tab);
+  const [legalSection, setLegalSectionState] = useState(initialRoute.legal);
   const [health, setHealth] = useState({
     status: 'checking',
     bank_count: 127,
@@ -307,19 +344,64 @@ export default function App() {
     }
   };
 
+  const navigateToView = React.useCallback((nextTab, nextLegal = 'privacy', { replace = false } = {}) => {
+    setActiveTabState(nextTab);
+    if (nextTab === 'privacy') {
+      setLegalSectionState(nextLegal);
+    }
+    if (typeof window !== 'undefined') {
+      const targetPath = getPathForView(nextTab, nextLegal);
+      const currentPath = normalizePath(window.location.pathname);
+      if (currentPath !== targetPath) {
+        if (replace) {
+          window.history.replaceState({ tab: nextTab, legal: nextLegal }, '', targetPath);
+        } else {
+          window.history.pushState({ tab: nextTab, legal: nextLegal }, '', targetPath);
+        }
+      }
+      const routeMeta = ROUTE_CONFIG[targetPath] || ROUTE_CONFIG['/'];
+      document.title = routeMeta.title;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  const setActiveTab = React.useCallback(
+    (nextTab) => navigateToView(nextTab, nextTab === 'privacy' ? legalSection : 'privacy'),
+    [navigateToView, legalSection]
+  );
+
+  const setLegalSection = React.useCallback(
+    (nextSection) => navigateToView('privacy', nextSection),
+    [navigateToView]
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const initialPath = getPathForView(activeTab, legalSection);
+    document.title = (ROUTE_CONFIG[initialPath] || ROUTE_CONFIG['/']).title;
+
+    const handlePopState = () => {
+      const matched = resolveRouteFromLocation();
+      setActiveTabState(matched.tab);
+      setLegalSectionState(matched.legal);
+      document.title = matched.title;
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   const handleQuickScan = (url) => {
     setSelectedScanUrl(url);
-    setActiveTab('url_scan');
+    navigateToView('url_scan');
   };
 
   const handleQuickScanSms = (smsText) => {
     setSelectedScanSms(smsText);
-    setActiveTab('sms_scan');
+    navigateToView('sms_scan');
   };
 
   const handleOpenLegal = (sectionId = 'privacy') => {
-    setLegalSection(sectionId);
-    setActiveTab('privacy');
+    navigateToView('privacy', sectionId);
   };
 
   const resolvedBankCount =
@@ -328,7 +410,7 @@ export default function App() {
     (banksData.length > 0 ? banksData.length : 127);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans selection:bg-accent-subtle selection:text-ink-primary transition-colors">
+    <div className="min-h-screen min-h-[100dvh] bg-canvas text-ink-primary flex flex-col font-sans selection:bg-accent-subtle selection:text-ink-primary transition-colors">
       <Navbar
         health={health}
         isChecking={isCheckingHealth}
@@ -337,6 +419,10 @@ export default function App() {
         activeTab={activeTab}
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+        onNavigateHome={() => {
+          navigateToView('dashboard');
+          setIsSidebarOpen(false);
+        }}
       />
 
       <div className="flex-1 flex flex-col md:flex-row md:items-start">
@@ -350,7 +436,7 @@ export default function App() {
           bankCount={resolvedBankCount}
         />
 
-        <main className="flex-1 p-5 sm:p-6 lg:p-8 overflow-y-auto max-w-6xl mx-auto w-full space-y-6">
+        <main className="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-5 sm:space-y-6">
           {!isWakingUp && networkDiagnostics && (
             <NetworkErrorCard
               title="Service temporarily unavailable"
@@ -483,12 +569,12 @@ export default function App() {
         </main>
       </div>
 
-      <footer className="bg-surface border-t border-line px-6 py-4 text-xs text-ink-muted transition-colors">
+      <footer className="bg-surface border-t border-line px-4 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-ink-muted transition-colors">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-center sm:text-left">
             © 2026 PhishShield · Independent fraud verification for Indian banking customers.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <button
               type="button"
               onClick={() => handleOpenLegal('privacy')}

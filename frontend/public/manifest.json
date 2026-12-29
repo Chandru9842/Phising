@@ -1,0 +1,20 @@
+{
+  "name": "PhishShield – Indian Bank Phishing Detector",
+  "short_name": "PhishShield",
+  "description": "Verify suspicious Indian bank links, SMS scams, and screenshots against 127 RBI-listed banks.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0B57D0",
+  "categories": ["security", "finance", "utilities"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

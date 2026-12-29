@@ -433,12 +433,14 @@ export const apiService = {
       responseType: 'blob'
     });
     const blob = new Blob([response.data], { type: 'application/pdf' });
+    const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = window.URL.createObjectURL(blob);
+    link.href = url;
     link.download = `phishshield-threat-dossier-${scanId}.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => window.URL.revokeObjectURL(url), 1000);
   },
 
   // Phase 6C: Authentication & RBAC

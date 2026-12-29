@@ -3,7 +3,7 @@
   "name": "PhishShield",
   "description": "Brand-Aware, Explainable Phishing Protection Platform for Indian Banking Customers",
   "homepage": "https://phising-two-chi.vercel.app/",
-  "documentation": "https://phishshield-api-w7aj.onrender.com/docs",
+  "documentation": "https://phising-two-chi.vercel.app/llms.txt",
   "endpoints": [
     {
       "type": "rest",

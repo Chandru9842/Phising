@@ -25,7 +25,6 @@ PhishShield helps users verify suspicious Indian banking links, SMS messages, an
 - [Refund Policy](https://phising-two-chi.vercel.app/refund-policy)
 - [Contact](https://phising-two-chi.vercel.app/contact)
 - [API Health](https://phishshield-api-w7aj.onrender.com/api/health)
-- [API Docs](https://phishshield-api-w7aj.onrender.com/docs)
 
 ## Support
 - Contact Email: phishshield.support@gmail.com
