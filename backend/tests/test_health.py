@@ -8,16 +8,15 @@ def test_root():
     assert response.status_code == 200
     data = response.json()
     assert data["project"] == "PhishShield"
-    assert data["status"] == "online"
+    assert data["status"] in ["ok", "online"]
 
 def test_health_check():
     response = client.get("/api/health")
     assert response.status_code == 200
     data = response.json()
-    assert data["status"] in ["healthy", "degraded"]
-    assert data["app_name"] == "PhishShield"
-    assert "services" in data
-    assert data["services"]["database"] == "connected"
+    assert data["status"] in ["ok", "healthy", "degraded"]
+    assert isinstance(data.get("bank_count"), int)
+    assert data["bank_count"] > 0
 
 def test_banking_registry():
     response = client.get("/api/v1/banks")

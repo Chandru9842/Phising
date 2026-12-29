@@ -123,9 +123,9 @@ def test_smoke_health_endpoints():
     res_api = client.get("/api/health")
     assert res_api.status_code == 200
     data = res_api.json()
-    assert data.get("status") == "healthy"
-    assert "version" in data
-    assert "services" in data
+    assert data.get("status") in ["ok", "healthy"]
+    assert isinstance(data.get("bank_count"), int)
+    assert data["bank_count"] > 0
 
     res_root = client.get("/")
     assert res_root.status_code == 200
@@ -238,28 +238,48 @@ def test_smoke_sms_scanner():
 # 5. Screenshot Threat Pipeline Smoke Tests
 # ------------------------------------------------------------------------------
 def test_smoke_screenshot_pipeline():
-    """Verify screenshot upload, OCR queueing, and queue diagnostics."""
+    """Verify screenshot auth guard, OCR queueing, and queue diagnostics."""
+    from app.api.payments import require_paid_user
+    from app.api.screenshot import _require_paid_user_or_admin
+
+    # Unauthenticated calls must be rejected (401)
+    assert client.get("/api/v1/screenshot/queue/status").status_code == 401
+
     # Generate in-memory synthetic PNG image (100x100)
     img_byte_arr = io.BytesIO()
     img = Image.new("RGB", (100, 100), color=(255, 255, 255))
     img.save(img_byte_arr, format="PNG")
     img_byte_arr.seek(0)
 
-    # Queue status endpoint
-    res_q = client.get("/api/v1/screenshot/queue/status")
-    assert res_q.status_code == 200
-    q_data = res_q.json()
-    assert q_data.get("status") == "healthy"
-    assert "telemetry" in q_data
-    assert "max_concurrent" in q_data["telemetry"]
+    prev_paid = app.dependency_overrides.get(require_paid_user)
+    prev_paid_or_admin = app.dependency_overrides.get(_require_paid_user_or_admin)
+    app.dependency_overrides[require_paid_user] = lambda: {"uid": "smoke-paid-uid"}
+    app.dependency_overrides[_require_paid_user_or_admin] = lambda: {"uid": "smoke-paid-uid", "is_admin": False}
+    try:
+        # Queue status endpoint
+        res_q = client.get("/api/v1/screenshot/queue/status")
+        assert res_q.status_code == 200
+        q_data = res_q.json()
+        assert q_data.get("status") == "healthy"
+        assert "telemetry" in q_data
+        assert "max_concurrent" in q_data["telemetry"]
 
-    # Asynchronous upload endpoint
-    files = {"file": ("smoke_test.png", img_byte_arr.getvalue(), "image/png")}
-    res_upload = client.post("/api/v1/screenshot/analyze/async", files=files)
-    assert res_upload.status_code == 202
-    upload_data = res_upload.json()
-    assert "job_id" in upload_data
-    assert upload_data["status"] in ["queued", "running", "completed"]
+        # Asynchronous upload endpoint
+        files = {"file": ("smoke_test.png", img_byte_arr.getvalue(), "image/png")}
+        res_upload = client.post("/api/v1/screenshot/analyze/async", files=files)
+        assert res_upload.status_code == 202
+        upload_data = res_upload.json()
+        assert "job_id" in upload_data
+        assert upload_data["status"] in ["queued", "running", "completed"]
+    finally:
+        if prev_paid is None:
+            app.dependency_overrides.pop(require_paid_user, None)
+        else:
+            app.dependency_overrides[require_paid_user] = prev_paid
+        if prev_paid_or_admin is None:
+            app.dependency_overrides.pop(_require_paid_user_or_admin, None)
+        else:
+            app.dependency_overrides[_require_paid_user_or_admin] = prev_paid_or_admin
 
 
 # ------------------------------------------------------------------------------

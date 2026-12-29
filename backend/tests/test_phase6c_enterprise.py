@@ -22,6 +22,40 @@ bootstrap_initial_admin()
 
 client = TestClient(app)
 
+TEST_LOGIN_ADMIN_USER = "ent_test_admin"
+TEST_LOGIN_ADMIN_PASS = "EnterpriseTestPass#2026!"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def ensure_enterprise_test_admins():
+    """Ensure Administrator test accounts exist without relying on default fallback passwords."""
+    db = SessionLocal()
+    try:
+        admin_user = db.query(User).filter(User.username == "admin").first()
+        if not admin_user:
+            admin_user = User(
+                username="admin",
+                email="admin@phishshield.internal",
+                password_hash=hash_password(TEST_LOGIN_ADMIN_PASS),
+                role=UserRole.ADMINISTRATOR,
+                is_active=True,
+            )
+            db.add(admin_user)
+
+        login_admin = db.query(User).filter(User.username == TEST_LOGIN_ADMIN_USER).first()
+        if not login_admin:
+            login_admin = User(
+                username=TEST_LOGIN_ADMIN_USER,
+                email="ent_test_admin@phishshield.internal",
+                password_hash=hash_password(TEST_LOGIN_ADMIN_PASS),
+                role=UserRole.ADMINISTRATOR,
+                is_active=True,
+            )
+            db.add(login_admin)
+        db.commit()
+    finally:
+        db.close()
+
 
 # ------------------------------------------------------------------------------
 # 1. Cryptography & Password Hashing Unit Tests
@@ -54,20 +88,20 @@ def test_jwt_token_lifecycle():
 # 2. Authentication & Admin Login Endpoints
 # ------------------------------------------------------------------------------
 def test_admin_login_success_and_failure():
-    # Login with default bootstrapped admin
+    # Login with provisioned test administrator account
     success_resp = client.post("/api/v1/auth/login", json={
-        "username": "admin",
-        "password": "PhishShieldAdmin#2026"
+        "username": TEST_LOGIN_ADMIN_USER,
+        "password": TEST_LOGIN_ADMIN_PASS
     })
     assert success_resp.status_code == 200
     data = success_resp.json()
     assert "access_token" in data
-    assert data["user"]["username"] == "admin"
+    assert data["user"]["username"] == TEST_LOGIN_ADMIN_USER
     assert data["user"]["role"] == "Administrator"
 
     # Login with bad password
     fail_resp = client.post("/api/v1/auth/login", json={
-        "username": "admin",
+        "username": TEST_LOGIN_ADMIN_USER,
         "password": "WrongAdminPassword!"
     })
     assert fail_resp.status_code == 401
